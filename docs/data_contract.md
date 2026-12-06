@@ -30,8 +30,8 @@
 | Key | Kiểu dữ liệu | Đơn vị / Giá trị | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `node_id` | `string` | Ví dụ: `"node_01"` | Mã định danh của từng Node trên sa bàn |
-| `water_level_cm` | `float` | `cm` (làm tròn 2 chữ số) | Chiều cao mực nước tính từ đáy khay (đã lọc nhiễu) |
-| `flow_rate_lpm` | `float` | `L/phút` (Liters per min) | Tốc độ thoát nước đo từ cảm biến lưu lượng |
+| `water_level_mm` | `float` | `mm`  | Chiều cao mực nước tính từ đáy khay (đã lọc nhiễu) |
+| `flow_rate_lpm` | `float` | `L/min` (Liters per min) | Tốc độ thoát nước đo từ cảm biến lưu lượng |
 | `pump_active` | `boolean` | `true` / `false` | `true`: máy bơm đang chạy, `false`: đang tắt |
 | `alert_level` | `string` | `"NORMAL"`, `"WARNING"`, `"DANGER"` | Mức cảnh báo (tương ứng trạng thái LED trên sa bàn) |
 
@@ -44,12 +44,12 @@ Dùng cơ chế **LWT (Last Will and Testament)** của MQTT với cờ `retain 
 - **Topic:** `flood_system/nodes/{node_id}/status`
 - **Payload:**
   - Khi ESP32 vừa kết nối MQTT: gửi `{"status": "online"}`
-  - Khi ESP32 mất điện / rớt mạng (Broker tự gửi hộ qua LWT): `{"status": "offline"}`
+  - Khi ESP32 mất điện / mất mạng (Broker tự gửi hộ qua LWT): `{"status": "offline"}`
 
 ---
 
-### C. Điều khiển từ Dashboard xuống ESP32 (Backend -> ESP32)
-Phòng trường hợp sau này nhóm mày muốn có nút bật/tắt bơm thủ công trên web lúc demo:
+### C. Điều khiển từ Dashboard xuống ESP32 (Backend -> ESP32) (optional)
+Nếu muốn có nút bật/tắt bơm thủ công trên web lúc demo:
 - **Topic:** `flood_system/nodes/{node_id}/command`
 - **Payload mẫu:**
 ```json
