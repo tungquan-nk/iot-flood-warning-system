@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FloodWatch IoT | Giám sát &amp; Cảnh báo Ngập lụt</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">≋</div>
+      <div>
+        <h1>FloodWatch IoT</h1>
+        <small>Giám sát và cảnh báo ngập lụt</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="user-badge" id="userBadge" hidden></span>
+      <button class="secondary" id="accountBtn" type="button">Đăng nhập / Tạo tài khoản</button>
+      <button class="secondary" id="logoutBtn" type="button" hidden>Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <small>TRUNG TÂM GIÁM SÁT · BLUE &amp; WHITE</small>
+        <h2>Tổng quan hệ thống</h2>
+        <p class="muted">Theo dõi mực nước, tốc độ thoát nước và cảnh báo theo thời gian thực</p>
+      </div>
+      <span class="pill status-conn" id="connPill">
+        <i class="dot" id="connDot" style="--dot:#b77909"></i>
+        <span id="connText">Đang kết nối...</span>
+      </span>
+    </div>
+
+    <section class="summary" aria-label="Thống kê nhanh">
+      <div class="card">
+        <small>Node trực tuyến</small>
+        <div class="big" id="sumOnline">0/0</div>
+      </div>
+      <div class="card">
+        <small>Điểm cần chú ý</small>
+        <div class="big" id="sumWarn" style="color:var(--warn)">00</div>
+      </div>
+      <div class="card">
+        <small>Máy bơm hoạt động</small>
+        <div class="big" id="sumPump">00</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <div class="sectionhead">
+          <h3>Bản đồ các nút</h3>
+          <small>Hà Nội · Tọa độ thực</small>
+        </div>
+
+        <div id="map" class="map" role="region" aria-label="Bản đồ các nút cảm biến"></div>
+
+        <div class="legend">
+          <span><i class="dot" style="--dot:var(--safe)"></i>An toàn</span>
+          <span><i class="dot" style="--dot:var(--warn)"></i>Cảnh báo</span>
+          <span><i class="dot" style="--dot:var(--danger)"></i>Nguy hiểm</span>
+          <span><i class="dot" style="--dot:var(--offline)"></i>Ngoại tuyến</span>
+        </div>
+
+        <div class="nodes" id="nodesList"></div>
+      </section>
+
+      <div>
+        <section class="card" aria-label="Chi tiết nút">
+          <div class="sectionhead">
+            <div>
+              <small id="detailNodeId">CHƯA CHỌN NÚT</small>
+              <h3 id="detailName">—</h3>
+              <small class="muted" id="detailLocation"></small>
+            </div>
+            <span class="pill" id="detailStatusPill">—</span>
+          </div>
+
+          <div class="metrics">
+            <div class="card">
+              <small>Mực nước</small>
+              <div class="big" id="detailLevel">-- cm</div>
+            </div>
+            <div class="card">
+              <small>Thoát nước</small>
+              <div class="big" id="detailFlow">-- L/min</div>
+            </div>
+            <div class="card">
+              <small>Máy bơm</small>
+              <div class="big" id="detailPump">--</div>
+              <small class="muted" id="detailMode"></small>
+            </div>
+          </div>
+
+          <div class="sectionhead">
+            <h3>Mực nước &amp; thoát nước theo thời gian</h3>
+            <small>30 điểm gần nhất</small>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="telemetryChart"></canvas>
+          </div>
+
+          <div class="line detail-footer">
+            <small class="muted" id="detailUpdated">Chưa có dữ liệu</small>
+            <button class="action" id="followBtn" type="button">+ Theo dõi nút</button>
+          </div>
+        </section>
+
+        <section class="card alerts" aria-label="Thông báo cảnh báo">
+          <div class="sectionhead">
+            <h3>Thông báo cảnh báo &amp; máy bơm</h3>
+            <small id="alertsCount">0 sự kiện</small>
+          </div>
+
+          <div class="filter-bar">
+            <div class="tabs" role="tablist" aria-label="Lọc thông báo">
+              <button class="tab active" type="button" data-category="">Tất cả</button>
+              <button class="tab" type="button" data-category="alert">Cảnh báo</button>
+              <button class="tab" type="button" data-category="pump">Máy bơm</button>
+            </div>
+            <label class="checkbox-inline" id="onlySubWrap" hidden>
+              <input type="checkbox" id="onlySubCheck">
+              <span>Chỉ nút đang theo dõi</span>
+            </label>
+          </div>
+
+          <div class="alerts-list" id="alertsList">
+            <p class="muted empty-state">Đang tải thông báo...</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      FloodWatch IoT · Giao diện giám sát thời gian thực kết nối Flask &amp; Socket.IO
+    </footer>
+  </main>
+
+  <dialog id="authDialog" aria-labelledby="authTitle">
+    <div class="sectionhead">
+      <h3 id="authTitle">Tài khoản FloodWatch</h3>
+      <button type="button" class="icon-close" id="closeAuthBtn" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="tabs auth-tabs">
+      <button type="button" class="tab active" id="tabLogin">Đăng nhập</button>
+      <button type="button" class="tab" id="tabRegister">Tạo tài khoản</button>
+    </div>
+
+    <p class="form-error" id="authError" hidden></p>
+
+    <form id="loginForm">
+      <label>Tên đăng nhập hoặc Email
+        <input required name="identifier" autocomplete="username" placeholder="vd: hungpm">
+      </label>
+      <label>Mật khẩu
+        <input required type="password" name="password" autocomplete="current-password" placeholder="••••••">
+      </label>
+      <div class="line">
+        <button type="button" class="secondary" id="cancelLoginBtn">Hủy</button>
+        <button type="submit" class="action">Đăng nhập</button>
+      </div>
+    </form>
+
+    <form id="registerForm" hidden>
+      <label>Tên đăng nhập
+        <input required name="username" autocomplete="username" placeholder="vd: hungpm">
+      </label>
+      <label>Họ và tên
+        <input name="full_name" autocomplete="name" placeholder="vd: Nguyễn Văn A">
+      </label>
+      <label>Email
+        <input required type="email" name="email" autocomplete="email" placeholder="vd: name@example.com">
+      </label>
+      <label>Mật khẩu (tối thiểu 6 ký tự)
+        <input required type="password" minlength="6" name="password" autocomplete="new-password" placeholder="••••••">
+      </label>
+      <div class="line">
+        <button type="button" class="secondary" id="cancelRegisterBtn">Hủy</button>
+        <button type="submit" class="action">Tạo tài khoản</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin=""></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin=""></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
