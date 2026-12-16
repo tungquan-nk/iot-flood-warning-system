@@ -141,7 +141,7 @@
 - **Đã thực hiện:**
   - Chuyển sang **Phương án A1 (`500 × 240 × 120 mm` + khay bơm hông phải `100 × 120 mm`)**: hạ cao độ đường trên xuống `60 mm`, thành bao đồng đều `120 mm`, kênh nước rộng `120 mm` (2 HC-SR04 ở cao độ `160 mm`, vẫn cách nhau `340 mm`, vết nón góc rộng ±15° tối đa `85.7 mm < 120 mm`). Thể tích nước đạt **`1.87 L`** (mấp mé đường trên), **`3.05 L`** (ngập đường `2 cm`), **`4.22 L`** (ngập đường `4 cm`).
   - Bổ sung **sàn nâng khoang mạch khô `F21` (`490 × 102 mm`)** ở cao độ `z_inner = 80 mm` trên 4 chân đỡ `F22` (`102 × 75 mm`), tạo gầm giấu dây nguồn `75 mm` bên dưới và đưa 3 LED cắm thẳng trên breadboard lên ngang sát mép thành (`~105–113 mm`) để thấy rõ khi mở trần demo.
-  - Cập nhật đồng bộ toàn bộ bảng cắt `F1..F22`, `M1`, 3 bản vẽ mặt cắt SVG 2D, mô hình 3D Three.js (hiển thị LIVE thể tích nước + 3 LED trên cả 2 breadboard) và sơ đồ cắt tối ưu trên 2 tấm Fomex `600 × 800 mm` (chừa khe dao `5 mm`) trong `docs/ideas/sa-ban-3d-spec.md` và `docs/sa-ban-3d-viewer.html`.
+  - Cập nhật đồng bộ toàn bộ bảng cắt `F1..F22`, `M1`, 3 bản vẽ mặt cắt SVG 2D, mô hình 3D Three.js (hiển thị LIVE thể tích nước + 3 LED trên cả 2 breadboard) và sơ đồ cắt tối ưu trên **4 tấm Fomex `40 × 60 cm` (`600 × 400 mm`, 104k)** — cắt hết trên 3 tấm đầu với khe dao `5 mm`, dư nguyên 1 tấm dự phòng trong `docs/ideas/sa-ban-3d-spec.md` và `docs/sa-ban-3d-viewer.html`.
 - **File thay đổi:** `docs/ideas/sa-ban-3d-spec.md`, `docs/sa-ban-3d-viewer.html`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:**
   - Kiểm tra 4 khối SVG trong `docs/sa-ban-3d-viewer.html` bằng Python `xml.etree.ElementTree`: **4/4 SVG hợp lệ XML**, kiểm tra khớp thông số `500 × 240 × 120`, `3.05`, `F21`, `F22` trên cả 2 file.
