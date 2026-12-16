@@ -135,3 +135,15 @@
   - Parse kiểm tra 3 khối SVG trong `docs/sa-ban-3d-viewer.html` bằng Python `xml.etree.ElementTree`: **3/3 SVG hợp lệ XML**.
   - Kiểm tra cú pháp 2 khối JavaScript trong `docs/sa-ban-3d-viewer.html` bằng `node --check` (Node v24.22.1): **exit code 0**.
 - **Lưu ý / Bàn giao tiếp:** Chưa sửa `firmware/include/config.h`; sau khi TV1 cắt ghép xong sa bàn thật và đo lại thực tế, cần tách `TANK_HEIGHT_CM` (`node_01 ≈ 20.0f`, `node_02 ≈ 12.0f`) và hiệu chỉnh các ngưỡng `// TODO [CALIBRATE]` theo mục 6 của `docs/ideas/sa-ban-3d-spec.md`.
+
+### [2026-12-16 11:35] - [TV1 - Cơ khí & Tối ưu Sa bàn Phương án A1]
+- **Mục tiêu:** Đồng bộ việc `node_02` bổ sung 3 LED (`GPIO5/18/19`), tối ưu sa bàn để ngập đường trên `2 cm` chỉ tốn `< 5 lít` nước, bỏ cột LED rời (cắm thẳng LED trên breadboard), và nâng sàn khoang mạch khô để nhìn rõ LED cả 2 node.
+- **Đã thực hiện:**
+  - Chuyển sang **Phương án A1 (`500 × 240 × 120 mm` + khay bơm hông phải `100 × 120 mm`)**: hạ cao độ đường trên xuống `60 mm`, thành bao đồng đều `120 mm`, kênh nước rộng `120 mm` (2 HC-SR04 ở cao độ `160 mm`, vẫn cách nhau `340 mm`, vết nón góc rộng ±15° tối đa `85.7 mm < 120 mm`). Thể tích nước đạt **`1.87 L`** (mấp mé đường trên), **`3.05 L`** (ngập đường `2 cm`), **`4.22 L`** (ngập đường `4 cm`).
+  - Bổ sung **sàn nâng khoang mạch khô `F21` (`490 × 102 mm`)** ở cao độ `z_inner = 80 mm` trên 4 chân đỡ `F22` (`102 × 75 mm`), tạo gầm giấu dây nguồn `75 mm` bên dưới và đưa 3 LED cắm thẳng trên breadboard lên ngang sát mép thành (`~105–113 mm`) để thấy rõ khi mở trần demo.
+  - Cập nhật đồng bộ toàn bộ bảng cắt `F1..F22`, `M1`, 3 bản vẽ mặt cắt SVG 2D, mô hình 3D Three.js (hiển thị LIVE thể tích nước + 3 LED trên cả 2 breadboard) và sơ đồ cắt tối ưu trên 2 tấm Fomex `600 × 800 mm` (chừa khe dao `5 mm`) trong `docs/ideas/sa-ban-3d-spec.md` và `docs/sa-ban-3d-viewer.html`.
+- **File thay đổi:** `docs/ideas/sa-ban-3d-spec.md`, `docs/sa-ban-3d-viewer.html`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - Kiểm tra 4 khối SVG trong `docs/sa-ban-3d-viewer.html` bằng Python `xml.etree.ElementTree`: **4/4 SVG hợp lệ XML**, kiểm tra khớp thông số `500 × 240 × 120`, `3.05`, `F21`, `F22` trên cả 2 file.
+  - Kiểm tra cú pháp 2 khối JavaScript trong `docs/sa-ban-3d-viewer.html` bằng `node --check` (Node v24.22.1): **exit code 0**.
+- **Lưu ý / Bàn giao tiếp:** Chưa sửa `firmware/include/config.h`; sau khi TV1 cắt ghép xong sa bàn thật, cần tách `TANK_HEIGHT_CM` (`node_01 ≈ 16.0f`, `node_02 ≈ 10.0f`) và hiệu chỉnh các ngưỡng `// TODO [CALIBRATE]` theo mục 6 của `docs/ideas/sa-ban-3d-spec.md`.

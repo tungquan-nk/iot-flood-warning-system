@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sa bàn IoT Cảnh báo Ngập lụt 3D &amp; Mặt cắt 2D (500 × 280 × 160 mm)</title>
+  <title>Sa bàn IoT Cảnh báo Ngập lụt 3D &amp; Mặt cắt 2D (Phương án A1: 500 × 240 × 120 mm)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -40,7 +40,7 @@
     }
     .brand h1 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       color: #f8fafc;
     }
@@ -49,11 +49,7 @@
       font-size: 0.82rem;
       color: var(--muted);
     }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--panel);
       color: var(--muted);
@@ -77,7 +73,7 @@
     /* TAB 1: 3D VIEWER */
     .viewer-layout {
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 350px;
       height: calc(100vh - 72px);
       min-height: 580px;
     }
@@ -160,12 +156,19 @@
       font-size: 0.86rem;
       margin-bottom: 6px;
     }
-    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .cam-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+    .vol-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .cam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .mini-btn {
       background: #0f172a;
       color: var(--text);
@@ -180,15 +183,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       margin: 6px 0;
       cursor: pointer;
     }
-    .tele-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .tele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tele-box {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -210,11 +209,7 @@
     .badge.DANGER { background: rgba(239,68,68,.22); color: #f87171; }
 
     /* TAB 2 & TAB 3 */
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 22px;
-    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 22px; }
     .drawing-card {
       background: #ffffff;
       color: #0f172a;
@@ -223,16 +218,8 @@
       margin-bottom: 22px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.28);
     }
-    .drawing-card h2 {
-      margin: 0 0 4px;
-      font-size: 1.05rem;
-      color: #0f172a;
-    }
-    .drawing-card p.sub {
-      margin: 0 0 12px;
-      font-size: 0.85rem;
-      color: #475569;
-    }
+    .drawing-card h2 { margin: 0 0 4px; font-size: 1.05rem; color: #0f172a; }
+    .drawing-card p.sub { margin: 0 0 12px; font-size: 0.85rem; color: #475569; }
     .drawing-card svg {
       width: 100%;
       height: auto;
@@ -305,8 +292,8 @@
 <body>
   <header>
     <div class="brand">
-      <h1>Sa bàn IoT Cảnh báo Ngập lụt &amp; Hầm chui — Phương án A (500 × 280 × 160 mm)</h1>
-      <p>Fomex 5mm tự cắt + Mica 3mm mặt trước • Khoang mạch khô sau (4 breadboard 400 lỗ) • Bơm 365 &amp; YF-S401 hông phải • 2 HC-SR04 cách nhau 340 mm</p>
+      <h1>Sa bàn IoT Cảnh báo Ngập lụt &amp; Hầm chui — Phương án A1 (500 × 240 × 120 mm)</h1>
+      <p>Ngập đường trên 2 cm chỉ ~3.05 lít • Sàn nâng khoang mạch 80 mm thấy rõ 3 LED trên breadboard cả 2 node • Bơm 365 &amp; YF-S401 hông phải</p>
     </div>
     <nav class="tabs">
       <button class="tab-btn active" data-tab="tab-3d">1. Mô hình 3D tương tác</button>
@@ -321,9 +308,9 @@
       <div id="canvas-wrap">
         <canvas id="three-canvas"></canvas>
         <div class="hud-badge">
-          <span class="pill">Khung chính: 500 × 280 × 160 mm (cao đều)</span>
-          <span class="pill">Khay bơm ngoài: +100 × 140 mm</span>
-          <span class="pill">Khoảng cách 2 HC-SR04: 340 mm</span>
+          <span class="pill">Khung chính: 500 × 240 × 120 mm (cao đều)</span>
+          <span class="pill">Kênh nước: 120 mm • Đường trên: 60 mm</span>
+          <span class="pill">Sàn nâng mạch: 80 mm • 2 HC-SR04 cách 340 mm</span>
         </div>
         <div class="hud-hint">
           Chuột trái: Xoay 3D • Chuột phải: Kéo dịch • Con lăn: Phóng to / Thu nhỏ
@@ -338,27 +325,29 @@
 
       <aside class="sidebar">
         <div class="card">
-          <h3>Mô phỏng mực nước &amp; cảm biến</h3>
+          <h3>Mô phỏng mực nước &amp; thể tích</h3>
           <div class="slider-row">
             <span>Mực nước hầm chui:</span>
-            <strong id="water-label">6.0 cm</strong>
+            <strong id="water-label">8.0 cm</strong>
           </div>
-          <input id="water-slider" type="range" min="0" max="13.5" step="0.2" value="6.0" />
-          <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">
-            • 0–8.0 cm: chỉ ngập hầm &amp; dốc (Node 2 = 0 cm)<br/>
-            • &gt; 8.0 cm: tràn lên mặt đường trên (Node 2 bắt đầu ngập)
+          <input id="water-slider" type="range" min="0" max="10.5" step="0.2" value="8.0" />
+          <div class="vol-pill" id="water-vol">Thể tích nước: 3.05 lít (&lt; 5 L)</div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">
+            • 0–6.0 cm: chỉ ngập hầm &amp; dốc (1.87 L tại 6 cm)<br/>
+            • 8.0 cm: ngập đường trên 2.0 cm (<strong>3.05 L</strong>)<br/>
+            • 10.0 cm: ngập đường trên 4.0 cm (<strong>4.22 L</strong>)
           </div>
           <div class="tele-grid" style="margin-top:10px;">
             <div class="tele-box">
-              <div class="title">node_02 (Đường trên)</div>
-              <div class="val" id="n2-lvl">0.0 cm</div>
-              <span class="badge NORMAL" id="n2-alert">NORMAL</span>
+              <div class="title">node_02 (Đường trên + 3 LED)</div>
+              <div class="val" id="n2-lvl">2.0 cm</div>
+              <span class="badge WARNING" id="n2-alert">WARNING</span>
             </div>
             <div class="tele-box">
-              <div class="title">node_01 (Hầm chui)</div>
-              <div class="val" id="n1-lvl">6.0 cm</div>
-              <span class="badge NORMAL" id="n1-alert">NORMAL</span>
-              <div style="font-size:0.74rem; margin-top:4px;" id="n1-pump">Bơm: TẮT</div>
+              <div class="title">node_01 (Hầm chui + 3 LED)</div>
+              <div class="val" id="n1-lvl">8.0 cm</div>
+              <span class="badge DANGER" id="n1-alert">DANGER</span>
+              <div style="font-size:0.74rem; margin-top:4px;" id="n1-pump">Bơm 365: ĐANG BẬT</div>
             </div>
           </div>
         </div>
@@ -377,19 +366,16 @@
 
         <div class="card">
           <h3>Lớp hiển thị</h3>
-          <label class="chk-row"><input type="checkbox" id="chk-cones" checked /> Hiện nón sóng siêu âm 15° (HC-SR04)</label>
-          <label class="chk-row"><input type="checkbox" id="chk-lid" /> Đậy nắp khoang mạch khô (bỏ chọn để nhìn mạch)</label>
+          <label class="chk-row"><input type="checkbox" id="chk-cones" checked /> Hiện nón sóng siêu âm ±15° (HC-SR04)</label>
+          <label class="chk-row"><input type="checkbox" id="chk-lid" /> Đậy nắp vận chuyển (mở trần để thấy 3 LED)</label>
           <label class="chk-row"><input type="checkbox" id="chk-mica" checked /> Hiện tấm kính Mica 3mm mặt trước</label>
-          <label class="chk-row"><input type="checkbox" id="chk-xray" /> Chế độ X-Ray (làm mờ Fomex thấy sườn đỡ)</label>
+          <label class="chk-row"><input type="checkbox" id="chk-xray" /> Chế độ X-Ray (làm mờ Fomex thấy gầm sàn &amp; sườn)</label>
         </div>
 
         <div class="card" style="font-size:0.8rem; color:var(--muted);">
-          <strong style="color:#e2e8f0;">Chú giải màu trong 3D:</strong><br/>
-          • Trắng xám: Fomex 5mm • Xanh nhạt kính: Mica 3mm<br/>
-          • Đen kẻ trắng: Mặt đường &amp; dốc hầm<br/>
-          • Xanh ngọc: Nước • Nón vàng cam: Tia siêu âm 15°<br/>
-          • Khoang sau: 4 breadboard 400 lỗ + ESP32 + LoRa + Relay<br/>
-          • Hông phải: Bơm 365 + ống silicon + YF-S401
+          <strong style="color:#e2e8f0;">Điểm mới đồng bộ WORKLOG:</strong><br/>
+          • Cả <code>node_01</code> &amp; <code>node_02</code> đều có 3 LED Đỏ/Vàng/Xanh cắm thẳng trên breadboard (bỏ cột LED rời).<br/>
+          • Sàn nâng 80 mm nâng breadboard lên sát mép vách để thấy rõ LED và giấu dây nguồn dưới gầm 75 mm.
         </div>
       </aside>
     </div>
@@ -401,8 +387,8 @@
       <!-- HÌNH 1: MẶT CẮT DỌC A-A -->
       <div class="drawing-card">
         <h2>Hình 1: Mặt cắt dọc A–A (Nhìn thẳng từ mặt trước Mica vào kênh nước)</h2>
-        <p class="sub">Thể hiện chiều dài tổng 500 mm (+100 mm khay bơm phải), thành cao đồng đều 160 mm, cao độ đường trên 80 mm, dốc 120 mm, hầm 200 mm, vị trí 2 HC-SR04 cách nhau 340 mm và lỗ hút bơm Ø7 mm.</p>
-        <svg viewBox="0 0 920 400" xmlns="http://www.w3.org/2000/svg">
+        <p class="sub">Thành cao đồng đều 120 mm, đường trên cao 60 mm, dốc 120 mm (~26.6°), hầm 200 mm, 2 HC-SR04 ở cao độ 160 mm cách nhau 340 mm. Mực nước minh họa 80 mm (ngập đường trên 20 mm = 3.05 lít).</p>
+        <svg viewBox="0 0 920 370" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
               <path d="M0,1 L7,4 L0,7 Z" fill="#0f172a"/>
@@ -411,257 +397,249 @@
               <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1.5"/>
             </pattern>
           </defs>
-          <!-- Scale: 1 mm = 1.2 px; origin X0 = 80, bottom Z0 = 330 (so Z=160mm -> y=330-192=138) -->
-          <!-- Reference axes: 0mm=80, 500mm=680, 600mm=800 -->
+          <!-- Scale: 1 mm = 1.2 px; X0 = 80, bottom Z0 = 300 (so Z=120mm -> Y=300-144=156; z_inner=160 -> Z=165 -> Y=102) -->
 
-          <!-- Ultrasonic cones (15 deg: tan 7.5 = 0.13165) -->
-          <!-- node_02 at x=85mm => X=182, z_inner=200 => Y=84; road surface z_inner=80 => Y=228; h=120mm => half-width=15.8mm=19px -->
-          <polygon points="182,84 163,228 201,228" fill="rgba(245,158,11,0.18)" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.2"/>
-          <!-- node_01 at x=425mm => X=590, z_inner=200 => Y=84; pit bottom z_inner=0 => Y=324; h=200mm => half-width=26.3mm=31.6px -->
-          <polygon points="590,84 558.4,324 621.6,324" fill="rgba(245,158,11,0.18)" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.2"/>
+          <!-- Ultrasonic cones (±7.5 deg nominal & ±15 deg wide) -->
+          <!-- node_02 at x=85mm => X=182, z_inner=160 => Y=102; road z_inner=60 => Y=222; D=100mm => half-width 15°=26.8mm=32px -->
+          <polygon points="182,102 150,222 214,222" fill="rgba(245,158,11,0.18)" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.2"/>
+          <!-- node_01 at x=425mm => X=590, z_inner=160 => Y=102; pit z_inner=0 => Y=294; D=160mm => half-width 15°=42.9mm=51.4px -->
+          <polygon points="590,102 538.6,294 641.4,294" fill="rgba(245,158,11,0.18)" stroke="#d97706" stroke-dasharray="4,3" stroke-width="1.2"/>
 
-          <!-- Water fill example at h_ham = 110mm (z=115mm => Y=192) -->
-          <path d="M 86,192 L 674,192 L 674,324 L 434,324 L 290,228 L 86,228 Z" fill="rgba(56,189,248,0.22)" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="6,3"/>
-          <text x="480" y="210" font-size="11" fill="#0369a1" font-weight="600">Mực nước minh họa (tràn qua đường trên)</text>
+          <!-- Water fill at h_ham = 80mm (20mm above road => z=85mm => Y=198) -->
+          <path d="M 86,198 L 674,198 L 674,294 L 434,294 L 290,222 L 86,222 Z" fill="rgba(56,189,248,0.24)" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="6,3"/>
+          <text x="480" y="212" font-size="11" fill="#0369a1" font-weight="700">Ngập đường 2 cm (h = 8 cm → 3.05 lít)</text>
 
-          <!-- Outer base F1: x=0..500 (80..680), z=0..5 (324..330) -->
-          <rect x="80" y="324" width="600" height="6" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
-          <!-- Left wall F3: x=0..5 (80..86), z=5..160 (138..324) -->
-          <rect x="80" y="138" width="6" height="186" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
-          <!-- Right wall F4: x=495..500 (674..680), z=5..160 (138..324) -->
-          <rect x="674" y="138" width="6" height="186" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
-          <!-- Back wall top line reference -->
-          <line x1="86" y1="138" x2="674" y2="138" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
+          <!-- Outer base F1: 500x5mm (80..680, 294..300) -->
+          <rect x="80" y="294" width="600" height="6" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Left wall F3: 5x115mm (80..86, 156..294) -->
+          <rect x="80" y="156" width="6" height="138" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Right wall F4: 5x115mm (674..680, 156..294) -->
+          <rect x="674" y="156" width="6" height="138" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
+          <line x1="86" y1="156" x2="674" y2="156" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
 
-          <!-- Upper road F9: x=5..175 (86..290), z=80..85 (228..234) -->
-          <rect x="86" y="228" width="204" height="6" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
-          <!-- End vertical F10: x=170..175 (284..290), z=5..80 (234..324) -->
-          <rect x="284" y="234" width="6" height="90" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Upper road F9: x=5..175 (86..290), z_inner=60 (Y=222..228) -->
+          <rect x="86" y="222" width="204" height="6" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- End vertical F10: x=170..175 (284..290), z=5..60 (228..294) -->
+          <rect x="284" y="228" width="6" height="66" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
           <!-- Under-road rib F11 -->
-          <rect x="86" y="234" width="198" height="90" fill="rgba(148,163,184,0.15)" stroke="#94a3b8" stroke-dasharray="3,3"/>
-          <text x="185" y="283" font-size="11" fill="#475569" text-anchor="middle">Gầm rỗng có 2 sườn F11</text>
-          <text x="185" y="298" font-size="10" fill="#dc2626" text-anchor="middle">(Bo kín Silicon A500 chống nước chui)</text>
+          <rect x="86" y="228" width="198" height="66" fill="rgba(148,163,184,0.15)" stroke="#94a3b8" stroke-dasharray="3,3"/>
+          <text x="185" y="260" font-size="10.5" fill="#475569" text-anchor="middle">Gầm rỗng 2 sườn F11</text>
+          <text x="185" y="274" font-size="9.5" fill="#dc2626" text-anchor="middle">(Bo kín Silicon A500)</text>
 
-          <!-- Ramp F12: from (290,228) to (434,324) -->
-          <polygon points="290,228 434,324 426,324 290,234" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
-          <text x="342" y="298" font-size="10.5" fill="#475569" text-anchor="middle">Dốc 32° (F12 + F13)</text>
+          <!-- Ramp F12: (290,222) to (434,294) -->
+          <polygon points="290,222 434,294 424,294 290,228" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+          <text x="342" y="278" font-size="10.5" fill="#475569" text-anchor="middle">Dốc 26.6° (F12+F13)</text>
 
-          <!-- Pump hole Ø7 at right wall: z_inner=15mm => Y=306 -->
-          <rect x="672" y="302" width="10" height="8" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
-          <line x1="658" y1="306" x2="720" y2="306" stroke="#0284c7" stroke-width="4"/>
+          <!-- Pump hole Ø7 at right wall: z_inner=15mm => Y=276 -->
+          <rect x="672" y="272" width="10" height="8" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
+          <line x1="658" y1="276" x2="720" y2="276" stroke="#0284c7" stroke-width="4"/>
 
-          <!-- External Pump Tray F16/F17: x=500..600 (680..800), z=0..5 (324..330) -->
-          <rect x="680" y="324" width="120" height="6" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
-          <rect x="794" y="306" width="6" height="18" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
-          <!-- Pump 365 & YF-S401 -->
-          <rect x="710" y="284" width="44" height="36" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
-          <text x="732" y="306" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">Bơm 365</text>
-          <path d="M 754,302 L 770,302 L 770,256" fill="none" stroke="#0284c7" stroke-width="4"/>
-          <rect x="758" y="232" width="24" height="28" rx="3" fill="#0f172a"/>
-          <text x="770" y="249" font-size="8" fill="#fff" text-anchor="middle">S401</text>
-          <path d="M 770,232 L 770,210 L 845,210 L 845,250" fill="none" stroke="#0284c7" stroke-width="4" marker-end="url(#arr)"/>
-          <text x="845" y="266" font-size="10.5" fill="#0369a1" text-anchor="middle" font-weight="600">Ra bình ngoài</text>
+          <!-- External Pump Tray F16/F17: x=500..600 (680..800) -->
+          <rect x="680" y="294" width="120" height="6" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="794" y="276" width="6" height="18" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="710" y="254" width="44" height="36" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+          <text x="732" y="276" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">Bơm 365</text>
+          <path d="M 754,272 L 770,272 L 770,232" fill="none" stroke="#0284c7" stroke-width="4"/>
+          <rect x="758" y="206" width="24" height="28" rx="3" fill="#0f172a"/>
+          <text x="770" y="223" font-size="8" fill="#fff" text-anchor="middle">S401</text>
+          <path d="M 770,206 L 770,185 L 845,185 L 845,222" fill="none" stroke="#0284c7" stroke-width="4" marker-end="url(#arr)"/>
+          <text x="845" y="238" font-size="10.5" fill="#0369a1" text-anchor="middle" font-weight="600">Ra bình ngoài</text>
 
-          <!-- Sensor arms & HC-SR04 at z_inner=200 => Y=84 -->
-          <!-- node_02 arm -->
-          <rect x="176" y="72" width="12" height="66" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
-          <rect x="155" y="76" width="54" height="10" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1.2"/>
-          <circle cx="170" cy="88" r="5" fill="#94a3b8" stroke="#0f172a"/>
-          <circle cx="194" cy="88" r="5" fill="#94a3b8" stroke="#0f172a"/>
-          <text x="182" y="65" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle">HC-SR04 (node_02)</text>
+          <!-- Sensor arms & HC-SR04 at z_inner=160 => Y=102 -->
+          <rect x="176" y="90" width="12" height="66" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="155" y="94" width="54" height="10" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="170" cy="106" r="5" fill="#94a3b8" stroke="#0f172a"/>
+          <circle cx="194" cy="106" r="5" fill="#94a3b8" stroke="#0f172a"/>
+          <text x="182" y="82" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle">HC-SR04 (node_02)</text>
 
-          <!-- node_01 arm -->
-          <rect x="584" y="72" width="12" height="66" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
-          <rect x="563" y="76" width="54" height="10" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1.2"/>
-          <circle cx="578" cy="88" r="5" fill="#94a3b8" stroke="#0f172a"/>
-          <circle cx="602" cy="88" r="5" fill="#94a3b8" stroke="#0f172a"/>
-          <text x="590" y="65" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle">HC-SR04 (node_01)</text>
+          <rect x="584" y="90" width="12" height="66" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="563" y="94" width="54" height="10" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="578" cy="106" r="5" fill="#94a3b8" stroke="#0f172a"/>
+          <circle cx="602" cy="106" r="5" fill="#94a3b8" stroke="#0f172a"/>
+          <text x="590" y="82" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle">HC-SR04 (node_01)</text>
 
-          <!-- 3 LED tower on divider at x=340mm => X=488 -->
-          <rect x="482" y="102" width="12" height="36" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
-          <circle cx="488" cy="110" r="3.5" fill="#ef4444"/>
-          <circle cx="488" cy="120" r="3.5" fill="#f59e0b"/>
-          <circle cx="488" cy="130" r="3.5" fill="#22c55e"/>
-          <text x="488" y="96" font-size="10" fill="#0f172a" text-anchor="middle">3 LED</text>
+          <!-- Raised 3 LEDs peeking just behind divider (reference dashed) -->
+          <text x="386" y="148" font-size="10" fill="#64748b" text-anchor="middle">(3 LED cả 2 node cắm trên breadboard ở sàn nâng 80 mm phía sau)</text>
 
           <!-- DIMENSION LINES -->
-          <!-- 340mm between sensors -->
-          <line x1="182" y1="36" x2="590" y2="36" stroke="#dc2626" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <line x1="182" y1="72" x2="182" y2="30" stroke="#dc2626" stroke-dasharray="3,2"/>
-          <line x1="590" y1="72" x2="590" y2="30" stroke="#dc2626" stroke-dasharray="3,2"/>
-          <rect x="315" y="24" width="142" height="18" fill="#f8fafc"/>
-          <text x="386" y="37" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">340 mm (chống nhiễu)</text>
+          <line x1="182" y1="44" x2="590" y2="44" stroke="#dc2626" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <line x1="182" y1="90" x2="182" y2="38" stroke="#dc2626" stroke-dasharray="3,2"/>
+          <line x1="590" y1="90" x2="590" y2="38" stroke="#dc2626" stroke-dasharray="3,2"/>
+          <rect x="315" y="32" width="142" height="18" fill="#f8fafc"/>
+          <text x="386" y="45" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">340 mm (chống nhiễu)</text>
 
-          <!-- Bottom lengths: 170 / 120 / 200 / 100 -->
-          <line x1="86" y1="352" x2="290" y2="352" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="188" y="347" font-size="11" font-weight="700" text-anchor="middle">170 mm</text>
-          <line x1="290" y1="352" x2="434" y2="352" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="362" y="347" font-size="11" font-weight="700" text-anchor="middle">120 mm</text>
-          <line x1="434" y1="352" x2="674" y2="352" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="554" y="347" font-size="11" font-weight="700" text-anchor="middle">200 mm</text>
+          <line x1="86" y1="322" x2="290" y2="322" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="188" y="317" font-size="11" font-weight="700" text-anchor="middle">170 mm</text>
+          <line x1="290" y1="322" x2="434" y2="322" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="362" y="317" font-size="11" font-weight="700" text-anchor="middle">120 mm</text>
+          <line x1="434" y1="322" x2="674" y2="322" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="554" y="317" font-size="11" font-weight="700" text-anchor="middle">200 mm</text>
 
-          <!-- Total 500mm + 100mm -->
-          <line x1="80" y1="378" x2="680" y2="378" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="380" y="393" font-size="12" font-weight="700" text-anchor="middle">Tổng khung chính: 500 mm</text>
-          <line x1="680" y1="378" x2="800" y2="378" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="740" y="393" font-size="12" font-weight="700" text-anchor="middle">Khay bơm: 100 mm</text>
+          <line x1="80" y1="348" x2="680" y2="348" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="380" y="363" font-size="12" font-weight="700" text-anchor="middle">Tổng khung chính: 500 mm</text>
+          <line x1="680" y1="348" x2="800" y2="348" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="740" y="363" font-size="12" font-weight="700" text-anchor="middle">Khay bơm: 100 mm</text>
 
-          <!-- Left heights: 80mm, 160mm, 200mm -->
-          <line x1="56" y1="138" x2="56" y2="330" stroke="#0f172a" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="50" y="236" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 50 236)">Thành đều 160 mm</text>
-          <line x1="26" y1="84" x2="26" y2="324" stroke="#1e40af" stroke-width="1.2" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="20" y="204" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle" transform="rotate(-90 20 204)">Cao độ HC-SR04: 200 mm</text>
-          <line x1="108" y1="228" x2="108" y2="324" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="114" y="280" font-size="10.5" font-weight="700">80 mm</text>
+          <line x1="56" y1="156" x2="56" y2="300" stroke="#0f172a" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="50" y="228" font-size="11" font-weight="700" text-anchor="middle" transform="rotate(-90 50 228)">Thành đều 120 mm</text>
+          <line x1="26" y1="102" x2="26" y2="294" stroke="#1e40af" stroke-width="1.2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="20" y="198" font-size="11" font-weight="700" fill="#1e40af" text-anchor="middle" transform="rotate(-90 20 198)">Cao độ HC-SR04: 160 mm</text>
+          <line x1="108" y1="222" x2="108" y2="294" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="114" y="262" font-size="10.5" font-weight="700">60 mm</text>
         </svg>
       </div>
 
       <!-- HÌNH 2: MẶT BẰNG B-B -->
       <div class="drawing-card">
-        <h2>Hình 2: Mặt bằng B–B (Nhìn từ trên xuống — Bố trí 4 breadboard ghép cạnh dài 110 × 82 mm trong khoang khô)</h2>
-        <p class="sub">Thể hiện chia 2 khoang song song: kênh nước lọt lòng 160 mm phía trước, vách ngăn 5 mm, khoang kỹ thuật khô lọt lòng 102 mm phía sau. Mỗi node ghép 2 breadboard 400 lỗ áp sát theo cạnh dài 82 mm (110 × 82 mm) để ESP32 cắm vắt ngang giữa 2 tấm.</p>
-        <svg viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg">
-          <!-- Scale: 1mm = 1.2px; X0=80 (500mm -> 680, 600mm -> 800); Y0=50 (280mm -> 50+336=386) -->
-          <!-- Note: Top of drawing = Back wall (y=280mm -> SVG y=50), Bottom = Front Mica (y=0 -> SVG y=386) -->
+        <h2>Hình 2: Mặt bằng B–B (Nhìn từ trên xuống — Kênh nước 120 mm &amp; Sàn nâng đặt 4 breadboard + 3 LED cả 2 node)</h2>
+        <p class="sub">Tổng sâu 240 mm: kênh nước lọt lòng 120 mm, vách ngăn 5 mm, sàn nâng khoang khô 102 mm. Mỗi node ghép 2 breadboard theo cạnh dài 82 mm (110 × 82 mm) có 3 LED Đỏ/Vàng/Xanh cắm thẳng trên breadboard.</p>
+        <svg viewBox="0 0 920 375" xmlns="http://www.w3.org/2000/svg">
+          <!-- Scale: 1mm = 1.2px; X0=80 (500mm -> 680, 600mm -> 800); Y0=48 (240mm -> 48+288=336) -->
+          <!-- Top = Back wall (y=240mm -> SVG y=48), Bottom = Front Mica (y=0 -> SVG y=336) -->
 
-          <!-- Outer base 500x280 -->
-          <rect x="80" y="50" width="600" height="336" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
-          <!-- Back wall 5mm (y=275..280 => svg y=50..56) -->
-          <rect x="80" y="50" width="600" height="6" fill="#cbd5e1" stroke="#0f172a"/>
-          <!-- Dry electronics bay (y=173..275 => svg y=56..178.4) -->
-          <rect x="86" y="56" width="588" height="122.4" fill="#fefce8" stroke="#ca8a04" stroke-dasharray="4,3"/>
-          <text x="380" y="68" font-size="10.5" font-weight="700" fill="#854d0e" text-anchor="middle">KHOANG KỸ THUẬT KHÔ (490 × 102 mm) — CÒN DƯ 20 mm CHIỀU SÂU &amp; ~220 mm CHIỀU DÀI</text>
+          <!-- Outer base 500x240 -->
+          <rect x="80" y="48" width="600" height="288" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+          <!-- Back wall 5mm (y=235..240 => svg y=48..54) -->
+          <rect x="80" y="48" width="600" height="6" fill="#cbd5e1" stroke="#0f172a"/>
+          <!-- Raised electronics deck F21 (y=133..235 => svg y=54..176.4) -->
+          <rect x="86" y="54" width="588" height="122.4" fill="#fefce8" stroke="#ca8a04" stroke-dasharray="4,3"/>
+          <text x="380" y="66" font-size="10.5" font-weight="700" fill="#854d0e" text-anchor="middle">SÀN NÂNG KHOANG MẠCH KHÔ F21 (490 × 102 mm, CAO ĐỘ 80 mm) — MỞ TRẦN THẤY RÕ LED</text>
 
-          <!-- Node 2: 2 breadboards 400-pt joined on long edge (82mm) = 110 x 82 mm = 132 x 98.4 px (each 66 x 98.4 px) -->
-          <rect x="115" y="75" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
-          <rect x="181" y="75" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
-          <!-- ESP32 straddling seam between 2 breadboards -->
-          <rect x="164" y="92" width="34" height="62" rx="2" fill="#1e293b"/>
-          <text x="181" y="126" font-size="8.5" fill="#fff" text-anchor="middle">ESP32 N2</text>
-          <rect x="208" y="104" width="28" height="44" rx="2" fill="#0f766e"/>
-          <text x="222" y="129" font-size="8" fill="#fff" text-anchor="middle">E32</text>
-          <text x="275" y="118" font-size="9.5" font-weight="700" fill="#0369a1">node_02</text>
-          <text x="275" y="132" font-size="9" fill="#0369a1">110×82 mm</text>
+          <!-- Node 2: 110x82mm = 132x98.4px -->
+          <rect x="115" y="73" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+          <rect x="181" y="73" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+          <rect x="164" y="90" width="34" height="62" rx="2" fill="#1e293b"/>
+          <text x="181" y="124" font-size="8.5" fill="#fff" text-anchor="middle">ESP32 N2</text>
+          <rect x="208" y="102" width="28" height="44" rx="2" fill="#0f766e"/>
+          <text x="222" y="127" font-size="8" fill="#fff" text-anchor="middle">E32</text>
+          <!-- 3 LEDs on node_02 breadboard -->
+          <circle cx="128" cy="155" r="4" fill="#ef4444" stroke="#0f172a" stroke-width="0.8"/>
+          <circle cx="140" cy="155" r="4" fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/>
+          <circle cx="152" cy="155" r="4" fill="#22c55e" stroke="#0f172a" stroke-width="0.8"/>
+          <text x="262" y="114" font-size="9.5" font-weight="700" fill="#0369a1">node_02</text>
+          <text x="262" y="127" font-size="8.5" fill="#0369a1">110×82 + 3 LED</text>
 
-          <!-- Node 1: 2 breadboards 400-pt joined on long edge (110 x 82 mm) + Relay -->
-          <rect x="355" y="75" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
-          <rect x="421" y="75" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
-          <rect x="404" y="92" width="34" height="62" rx="2" fill="#1e293b"/>
-          <text x="421" y="126" font-size="8.5" fill="#fff" text-anchor="middle">ESP32 N1</text>
-          <rect x="448" y="104" width="28" height="44" rx="2" fill="#0f766e"/>
-          <text x="462" y="129" font-size="8" fill="#fff" text-anchor="middle">E32</text>
-          <rect x="515" y="106" width="60" height="32" rx="3" fill="#2563eb"/>
-          <text x="545" y="125" font-size="9.5" fill="#fff" text-anchor="middle">Relay 5V</text>
-          <text x="585" y="118" font-size="9.5" font-weight="700" fill="#15803d">node_01</text>
-          <text x="585" y="132" font-size="9" fill="#15803d">110×82 mm</text>
+          <!-- Node 1: 110x82mm + Relay -->
+          <rect x="355" y="73" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+          <rect x="421" y="73" width="66" height="98.4" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+          <rect x="404" y="90" width="34" height="62" rx="2" fill="#1e293b"/>
+          <text x="421" y="124" font-size="8.5" fill="#fff" text-anchor="middle">ESP32 N1</text>
+          <rect x="448" y="102" width="28" height="44" rx="2" fill="#0f766e"/>
+          <text x="462" y="127" font-size="8" fill="#fff" text-anchor="middle">E32</text>
+          <!-- 3 LEDs on node_01 breadboard -->
+          <circle cx="368" cy="155" r="4" fill="#ef4444" stroke="#0f172a" stroke-width="0.8"/>
+          <circle cx="380" cy="155" r="4" fill="#f59e0b" stroke="#0f172a" stroke-width="0.8"/>
+          <circle cx="392" cy="155" r="4" fill="#22c55e" stroke="#0f172a" stroke-width="0.8"/>
+          <rect x="508" y="104" width="60" height="32" rx="3" fill="#2563eb"/>
+          <text x="538" y="123" font-size="9.5" fill="#fff" text-anchor="middle">Relay 5V</text>
+          <text x="578" y="114" font-size="9.5" font-weight="700" fill="#15803d">node_01</text>
+          <text x="578" y="127" font-size="8.5" fill="#15803d">110×82 + 3 LED</text>
 
-          <!-- Divider wall F5 (y=168..173 => svg y=178.4..184.4) -->
-          <rect x="86" y="178.4" width="588" height="6" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4"/>
-          <text x="380" y="196" font-size="9.5" fill="#dc2626" font-weight="700" text-anchor="middle">Vách ngăn kín nước Fomex 5mm (bo Silicon A500 hai mặt)</text>
+          <!-- Divider wall F5 (y=128..133 => svg y=176.4..182.4) -->
+          <rect x="86" y="176.4" width="588" height="6" fill="#94a3b8" stroke="#0f172a" stroke-width="1.4"/>
+          <text x="380" y="194" font-size="9.5" fill="#dc2626" font-weight="700" text-anchor="middle">Vách ngăn kín nước Fomex 5mm (bo Silicon A500 hai mặt)</text>
 
-          <!-- Water channel (y=8..168 => svg y=184.4..376.4) -->
-          <!-- Road 170mm = 204px -->
-          <rect x="86" y="184.4" width="204" height="192" fill="#334155"/>
-          <line x1="94" y1="280.4" x2="282" y2="280.4" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="14,10"/>
-          <text x="188" y="214" font-size="11" fill="#e2e8f0" font-weight="700" text-anchor="middle">ĐƯỜNG TRÊN (170 mm)</text>
-          <!-- Ramp 120mm = 144px -->
-          <rect x="290" y="184.4" width="144" height="192" fill="#475569"/>
-          <text x="362" y="214" font-size="11" fill="#f1f5f9" font-weight="700" text-anchor="middle">DỐC (120 mm)</text>
-          <!-- Pit 200mm = 240px -->
-          <rect x="434" y="184.4" width="240" height="192" fill="#bae6fd"/>
-          <text x="554" y="214" font-size="11" fill="#0369a1" font-weight="700" text-anchor="middle">ĐÁY HẦM CHUI (200 mm)</text>
+          <!-- Water channel (y=8..128 => svg y=182.4..326.4, height 144px = 120mm) -->
+          <rect x="86" y="182.4" width="204" height="144" fill="#334155"/>
+          <line x1="94" y1="254.4" x2="282" y2="254.4" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="14,10"/>
+          <text x="188" y="206" font-size="10.5" fill="#e2e8f0" font-weight="700" text-anchor="middle">ĐƯỜNG TRÊN (170 mm)</text>
+          <rect x="290" y="182.4" width="144" height="144" fill="#475569"/>
+          <text x="362" y="206" font-size="10.5" fill="#f1f5f9" font-weight="700" text-anchor="middle">DỐC (120 mm)</text>
+          <rect x="434" y="182.4" width="240" height="144" fill="#bae6fd"/>
+          <text x="554" y="206" font-size="10.5" fill="#0369a1" font-weight="700" text-anchor="middle">ĐÁY HẦM CHUI (200 mm)</text>
 
-          <!-- Sensor arms reaching from divider to channel center (svg y=280.4) -->
-          <rect x="176" y="175" width="12" height="114" fill="#e2e8f0" stroke="#0f172a"/>
-          <circle cx="182" cy="280.4" r="14" fill="rgba(37,99,235,0.2)" stroke="#1d4ed8" stroke-width="1.5"/>
-          <text x="182" y="310" font-size="10" fill="#fef08a" font-weight="700" text-anchor="middle">HC-SR04 (N2)</text>
+          <!-- Sensor arms -->
+          <rect x="176" y="173" width="12" height="88" fill="#e2e8f0" stroke="#0f172a"/>
+          <circle cx="182" cy="254.4" r="13" fill="rgba(37,99,235,0.2)" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="182" y="282" font-size="9.5" fill="#fef08a" font-weight="700" text-anchor="middle">HC-SR04 (N2)</text>
 
-          <rect x="584" y="175" width="12" height="114" fill="#e2e8f0" stroke="#0f172a"/>
-          <circle cx="590" cy="280.4" r="14" fill="rgba(37,99,235,0.2)" stroke="#1d4ed8" stroke-width="1.5"/>
-          <text x="590" y="310" font-size="10" fill="#1e3a8a" font-weight="700" text-anchor="middle">HC-SR04 (N1)</text>
+          <rect x="584" y="173" width="12" height="88" fill="#e2e8f0" stroke="#0f172a"/>
+          <circle cx="590" cy="254.4" r="13" fill="rgba(37,99,235,0.2)" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="590" y="282" font-size="9.5" fill="#1e3a8a" font-weight="700" text-anchor="middle">HC-SR04 (N1)</text>
 
-          <!-- Front Mica 3mm (y=5..8 => svg y=376.4..380) + frame F6 (y=0..5 => svg y=380..386) -->
-          <rect x="86" y="376.4" width="588" height="3.6" fill="#38bdf8" stroke="#0284c7"/>
-          <rect x="80" y="380" width="18" height="6" fill="#94a3b8" stroke="#0f172a"/>
-          <rect x="662" y="380" width="18" height="6" fill="#94a3b8" stroke="#0f172a"/>
-          <!-- Side walls -->
-          <rect x="80" y="56" width="6" height="324" fill="#cbd5e1" stroke="#0f172a"/>
-          <rect x="674" y="56" width="6" height="324" fill="#cbd5e1" stroke="#0f172a"/>
+          <!-- Front Mica 3mm (326.4..330) + frame (330..336) -->
+          <rect x="86" y="326.4" width="588" height="3.6" fill="#38bdf8" stroke="#0284c7"/>
+          <rect x="80" y="330" width="18" height="6" fill="#94a3b8" stroke="#0f172a"/>
+          <rect x="662" y="330" width="18" height="6" fill="#94a3b8" stroke="#0f172a"/>
+          <rect x="80" y="54" width="6" height="276" fill="#cbd5e1" stroke="#0f172a"/>
+          <rect x="674" y="54" width="6" height="276" fill="#cbd5e1" stroke="#0f172a"/>
 
-          <!-- Pump tray outside right wall: x=500..600 (680..800), y=20..160 (svg y=194..362) -->
-          <rect x="680" y="194" width="120" height="168" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6"/>
-          <rect x="704" y="248" width="50" height="36" rx="4" fill="#64748b" stroke="#0f172a"/>
-          <text x="729" y="270" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">Bơm 365</text>
-          <rect x="714" y="302" width="32" height="24" rx="3" fill="#0f172a"/>
-          <text x="730" y="317" font-size="8.5" fill="#fff" text-anchor="middle">S401</text>
-          <path d="M 674,266 L 704,266 M 730,284 L 730,302 M 730,326 L 730,378" fill="none" stroke="#0284c7" stroke-width="4"/>
-          <text x="740" y="212" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Khay bơm 100×140</text>
+          <!-- External Pump tray 100x120: x=500..600 (680..800), y=8..128 (svg y=182.4..326.4) -->
+          <rect x="680" y="182.4" width="120" height="144" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6"/>
+          <rect x="704" y="230" width="50" height="34" rx="4" fill="#64748b" stroke="#0f172a"/>
+          <text x="729" y="250" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">Bơm 365</text>
+          <rect x="714" y="280" width="32" height="24" rx="3" fill="#0f172a"/>
+          <text x="730" y="295" font-size="8.5" fill="#fff" text-anchor="middle">S401</text>
+          <path d="M 674,248 L 704,248 M 730,264 L 730,280 M 730,304 L 730,342" fill="none" stroke="#0284c7" stroke-width="4"/>
+          <text x="740" y="200" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Khay bơm 100×120</text>
 
           <!-- Dimensions right side -->
-          <line x1="825" y1="56" x2="825" y2="178.4" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="832" y="120" font-size="10.5" font-weight="700">102 mm (Khoang khô)</text>
-          <line x1="825" y1="184.4" x2="825" y2="376.4" stroke="#0284c7" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="832" y="280" font-size="10.5" font-weight="700" fill="#0284c7">160 mm (Kênh nước)</text>
-          <line x1="895" y1="50" x2="895" y2="386" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="888" y="220" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 888 220)">Tổng sâu 280 mm</text>
+          <line x1="822" y1="54" x2="822" y2="176.4" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="828" y="118" font-size="10.5" font-weight="700">102 mm (Khô)</text>
+          <line x1="822" y1="182.4" x2="822" y2="326.4" stroke="#0284c7" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="828" y="258" font-size="10.5" font-weight="700" fill="#0284c7">120 mm (Nước)</text>
+          <line x1="900" y1="48" x2="900" y2="336" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="892" y="194" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 892 194)">Tổng sâu 240 mm</text>
         </svg>
       </div>
 
       <!-- HÌNH 3: MẶT CẮT NGANG C-C -->
       <div class="drawing-card">
-        <h2>Hình 3: Mặt cắt ngang C–C (Cắt qua Hầm chui &amp; Khoang mạch khô theo trục Y–Z)</h2>
-        <p class="sub">Làm rõ nguyên lý lắp kính Mica 3mm bằng gờ chặn (càng nhiều nước càng ép chặt), kích thước từng lớp theo chiều sâu (5 + 3 + 160 + 5 + 102 + 5 = 280 mm) và đường đi dây ngắn từ HC-SR04 sang khoang sau.</p>
-        <svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg">
-          <!-- Scale: 1mm = 1.5px; Y0=140 (front y=0 -> X=140, back y=280 -> X=560); Z0=300 (z=0 -> Y=300, z=160 -> Y=60) -->
-          <!-- Base F1: y=0..280 (140..560), z=0..5 (292.5..300) -->
-          <rect x="140" y="292.5" width="420" height="7.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+        <h2>Hình 3: Mặt cắt ngang C–C (Cắt qua Hầm chui &amp; Sàn nâng mạch khô 80 mm theo trục Y–Z)</h2>
+        <p class="sub">Thể hiện rõ cấu trúc chiều sâu 5 + 3 + 120 + 5 + 102 + 5 = 240 mm, sàn nâng mạch khô F21 ở cao độ 80 mm (bên dưới giấu dây nguồn 75 mm) giúp 3 LED trên breadboard nhô ngang sát mép thành 115 mm rất dễ quan sát.</p>
+        <svg viewBox="0 0 760 325" xmlns="http://www.w3.org/2000/svg">
+          <!-- Scale: 1mm = 1.5px; Y0=140 (y=0 -> X=140, y=240 -> X=500); Z0=265 (z=0 -> Y=265, z=120 -> Y=85) -->
 
-          <!-- Front Mica frame F7 (y=0..5 => 140..147.5, z=5..20 => 270..292.5) -->
-          <rect x="140" y="270" width="7.5" height="22.5" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>
-          <!-- Front Mica M1 (y=5..8 => 147.5..152, z=5..160 => 60..292.5) -->
-          <rect x="147.5" y="60" width="4.5" height="232.5" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.3"/>
-          <!-- Inner retainer F8 dashed reference -->
-          <rect x="152" y="60" width="7.5" height="232.5" fill="none" stroke="#94a3b8" stroke-dasharray="3,3"/>
+          <!-- Base F1: y=0..240 (140..500), z=0..5 (257.5..265) -->
+          <rect x="140" y="257.5" width="360" height="7.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
 
-          <!-- Water in channel (y=8..168 => 152..392, z=5..125 => 120..292.5) -->
-          <rect x="152" y="127.5" width="240" height="165" fill="rgba(56,189,248,0.25)" stroke="#0284c7" stroke-dasharray="5,3"/>
-          <text x="272" y="218" font-size="12" font-weight="700" fill="#0369a1" text-anchor="middle">Kênh nước lọt lòng (160 mm)</text>
-          <text x="272" y="236" font-size="10" fill="#0369a1" text-anchor="middle">Áp lực nước ép Mica 3mm vào gờ F6/F7</text>
+          <!-- Front Mica frame F7 (140..147.5, 235..257.5) & Mica M1 (147.5..152, 85..257.5) -->
+          <rect x="140" y="235" width="7.5" height="22.5" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>
+          <rect x="147.5" y="85" width="4.5" height="172.5" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.3"/>
 
-          <!-- Divider wall F5 (y=168..173 => 392..399.5, z=5..160 => 60..292.5) -->
-          <rect x="392" y="60" width="7.5" height="232.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
-          <!-- Silicone seal beads -->
-          <polygon points="392,292.5 384,292.5 392,284.5" fill="#0ea5e9"/>
-          <polygon points="152,292.5 160,292.5 152,284.5" fill="#0ea5e9"/>
+          <!-- Water channel (152..332, 120mm=180px; water z_inner=80mm => 120px => Y=137.5) -->
+          <rect x="152" y="137.5" width="180" height="120" fill="rgba(56,189,248,0.25)" stroke="#0284c7" stroke-dasharray="5,3"/>
+          <text x="242" y="195" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Kênh nước 120 mm</text>
+          <text x="242" y="212" font-size="9.5" fill="#0369a1" text-anchor="middle">Ép chặt Mica vào gờ</text>
 
-          <!-- Dry bay (y=173..275 => 399.5..552.5) -->
-          <rect x="399.5" y="60" width="153" height="232.5" fill="#fefce8"/>
-          <!-- Breadboard (82mm = 123px) + ESP32 inside dry bay (102mm = 153px) -->
-          <rect x="408" y="279" width="123" height="13.5" fill="#ffffff" stroke="#0f172a"/>
-          <rect x="431" y="264" width="78" height="15" fill="#1e293b"/>
-          <text x="470" y="255" font-size="10" font-weight="700" fill="#854d0e" text-anchor="middle">2 BB ghép cạnh dài (82 mm) + ESP32</text>
-          <text x="476" y="180" font-size="11.5" font-weight="700" fill="#854d0e" text-anchor="middle">Khoang khô (102 mm, dư 20 mm)</text>
+          <!-- Divider wall F5 (332..339.5, 85..257.5) -->
+          <rect x="332" y="85" width="7.5" height="172.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
+          <polygon points="332,257.5 324,257.5 332,249.5" fill="#0ea5e9"/>
+          <polygon points="152,257.5 160,257.5 152,249.5" fill="#0ea5e9"/>
 
-          <!-- Back wall F2 (y=275..280 => 552.5..560, z=5..160 => 60..292.5) -->
-          <rect x="552.5" y="60" width="7.5" height="232.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Dry bay (339.5..492.5, 102mm=153px) -->
+          <!-- Lower cable bay (75mm = 112.5px -> Y=145..257.5) -->
+          <rect x="339.5" y="145" width="153" height="112.5" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3,2"/>
+          <text x="416" y="205" font-size="10.5" fill="#64748b" text-anchor="middle">Gầm giấu dây &amp; nguồn (75 mm)</text>
+          <!-- Raised deck F21 at z_inner=80 (z=80..85 => Y=137.5..145) -->
+          <rect x="339.5" y="137.5" width="153" height="7.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4"/>
+          <!-- Breadboard (82mm=123px) + ESP32 + 3 LEDs on F21 -->
+          <rect x="348" y="124.5" width="123" height="13" fill="#ffffff" stroke="#0f172a"/>
+          <rect x="372" y="110.5" width="75" height="14" fill="#1e293b"/>
+          <!-- 3 LEDs poking up to Y~96 (z_inner~108mm, right near top rim 115mm!) -->
+          <line x1="357" y1="124.5" x2="357" y2="100" stroke="#475569" stroke-width="1.5"/>
+          <circle cx="357" cy="96" r="4.5" fill="#ef4444" stroke="#0f172a" stroke-width="0.8"/>
+          <text x="364" y="99" font-size="9.5" font-weight="700" fill="#dc2626">3 LED nhìn thấy rõ!</text>
+          <text x="416" y="160" font-size="9.5" font-weight="700" fill="#854d0e" text-anchor="middle">Sàn nâng F21 (cao 80 mm)</text>
 
-          <!-- Removable lid F14 (y=170..280 => 395..560, z=160..165 => 52.5..60) -->
-          <rect x="395" y="52.5" width="165" height="7.5" fill="#e2e8f0" stroke="#0f172a" stroke-dasharray="4,2"/>
-          <text x="485" y="45" font-size="10.5" fill="#475569" text-anchor="middle">Nắp tháo rời F14</text>
+          <!-- Back wall F2 (492.5..500, 85..257.5) -->
+          <rect x="492.5" y="85" width="7.5" height="172.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Optional USB slot indicator -->
+          <rect x="491" y="112" width="10" height="15" fill="#f59e0b" opacity="0.45"/>
+          <text x="510" y="123" font-size="9" fill="#b45309">Khe USB (tùy chọn)</text>
 
-          <!-- L-arm HC-SR04 from divider (y=173 => 399.5) to channel center (y=88 => 272) at z_inner=200 (Y=0) -->
-          <rect x="399.5" y="12" width="12" height="130" fill="#cbd5e1" stroke="#0f172a"/>
-          <rect x="260" y="12" width="151.5" height="12" fill="#cbd5e1" stroke="#0f172a"/>
-          <rect x="252" y="24" width="40" height="10" fill="#2563eb" stroke="#0f172a"/>
-          <!-- Wire path -->
-          <path d="M 272,12 L 405,12 L 405,180 L 455,264" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
-          <text x="330" y="8" font-size="10" fill="#dc2626" font-weight="700">Dây jumper ~15 cm vào thẳng khoang sau</text>
+          <!-- L-arm HC-SR04 from divider (339.5) to channel center (y=68 => X=242) at z_inner=160 (Y=25) -->
+          <rect x="339.5" y="18" width="12" height="119.5" fill="#cbd5e1" stroke="#0f172a"/>
+          <rect x="230" y="18" width="121.5" height="12" fill="#cbd5e1" stroke="#0f172a"/>
+          <rect x="222" y="30" width="40" height="10" fill="#2563eb" stroke="#0f172a"/>
+          <path d="M 242,18 L 345,18 L 345,115 L 390,115" fill="none" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="4,3"/>
+          <text x="295" y="12" font-size="10" fill="#dc2626" font-weight="700">Dây jumper ~12 cm xuống thẳng sàn nâng</text>
 
           <!-- Dimensions -->
-          <line x1="140" y1="328" x2="560" y2="328" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="350" y="346" font-size="12" font-weight="700" text-anchor="middle">5 (Gờ) + 3 (Mica) + 160 (Nước) + 5 (Vách) + 102 (Khô) + 5 (Sau) = 280 mm</text>
-          <line x1="600" y1="60" x2="600" y2="300" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="615" y="185" font-size="12" font-weight="700">Cao đều 160 mm</text>
+          <line x1="140" y1="292" x2="500" y2="292" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="320" y="310" font-size="12" font-weight="700" text-anchor="middle">5 (Gờ) + 3 (Mica) + 120 (Nước) + 5 (Vách) + 102 (Khô) + 5 (Sau) = 240 mm</text>
+          <line x1="600" y1="85" x2="600" y2="265" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="612" y="180" font-size="12" font-weight="700">Cao đều 120 mm</text>
         </svg>
       </div>
     </div>
@@ -672,8 +650,8 @@
     <div class="container">
       <div class="bom-header">
         <div>
-          <h2 style="margin:0;">Bảng cắt Vật liệu (Fomex 5mm + Mica 3mm) &amp; Quy trình Lắp ráp</h2>
-          <p style="margin:4px 0 0; color:var(--muted); font-size:0.88rem;">Đồng bộ 100% với <code>docs/ideas/sa-ban-3d-spec.md</code></p>
+          <h2 style="margin:0;">Bảng cắt Vật liệu Phương án A1 (Fomex 5mm + Mica 3mm) &amp; Quy trình Lắp ráp</h2>
+          <p style="margin:4px 0 0; color:var(--muted); font-size:0.88rem;">Đồng bộ 100% với <code>docs/ideas/sa-ban-3d-spec.md</code> (tổng diện tích Fomex ~0.68 m²)</p>
         </div>
         <button class="tab-btn active" onclick="window.print()">In bảng cắt (PDF / Giấy)</button>
       </div>
@@ -683,47 +661,188 @@
           <tr><th>Mã</th><th>Chi tiết (Fomex 5mm &amp; Mica 3mm)</th><th>Kích thước (mm)</th><th>SL</th><th>Ghi chú gia công</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>F1</code></td><td>Đáy tổng sa bàn (Fomex 5mm)</td><td><code>500 × 280</code></td><td>1</td><td>Tấm nền phẳng toàn bộ khung chính</td></tr>
-          <tr><td><code>F2</code></td><td>Thành sau</td><td><code>500 × 155</code></td><td>1</td><td>Mép trên cao đúng 160 mm tính từ đáy (tùy chọn khoét 2 khe USB 15×12 mm cho 2 ESP32)</td></tr>
-          <tr><td><code>F3</code></td><td>Thành trái</td><td><code>270 × 155</code></td><td>1</td><td>Dựng tại <code>x: 0..5, y: 5..275</code></td></tr>
-          <tr><td><code>F4</code></td><td>Thành phải</td><td><code>270 × 155</code></td><td>1</td><td>Khoan lỗ <code>Ø7 mm</code> tại tâm cách mép trước 83 mm, cách mép dưới 15 mm</td></tr>
-          <tr><td><code>F5</code></td><td>Vách ngăn kín nước</td><td><code>490 × 155</code></td><td>1</td><td>Ngăn kênh nước &amp; khoang mạch khô, bo Silicon A500 cả 2 mặt</td></tr>
-          <tr><td><code>F6</code></td><td>Gờ khung Mica — Thanh đứng</td><td><code>15 × 155</code></td><td>2</td><td>Dán mặt trước ở 2 đầu trái/phải</td></tr>
+          <tr><td><code>F1</code></td><td>Đáy tổng sa bàn (Fomex 5mm)</td><td><code>500 × 240</code></td><td>1</td><td>Tấm nền phẳng toàn bộ khung chính</td></tr>
+          <tr><td><code>F2</code></td><td>Thành sau</td><td><code>500 × 115</code></td><td>1</td><td>Mép trên cao đúng 120 mm (tùy chọn khoét 2 khe USB 15×12 mm ở z_inner=88..100)</td></tr>
+          <tr><td><code>F3</code></td><td>Thành trái</td><td><code>230 × 115</code></td><td>1</td><td>Dựng tại <code>x: 0..5, y: 5..235</code></td></tr>
+          <tr><td><code>F4</code></td><td>Thành phải</td><td><code>230 × 115</code></td><td>1</td><td>Khoan lỗ <code>Ø7 mm</code> tại tâm cách mép trước 63 mm, cách mép dưới 15 mm</td></tr>
+          <tr><td><code>F5</code></td><td>Vách ngăn kín nước</td><td><code>490 × 115</code></td><td>1</td><td>Ngăn kênh nước &amp; khoang mạch khô, bo Silicon A500 cả 2 mặt</td></tr>
+          <tr><td><code>F6</code></td><td>Gờ khung Mica — Thanh đứng</td><td><code>15 × 115</code></td><td>2</td><td>Dán mặt trước ở 2 đầu trái/phải</td></tr>
           <tr><td><code>F7</code></td><td>Gờ khung Mica — Thanh ngang đáy</td><td><code>470 × 15</code></td><td>1</td><td>Dán mặt trước sát đáy, giữa 2 thanh F6</td></tr>
-          <tr><td><code>F8</code></td><td>Nẹp giữ trong Mica</td><td><code>10 × 155</code></td><td>2</td><td>Kẹp giữ tấm Mica M1 ép chặt vào gờ F6</td></tr>
-          <tr><td><code>F9</code></td><td>Mặt đường trên (<code>node_02</code>)</td><td><code>170 × 160</code></td><td>1</td><td>Mặt trên cao 80 mm so với đáy trong hầm</td></tr>
-          <tr><td><code>F10</code></td><td>Vách đứng chặn gầm đường trên</td><td><code>160 × 75</code></td><td>1</td><td>Đỡ đầu phải đường trên</td></tr>
-          <tr><td><code>F11</code></td><td>Sườn gân chống võng dưới đường</td><td><code>165 × 75</code></td><td>2</td><td>Dán dọc gầm đường trên chống nổi/võng</td></tr>
-          <tr><td><code>F12</code></td><td>Mặt dốc nghiêng hầm chui</td><td><code>145 × 160</code></td><td>1</td><td>Mài vát nhẹ ~32° ở 2 cạnh 160 mm cho khít mép</td></tr>
-          <tr><td><code>F13</code></td><td>Sườn tam giác đỡ dốc</td><td><code>120 × 75</code> (vuông)</td><td>2</td><td>Dán dưới mặt dốc tăng cứng</td></tr>
-          <tr><td><code>F14</code></td><td>Nắp khoang mạch khô (tháo rời)</td><td><code>500 × 110</code></td><td>1</td><td>Khoét 2 khe 12×6 mm ôm trụ cảm biến</td></tr>
+          <tr><td><code>F8</code></td><td>Nẹp giữ trong Mica</td><td><code>10 × 115</code></td><td>2</td><td>Kẹp giữ tấm Mica M1 ép chặt vào gờ F6</td></tr>
+          <tr><td><code>F9</code></td><td>Mặt đường trên (<code>node_02</code>)</td><td><code>170 × 120</code></td><td>1</td><td>Mặt trên cao 60 mm so với đáy trong hầm</td></tr>
+          <tr><td><code>F10</code></td><td>Vách đứng chặn gầm đường trên</td><td><code>120 × 55</code></td><td>1</td><td>Đỡ đầu phải đường trên</td></tr>
+          <tr><td><code>F11</code></td><td>Sườn gân chống võng dưới đường</td><td><code>165 × 55</code></td><td>2</td><td>Dán dọc gầm đường trên chống nổi/võng</td></tr>
+          <tr><td><code>F12</code></td><td>Mặt dốc nghiêng hầm chui</td><td><code>135 × 120</code></td><td>1</td><td>Mài vát nhẹ ~27° ở 2 cạnh 120 mm cho khít mép</td></tr>
+          <tr><td><code>F13</code></td><td>Sườn tam giác đỡ dốc</td><td><code>120 × 55</code> (vuông)</td><td>2</td><td>Dán dưới mặt dốc tăng cứng</td></tr>
+          <tr><td><code>F14</code></td><td>Nắp vận chuyển khoang mạch (tùy chọn)</td><td><code>500 × 110</code></td><td>1</td><td>Mở trần khi demo để thấy rõ 3 LED; chỉ đậy khi di chuyển</td></tr>
           <tr><td><code>F15</code></td><td>Thanh định vị dưới nắp</td><td><code>480 × 10</code></td><td>2</td><td>Dán dưới nắp F14 chống trượt</td></tr>
-          <tr><td><code>F16</code></td><td>Giá đỡ bơm ngoài — Sàn</td><td><code>100 × 140</code></td><td>1</td><td>Gắn ngoài thành phải đặt Bơm 365 &amp; YF-S401</td></tr>
-          <tr><td><code>F17</code></td><td>Giá đỡ bơm ngoài — Gờ chống tràn</td><td><code>100×15</code> (×2), <code>130×15</code> (×1)</td><td>3</td><td>Tạo khay hứng giọt cao 15 mm</td></tr>
-          <tr><td><code>F18</code></td><td>Tay vươn HC-SR04 — Trụ đứng</td><td><code>105 × 25</code></td><td>4</td><td>Dán chập đôi 2 tấm/trụ lên sau vách F5 tại x=85 &amp; 425</td></tr>
-          <tr><td><code>F19</code></td><td>Tay vươn HC-SR04 — Tay ngang</td><td><code>100 × 25</code></td><td>4</td><td>Dán chập đôi 2 tấm/tay vươn ra tâm kênh nước</td></tr>
+          <tr><td><code>F16</code></td><td>Khay bơm ngoài — Sàn</td><td><code>100 × 120</code></td><td>1</td><td>Gắn ngoài thành phải đặt Bơm 365 &amp; YF-S401</td></tr>
+          <tr><td><code>F17</code></td><td>Khay bơm ngoài — Gờ chống tràn</td><td><code>100×15</code> (×2), <code>110×15</code> (×1)</td><td>3</td><td>Tạo khay hứng giọt cao 15 mm</td></tr>
+          <tr><td><code>F18</code></td><td>Tay vươn HC-SR04 — Trụ đứng</td><td><code>85 × 25</code></td><td>4</td><td>Chập đôi 2 tấm/trụ, tựa chân lên sàn nâng 80 mm &amp; ốp sau F5</td></tr>
+          <tr><td><code>F19</code></td><td>Tay vươn HC-SR04 — Tay ngang</td><td><code>80 × 25</code></td><td>4</td><td>Chập đôi 2 tấm/tay vươn ra tâm kênh nước (<code>y = 68 mm</code>)</td></tr>
           <tr><td><code>F20</code></td><td>Mặt bích gá HC-SR04</td><td><code>50 × 25</code></td><td>2</td><td>Khoét 2 lỗ <code>Ø16 mm</code> tâm cách nhau 26 mm</td></tr>
-          <tr><td><code>F21</code></td><td>Bảng gá 3 LED <code>node_01</code></td><td><code>30 × 65</code></td><td>1</td><td>3 lỗ Ø5 mm (Đỏ/Vàng/Xanh) gắn trên F5 tại x=340</td></tr>
-          <tr><td><code>M1</code></td><td><strong>Mica trong suốt 3mm</strong></td><td><code>490 × 155</code></td><td>1</td><td>Lồng khe <code>y: 5..8 mm</code>, miết Silicon A500 mặt trong</td></tr>
+          <tr><td><code>F21</code></td><td><strong>Sàn nâng khoang mạch khô</strong></td><td><code>490 × 102</code></td><td>1</td><td>Cao độ <code>z_inner = 80 mm</code>, khoét 2–3 lỗ <code>Ø15 mm</code> luồn dây xuống gầm</td></tr>
+          <tr><td><code>F22</code></td><td><strong>Chân đỡ sàn nâng mạch</strong></td><td><code>102 × 75</code></td><td>4</td><td>Đặt đều tại <code>x = 15, 170, 325, 480 mm</code> chia khoang giấu dây</td></tr>
+          <tr><td><code>M1</code></td><td><strong>Mica trong suốt 3mm</strong></td><td><code>490 × 115</code></td><td>1</td><td>Lồng khe <code>y: 5..8 mm</code>, miết Silicon A500 mặt trong</td></tr>
         </tbody>
       </table>
+
+      <div class="drawing-card">
+        <h2>Sơ đồ Kẻ &amp; Cắt trên 2 tấm Fomex 5mm khổ 60 × 80 cm (600 × 800 mm — chừa khe dao 5 mm)</h2>
+        <p class="sub">Tọa độ (mm) tính từ góc Trên–Trái mỗi tấm. Các đường kẻ cách nhau đúng 5 mm để rọc tay không bị lẹm sang miếng bên cạnh; Tấm 2 còn dư nguyên mảng 600 × 415 mm dự phòng.</p>
+        <svg viewBox="0 0 960 615" xmlns="http://www.w3.org/2000/svg">
+          <!-- Scale: 1 mm = 0.65 px; Sheet 1: X0=45..435, Y0=55..575; Sheet 2: X0=515..905, Y0=55..575 -->
+          <text x="240" y="34" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">TẤM 1: 600 × 800 mm (Các thanh dài + nẹp &amp; tay vươn)</text>
+          <rect x="45" y="55" width="390" height="520" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+
+          <!-- Sheet 1 Left Column (X: 0..500) -->
+          <!-- F1: 500x240 at (0,0) -> (45, 55, 325, 156) -->
+          <rect x="45" y="55" width="325" height="156" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+          <text x="207.5" y="128" font-size="12" font-weight="700" fill="#1e3a8a" text-anchor="middle">F1 — Đáy tổng (500 × 240)</text>
+          <text x="207.5" y="145" font-size="10" fill="#1e40af" text-anchor="middle">X: 0..500 | Y: 0..240</text>
+
+          <!-- F2: 500x115 at (0,245) -> (45, 214.25, 325, 74.75) -->
+          <rect x="45" y="214.25" width="325" height="74.75" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+          <text x="207.5" y="248" font-size="11" font-weight="700" fill="#0369a1" text-anchor="middle">F2 — Thành sau (500 × 115)</text>
+          <text x="207.5" y="264" font-size="9.5" fill="#0369a1" text-anchor="middle">X: 0..500 | Y: 245..360</text>
+
+          <!-- F5: 490x115 at (0,365) -> (45, 292.25, 318.5, 74.75) -->
+          <rect x="45" y="292.25" width="318.5" height="74.75" fill="#dcfce7" stroke="#15803d" stroke-width="1.3"/>
+          <text x="204" y="326" font-size="11" font-weight="700" fill="#166534" text-anchor="middle">F5 — Vách ngăn kín nước (490 × 115)</text>
+          <text x="204" y="342" font-size="9.5" fill="#166534" text-anchor="middle">X: 0..490 | Y: 365..480</text>
+
+          <!-- F21: 490x102 at (0,485) -> (45, 370.25, 318.5, 66.3) -->
+          <rect x="45" y="370.25" width="318.5" height="66.3" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.3"/>
+          <text x="204" y="400" font-size="11" font-weight="700" fill="#854d0e" text-anchor="middle">F21 — Sàn nâng mạch khô (490 × 102)</text>
+          <text x="204" y="416" font-size="9.5" fill="#854d0e" text-anchor="middle">X: 0..490 | Y: 485..587</text>
+
+          <!-- F14: 500x110 at (0,592) -> (45, 439.8, 325, 71.5) -->
+          <rect x="45" y="439.8" width="325" height="71.5" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.3"/>
+          <text x="207.5" y="472" font-size="11" font-weight="700" fill="#6b21a8" text-anchor="middle">F14 — Nắp vận chuyển (500 × 110)</text>
+          <text x="207.5" y="488" font-size="9.5" fill="#6b21a8" text-anchor="middle">X: 0..500 | Y: 592..702</text>
+
+          <!-- F7: 470x15 at (0,707) -> (45, 514.55, 305.5, 9.75) -->
+          <rect x="45" y="514.55" width="305.5" height="9.75" fill="#e2e8f0" stroke="#334155"/>
+          <text x="197" y="522.5" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">F7 (470×15) Y:707..722</text>
+          <!-- F15 x2: 480x10 at (0,727) & (0,742) -->
+          <rect x="45" y="527.55" width="312" height="6.5" fill="#e2e8f0" stroke="#334155"/>
+          <rect x="45" y="537.3" width="312" height="6.5" fill="#e2e8f0" stroke="#334155"/>
+          <text x="200" y="556" font-size="8.5" fill="#475569" text-anchor="middle">F15-1 &amp; F15-2 (480×10) tại Y:727..737 &amp; 742..752 (Dư đáy 48 mm)</text>
+
+          <!-- Sheet 1 Right Column (X: 505..590 => x0=373.25) -->
+          <!-- F18 x4: 85x25 at Y:0,30,60,90 -->
+          <rect x="373.25" y="55" width="55.25" height="16.25" fill="#fed7aa" stroke="#c2410c"/>
+          <rect x="373.25" y="74.5" width="55.25" height="16.25" fill="#fed7aa" stroke="#c2410c"/>
+          <rect x="373.25" y="94" width="55.25" height="16.25" fill="#fed7aa" stroke="#c2410c"/>
+          <rect x="373.25" y="113.5" width="55.25" height="16.25" fill="#fed7aa" stroke="#c2410c"/>
+          <text x="401" y="66" font-size="7.5" font-weight="700" fill="#9a3412" text-anchor="middle">F18 ×4 (85×25)</text>
+
+          <!-- F19 x4: 80x25 at Y:120,150,180,210 -->
+          <rect x="373.25" y="133" width="52" height="16.25" fill="#ffedd5" stroke="#ea580c"/>
+          <rect x="373.25" y="152.5" width="52" height="16.25" fill="#ffedd5" stroke="#ea580c"/>
+          <rect x="373.25" y="172" width="52" height="16.25" fill="#ffedd5" stroke="#ea580c"/>
+          <rect x="373.25" y="191.5" width="52" height="16.25" fill="#ffedd5" stroke="#ea580c"/>
+          <text x="399" y="144" font-size="7.5" font-weight="700" fill="#9a3412" text-anchor="middle">F19 ×4 (80×25)</text>
+
+          <!-- F20 x2: 50x25 at Y:240,270 -->
+          <rect x="373.25" y="211" width="32.5" height="16.25" fill="#fde68a" stroke="#b45309"/>
+          <rect x="373.25" y="230.5" width="32.5" height="16.25" fill="#fde68a" stroke="#b45309"/>
+          <text x="389.5" y="222" font-size="7" font-weight="700" fill="#92400e" text-anchor="middle">F20 ×2</text>
+
+          <!-- F6 x2 (15x115) & F8 x2 (10x115) at Y:300..415 (svg y=250..324.75) -->
+          <rect x="373.25" y="250" width="9.75" height="74.75" fill="#cbd5e1" stroke="#334155"/>
+          <rect x="386.25" y="250" width="9.75" height="74.75" fill="#cbd5e1" stroke="#334155"/>
+          <rect x="399.25" y="250" width="6.5" height="74.75" fill="#e2e8f0" stroke="#475569"/>
+          <rect x="409" y="250" width="6.5" height="74.75" fill="#e2e8f0" stroke="#475569"/>
+          <text x="394" y="335" font-size="7.5" fill="#334155" text-anchor="middle">F6×2 &amp; F8×2</text>
+
+          <!-- F17 x3 (100x15 x2, 110x15 x1) at Y:420..530 (svg y=328..399.5) -->
+          <rect x="373.25" y="342" width="9.75" height="65" fill="#bae6fd" stroke="#0369a1"/>
+          <rect x="386.25" y="342" width="9.75" height="65" fill="#bae6fd" stroke="#0369a1"/>
+          <rect x="399.25" y="342" width="9.75" height="71.5" fill="#bae6fd" stroke="#0369a1"/>
+          <text x="391" y="426" font-size="7.5" fill="#0369a1" text-anchor="middle">F17 ×3</text>
+
+          <!-- ==================== SHEET 2 ==================== -->
+          <text x="710" y="34" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">TẤM 2: 600 × 800 mm (Hông, Đường, Dốc, Chân đỡ + Dư 50%)</text>
+          <rect x="515" y="55" width="390" height="520" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+
+          <!-- Row 1: F3 (230x115), F4 (230x115), F16 (120x100) -->
+          <rect x="515" y="55" width="149.5" height="74.75" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+          <text x="589.75" y="90" font-size="10.5" font-weight="700" fill="#0369a1" text-anchor="middle">F3 (230 × 115)</text>
+          <text x="589.75" y="104" font-size="8.5" fill="#0369a1" text-anchor="middle">X:0..230 Y:0..115</text>
+
+          <rect x="667.75" y="55" width="149.5" height="74.75" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+          <text x="742.5" y="90" font-size="10.5" font-weight="700" fill="#0369a1" text-anchor="middle">F4 (230 × 115)</text>
+          <text x="742.5" y="104" font-size="8.5" fill="#0369a1" text-anchor="middle">X:235..465 (Ø7)</text>
+
+          <rect x="820.5" y="55" width="78" height="65" fill="#bae6fd" stroke="#0369a1" stroke-width="1.3"/>
+          <text x="859.5" y="85" font-size="9.5" font-weight="700" fill="#0369a1" text-anchor="middle">F16</text>
+          <text x="859.5" y="98" font-size="8" fill="#0369a1" text-anchor="middle">120×100</text>
+
+          <!-- Row 2 (Y:120..240 => svg y=133..211) -->
+          <rect x="515" y="133" width="110.5" height="78" fill="#cbd5e1" stroke="#334155" stroke-width="1.3"/>
+          <text x="570.25" y="168" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">F9 — Đường trên</text>
+          <text x="570.25" y="182" font-size="8.5" fill="#334155" text-anchor="middle">170×120 (Y:120..240)</text>
+
+          <rect x="628.75" y="133" width="87.75" height="78" fill="#cbd5e1" stroke="#334155" stroke-width="1.3"/>
+          <text x="672.6" y="168" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">F12 — Dốc</text>
+          <text x="672.6" y="182" font-size="8.5" fill="#334155" text-anchor="middle">135×120</text>
+
+          <rect x="719.75" y="133" width="78" height="35.75" fill="#dcfce7" stroke="#15803d"/>
+          <text x="758.75" y="154" font-size="9" font-weight="700" fill="#166534" text-anchor="middle">F10 (120×55)</text>
+
+          <rect x="719.75" y="172" width="107.25" height="35.75" fill="#dcfce7" stroke="#15803d"/>
+          <text x="773.3" y="193" font-size="9" font-weight="700" fill="#166534" text-anchor="middle">F11-1 (165×55)</text>
+
+          <!-- Row 3 (Y:245..300 => svg y=214.25..250) -->
+          <rect x="515" y="214.25" width="107.25" height="35.75" fill="#dcfce7" stroke="#15803d"/>
+          <text x="568.6" y="235" font-size="9" font-weight="700" fill="#166534" text-anchor="middle">F11-2 (165×55)</text>
+
+          <rect x="625.5" y="214.25" width="78" height="35.75" fill="#fef3c7" stroke="#b45309"/>
+          <line x1="625.5" y1="214.25" x2="703.5" y2="250" stroke="#b45309" stroke-dasharray="3,2"/>
+          <text x="664.5" y="235" font-size="8.5" font-weight="700" fill="#92400e" text-anchor="middle">F13-1 (120×55)</text>
+
+          <rect x="706.75" y="214.25" width="78" height="35.75" fill="#fef3c7" stroke="#b45309"/>
+          <line x1="706.75" y1="214.25" x2="784.75" y2="250" stroke="#b45309" stroke-dasharray="3,2"/>
+          <text x="745.75" y="235" font-size="8.5" font-weight="700" fill="#92400e" text-anchor="middle">F13-2 (120×55)</text>
+
+          <!-- Row 4: F22 x4 (102x75) at Y:305..380 (svg y=253.25..302) -->
+          <rect x="515" y="253.25" width="66.3" height="48.75" fill="#fef9c3" stroke="#ca8a04"/>
+          <text x="548" y="281" font-size="8.5" font-weight="700" fill="#854d0e" text-anchor="middle">F22-1</text>
+          <rect x="584.55" y="253.25" width="66.3" height="48.75" fill="#fef9c3" stroke="#ca8a04"/>
+          <text x="617.7" y="281" font-size="8.5" font-weight="700" fill="#854d0e" text-anchor="middle">F22-2</text>
+          <rect x="654.1" y="253.25" width="66.3" height="48.75" fill="#fef9c3" stroke="#ca8a04"/>
+          <text x="687.2" y="281" font-size="8.5" font-weight="700" fill="#854d0e" text-anchor="middle">F22-3</text>
+          <rect x="723.65" y="253.25" width="66.3" height="48.75" fill="#fef9c3" stroke="#ca8a04"/>
+          <text x="756.8" y="281" font-size="8.5" font-weight="700" fill="#854d0e" text-anchor="middle">F22-4</text>
+          <text x="802" y="281" font-size="8.5" fill="#854d0e">102×75 (Y:305..380)</text>
+
+          <!-- Spare area on Sheet 2 -->
+          <rect x="520" y="308" width="380" height="262" fill="rgba(34,197,94,0.08)" stroke="#16a34a" stroke-dasharray="6,4"/>
+          <text x="710" y="432" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle">PHẦN DƯ NGUYÊN TẤM: 600 × 415 mm</text>
+          <text x="710" y="452" font-size="10.5" fill="#166534" text-anchor="middle">(Y: 385..800 mm — Dự phòng cắt sửa nếu lỡ tay rọc lệch)</text>
+
+          <!-- Sheet outer size labels -->
+          <text x="240" y="596" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Rộng 600 mm × Cao 800 mm</text>
+          <text x="710" y="596" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Rộng 600 mm × Cao 800 mm</text>
+        </svg>
+      </div>
 
       <div class="steps-list">
         <h3 style="margin-top:0; color:var(--accent);">Quy trình Lắp ráp &amp; Chống thấm (6 bước)</h3>
         <ol>
-          <li><strong>Cắt &amp; ướm khô:</strong> Cắt Fomex theo bảng trên, khoan sẵn lỗ <code>Ø7 mm</code> trên F4 và lỗ Ø16 mm trên F20.</li>
+          <li><strong>Cắt &amp; ướm khô:</strong> Cắt Fomex theo bảng trên, khoan sẵn lỗ <code>Ø7 mm</code> trên F4, <code>Ø16 mm</code> trên F20 và <code>Ø15 mm</code> luồn dây trên sàn nâng F21.</li>
           <li><strong>Dựng khung &amp; đường dốc (Keo 502):</strong> Dán F2, F3, F4, F5, gờ F6/F7 lên F1. Lắp sườn F11, F10, F13 rồi dán kín mặt đường F9 và dốc F12.</li>
-          <li><strong>Lắp Mica &amp; Bắn Silicon Apollo A500:</strong> Đặt M1 vào khe trước, dán nẹp F8, rồi miết Silicon A500 liền mạch toàn bộ mép nước (kể cả khe quanh mặt đường F9/F12 để chống nước chui xuống gầm).</li>
-          <li><strong>Lắp khay bơm ngoài &amp; cổ ống hút:</strong> Dán F16/F17, luồn ống silicon <code>Ø6×8 mm</code> qua F4 và bắn kín Silicon hai mặt. Đợi 12–24h khô hoàn toàn.</li>
-          <li><strong>Test ngâm nước 30 phút (Bắt buộc):</strong> Kê giấy báo khô bên dưới, đổ đầy 13 cm nước kiểm tra tuyệt đối không rỉ sang khoang mạch hoặc gầm đường.</li>
-          <li><strong>Gắn cảm biến &amp; đi dây:</strong> Lắp 2 tay vươn HC-SR04, đặt 4 breadboard 400 lỗ + Relay vào khoang khô sau, đặt Bơm 365 + YF-S401 lên khay hông phải (lắp thêm cầu phân áp 1kΩ/2kΩ cho <code>ECHO</code> &amp; diode 1N4007 cho bơm).</li>
+          <li><strong>Lắp Mica &amp; Bắn Silicon Apollo A500:</strong> Đặt M1 vào khe trước, dán nẹp F8, rồi miết Silicon A500 liền mạch toàn bộ mép nước (kể cả khe quanh mặt đường F9/F12 chống nước chui xuống gầm).</li>
+          <li><strong>Lắp sàn nâng khoang khô &amp; khay bơm ngoài:</strong> Dán 4 chân F22 rồi đặt/dán sàn nâng F21 ở cao độ 80 mm. Dán F16/F17 ở hông phải, luồn ống <code>Ø6×8 mm</code> qua F4 và bắn Silicon hai mặt. Đợi 12–24h khô hoàn toàn.</li>
+          <li><strong>Test ngâm nước 30 phút (Bắt buộc):</strong> Kê giấy báo khô bên dưới, đổ ~4.2 lít nước (mực hầm 10 cm, ngập đường 4 cm) kiểm tra khô tuyệt đối 100%.</li>
+          <li><strong>Gắn cảm biến, mạch &amp; 3 LED cho cả 2 node:</strong> Tựa trụ F18 lên sàn nâng, dán vào sau F5. Dán 2 cụm breadboard <code>110 × 82 mm</code> + Relay lên F21, cắm thẳng 3 LED Đỏ/Vàng/Xanh + trở 330Ω lên breadboard cả <code>node_01</code> &amp; <code>node_02</code>, luồn dây nguồn xuống gầm, gắn Bơm 365 + YF-S401 lên khay ngoài.</li>
         </ol>
       </div>
     </div>
   </section>
 
   <script>
-    // Tab switching (100% offline safe)
     document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('active'));
@@ -746,18 +865,16 @@
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.5, 400);
-      camera.position.set(54, 40, 56);
+      camera.position.set(52, 34, 48);
 
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(27, 8, 14);
+      controls.target.set(27, 7, 12);
       controls.enableDamping = true;
 
-      // Lights
-      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
       const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
       dirLight.position.set(45, 70, 50);
       scene.add(dirLight);
@@ -766,10 +883,10 @@
       scene.add(fillLight);
 
       const grid = new THREE.GridHelper(110, 22, 0x334155, 0x1e293b);
-      grid.position.set(28, -0.05, 14);
+      grid.position.set(28, -0.05, 12);
       scene.add(grid);
 
-      // Materials (1 Three.js unit = 1 cm = 10 mm)
+      // Materials (1 unit = 1 cm = 10 mm)
       const matFomex = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.75 });
       const matFomexEdge = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
       const matDivider = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
@@ -793,129 +910,136 @@
         return m;
       }
 
-      // 1. Base F1 (50 x 0.5 x 28)
-      addBox(50, 0.5, 28, 25, 0.25, 14, matFomexEdge);
-      // 2. Back wall F2 (50 x 15.5 x 0.5)
-      addBox(50, 15.5, 0.5, 25, 8.25, 27.75);
-      // 3. Left & Right walls F3/F4 (0.5 x 15.5 x 27)
-      addBox(0.5, 15.5, 27, 0.25, 8.25, 14);
-      addBox(0.5, 15.5, 27, 49.75, 8.25, 14);
-      // 4. Watertight divider F5 (49 x 15.5 x 0.5 at z=17.05)
-      addBox(49, 15.5, 0.5, 25, 8.25, 17.05, matDivider);
-      // 5. Front Mica frame F6/F7/F8 + Mica M1
-      addBox(1.5, 15.5, 0.5, 0.75, 8.25, 0.25);
-      addBox(1.5, 15.5, 0.5, 49.25, 8.25, 0.25);
+      // 1. Main Frame 50 x 12 x 24 cm (uniform height 12 cm)
+      addBox(50, 0.5, 24, 25, 0.25, 12, matFomexEdge);      // F1 base
+      addBox(50, 11.5, 0.5, 25, 6.25, 23.75);               // F2 back wall
+      addBox(0.5, 11.5, 23, 0.25, 6.25, 12);                // F3 left wall
+      addBox(0.5, 11.5, 23, 49.75, 6.25, 12);               // F4 right wall
+      addBox(49, 11.5, 0.5, 25, 6.25, 13.05, matDivider);   // F5 watertight divider
+
+      // Front Mica frame F6/F7/F8 + Mica M1
+      addBox(1.5, 11.5, 0.5, 0.75, 6.25, 0.25);
+      addBox(1.5, 11.5, 0.5, 49.25, 6.25, 0.25);
       addBox(47, 1.5, 0.5, 25, 1.25, 0.25);
-      addBox(1.0, 15.5, 0.5, 1.0, 8.25, 1.05);
-      addBox(1.0, 15.5, 0.5, 49.0, 8.25, 1.05);
-      const micaMesh = addBox(49, 15.5, 0.3, 25, 8.25, 0.65, matMica, false);
+      addBox(1.0, 11.5, 0.5, 1.0, 6.25, 1.05);
+      addBox(1.0, 11.5, 0.5, 49.0, 6.25, 1.05);
+      const micaMesh = addBox(49, 11.5, 0.3, 25, 6.25, 0.65, matMica, false);
 
-      // 6. Upper Road F9 + F10 + F11 ribs + Road stripes
-      addBox(17, 0.5, 16, 9.0, 8.25, 8.8, matRoad, false);
+      // 2. Upper Road F9 (z_inner=60mm -> top at y=6.5) + F10 + F11
+      addBox(17, 0.5, 12, 9.0, 6.25, 6.8, matRoad, false);
       for (let sx = 2.0; sx <= 15.0; sx += 3.8) {
-        addBox(2.2, 0.04, 0.6, sx, 8.52, 8.8, new THREE.MeshBasicMaterial({ color: 0xf8fafc }), false);
+        addBox(2.2, 0.04, 0.5, sx, 6.52, 6.8, new THREE.MeshBasicMaterial({ color: 0xf8fafc }), false);
       }
-      addBox(0.5, 7.5, 16, 17.25, 4.25, 8.8, matFomexEdge);
-      addBox(16.5, 7.5, 0.5, 8.75, 4.25, 6.0, matDivider, false);
-      addBox(16.5, 7.5, 0.5, 8.75, 4.25, 11.5, matDivider, false);
+      addBox(0.5, 5.5, 12, 17.25, 3.25, 6.8, matFomexEdge);
+      addBox(16.5, 5.5, 0.5, 8.75, 3.25, 4.8, matDivider, false);
+      addBox(16.5, 5.5, 0.5, 8.75, 3.25, 8.8, matDivider, false);
 
-      // 7. Ramp F12 + triangular ribs F13
-      const rampLen = Math.hypot(12, 8);
-      const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.5, 16), matRoad);
-      rampMesh.position.set(23.5, 4.5, 8.8);
-      rampMesh.rotation.z = -Math.atan2(8, 12);
+      // 3. Ramp F12 + triangular ribs F13
+      const rampLen = Math.hypot(12, 6);
+      const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.5, 12), matRoad);
+      rampMesh.position.set(23.5, 3.5, 6.8);
+      rampMesh.rotation.z = -Math.atan2(6, 12);
       scene.add(rampMesh);
 
       const triShape = new THREE.Shape();
       triShape.moveTo(17.5, 0.5);
-      triShape.lineTo(17.5, 8.0);
+      triShape.lineTo(17.5, 6.0);
       triShape.lineTo(29.5, 0.5);
       triShape.closePath();
       const triGeo = new THREE.ExtrudeGeometry(triShape, { depth: 0.5, bevelEnabled: false });
-      [5.75, 11.25].forEach(zPos => {
+      [4.55, 8.55].forEach(zPos => {
         const rib = new THREE.Mesh(triGeo, matDivider);
         rib.position.z = zPos;
         scene.add(rib);
       });
 
-      // 8. Dry Bay Lid F14
-      const lidMesh = addBox(50, 0.5, 11, 25, 16.25, 22.5, matFomexEdge, false);
+      // 4. Raised Electronics Platform F21 (z_inner=80mm -> top at y=8.5) + 4 legs F22
+      [1.5, 17.0, 32.5, 48.0].forEach(lx => {
+        addBox(0.5, 7.5, 10.2, lx, 4.25, 18.4, matDivider);
+      });
+      addBox(49, 0.5, 10.2, 25, 8.25, 18.4, matFomexEdge);
+
+      // Transport Lid F14 (hidden by default so LEDs are visible)
+      const lidMesh = addBox(50, 0.5, 11, 25, 12.25, 18.5, matFomexEdge, false);
       lidMesh.visible = false;
 
-      // 9. Electronics inside dry bay (z=17.3..27.5): 2 breadboards joined along 8.2cm long edge (11.0 x 8.2 cm)
-      function addBreadboard(cx, cz, labelColor) {
-        addBox(5.5, 0.85, 8.2, cx - 2.75, 0.925, cz, new THREE.MeshStandardMaterial({ color: 0xffffff }), false);
-        addBox(5.5, 0.85, 8.2, cx + 2.75, 0.925, cz, new THREE.MeshStandardMaterial({ color: 0xffffff }), false);
-        // ESP32 straddling seam between the two breadboards
-        addBox(2.8, 0.4, 5.2, cx, 1.55, cz, new THREE.MeshStandardMaterial({ color: labelColor }), false);
-        // LoRa E32 beside ESP32
-        addBox(2.4, 0.4, 4.0, cx + 3.6, 1.55, cz + 0.5, new THREE.MeshStandardMaterial({ color: 0x0f766e }), false);
-      }
-      addBreadboard(11.0, 22.0, 0x1e293b); // node_02 (11 x 8.2 cm)
-      addBreadboard(30.0, 22.0, 0x1e293b); // node_01 (11 x 8.2 cm)
-      // Relay 5V
-      addBox(5.0, 1.6, 2.6, 41.0, 1.3, 22.4, new THREE.MeshStandardMaterial({ color: 0x2563eb }), false);
+      // 5. Electronics on Raised Deck (y=8.5 base): 2 breadboards joined along 8.2cm long edge + 3 LEDs directly on breadboard
+      function addNodeBreadboard(cx, cz) {
+        addBox(5.5, 0.85, 8.2, cx - 2.75, 8.925, cz, new THREE.MeshStandardMaterial({ color: 0xffffff }), false);
+        addBox(5.5, 0.85, 8.2, cx + 2.75, 8.925, cz, new THREE.MeshStandardMaterial({ color: 0xffffff }), false);
+        addBox(2.8, 0.4, 5.2, cx, 9.55, cz, new THREE.MeshStandardMaterial({ color: 0x1e293b }), false);
+        addBox(2.4, 0.4, 4.0, cx + 3.6, 9.55, cz + 0.5, new THREE.MeshStandardMaterial({ color: 0x0f766e }), false);
 
-      // 10. External Pump Tray F16/F17 + Pump 365 + YF-S401
-      addBox(10, 0.5, 14, 55, 0.25, 9.0, matFomexEdge, false);
-      addBox(10, 1.5, 0.5, 55, 1.25, 2.25, matFomexEdge, false);
-      addBox(10, 1.5, 0.5, 55, 1.25, 15.75, matFomexEdge, false);
-      addBox(0.5, 1.5, 13, 59.75, 1.25, 9.0, matFomexEdge, false);
-      // Pump 365 cylinder
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 });
+        const red = new THREE.Mesh(new THREE.SphereGeometry(0.32), new THREE.MeshBasicMaterial({ color: 0x450a0a }));
+        const yel = new THREE.Mesh(new THREE.SphereGeometry(0.32), new THREE.MeshBasicMaterial({ color: 0x451a03 }));
+        const grn = new THREE.Mesh(new THREE.SphereGeometry(0.32), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+        [
+          { led: red, dx: -4.2 },
+          { led: yel, dx: -3.3 },
+          { led: grn, dx: -2.4 }
+        ].forEach(({ led, dx }) => {
+          addBox(0.08, 1.3, 0.08, cx + dx, 10.0, cz - 2.7, legMat, false);
+          led.position.set(cx + dx, 10.85, cz - 2.7);
+          scene.add(led);
+        });
+        return { red, yel, grn };
+      }
+      const n2Leds = addNodeBreadboard(11.0, 18.2);
+      const n1Leds = addNodeBreadboard(30.0, 18.2);
+      addBox(5.0, 1.6, 2.6, 41.0, 9.3, 18.4, new THREE.MeshStandardMaterial({ color: 0x2563eb }), false); // Relay 5V
+
+      // 6. External Pump Tray F16/F17 (10x12cm at z=6.8) + Pump 365 + YF-S401
+      addBox(10, 0.5, 12, 55, 0.25, 6.8, matFomexEdge, false);
+      addBox(10, 1.5, 0.5, 55, 1.25, 1.05, matFomexEdge, false);
+      addBox(10, 1.5, 0.5, 55, 1.25, 12.55, matFomexEdge, false);
+      addBox(0.5, 1.5, 11, 59.75, 1.25, 6.8, matFomexEdge, false);
+
       const pumpBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.6, 1.6, 4.2, 20),
+        new THREE.CylinderGeometry(1.5, 1.5, 4.0, 20),
         new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4, roughness: 0.4 })
       );
       pumpBody.rotation.z = Math.PI / 2;
-      pumpBody.position.set(53.5, 2.1, 8.8);
+      pumpBody.position.set(53.5, 2.1, 6.8);
       scene.add(pumpBody);
-      // Intake pipe through right wall
+
       const tubeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 });
-      const intakePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 3.2, 12), tubeMat);
+      const intakePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 12), tubeMat);
       intakePipe.rotation.z = Math.PI / 2;
-      intakePipe.position.set(50.2, 2.0, 8.8);
+      intakePipe.position.set(50.2, 2.0, 6.8);
       scene.add(intakePipe);
-      // YF-S401 sensor
-      addBox(2.4, 2.8, 2.4, 57.2, 5.2, 8.8, new THREE.MeshStandardMaterial({ color: 0x0f172a }), false);
-      const midPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 12), tubeMat);
-      midPipe.position.set(57.2, 3.4, 8.8);
+
+      addBox(2.4, 2.6, 2.4, 57.2, 5.1, 6.8, new THREE.MeshStandardMaterial({ color: 0x0f172a }), false);
+      const midPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.2, 12), tubeMat);
+      midPipe.position.set(57.2, 3.3, 6.8);
       scene.add(midPipe);
-      const outPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 4.0, 12), tubeMat);
-      outPipe.position.set(57.2, 8.4, 8.8);
+      const outPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.6, 12), tubeMat);
+      outPipe.position.set(57.2, 8.1, 6.8);
       scene.add(outPipe);
 
-      // 11. Sensor L-arms & HC-SR04 (node_02 at x=8.5, node_01 at x=42.5)
+      // 7. Sensor L-arms & HC-SR04 (z_inner=160mm => sensor face at y=16.5)
       const cones = [];
       function addSensorUnit(xPos, coneHeight) {
-        addBox(2.5, 10.5, 1.0, xPos, 15.25, 17.8, matDivider, false);
-        addBox(2.5, 1.0, 10.0, xPos, 20.5, 13.3, matDivider, false);
-        addBox(4.5, 1.5, 2.0, xPos, 19.6, 8.8, new THREE.MeshStandardMaterial({ color: 0x2563eb }), false);
+        addBox(2.5, 8.5, 1.0, xPos, 12.75, 13.8, matDivider, false);
+        addBox(2.5, 1.0, 8.0, xPos, 17.0, 10.3, matDivider, false);
+        addBox(4.5, 1.4, 2.0, xPos, 16.0, 6.8, new THREE.MeshStandardMaterial({ color: 0x2563eb }), false);
         const eyeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 });
         [-1.3, 1.3].forEach(dx => {
-          const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.0, 16), eyeMat);
-          eye.position.set(xPos + dx, 18.6, 8.8);
+          const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.9, 16), eyeMat);
+          eye.position.set(xPos + dx, 15.1, 6.8);
           scene.add(eye);
         });
-        const coneRadius = coneHeight * Math.tan(7.5 * Math.PI / 180);
+        // ±15° conservative beam cone (width at bottom <= 8.57 cm < 12 cm channel)
+        const coneRadius = coneHeight * Math.tan(15 * Math.PI / 180);
         const cone = new THREE.Mesh(new THREE.ConeGeometry(coneRadius, coneHeight, 24, 1, true), matCone);
-        cone.position.set(xPos, 20.0 - coneHeight / 2, 8.8);
+        cone.position.set(xPos, 16.5 - coneHeight / 2, 6.8);
         scene.add(cone);
         cones.push(cone);
       }
-      addSensorUnit(8.5, 11.5);  // node_02 above road (y=8.5..20.0)
-      addSensorUnit(42.5, 19.5); // node_01 above pit (y=0.5..20.0)
+      addSensorUnit(8.5, 10.0);  // node_02 above road (y=6.5..16.5)
+      addSensorUnit(42.5, 16.0); // node_01 above pit (y=0.5..16.5)
 
-      // 12. 3-LED Tower for node_01 at x=34
-      addBox(2.2, 5.5, 0.5, 34, 18.75, 17.05, matFomexEdge, false);
-      const ledRed = new THREE.Mesh(new THREE.SphereGeometry(0.42), new THREE.MeshBasicMaterial({ color: 0x450a0a }));
-      const ledYel = new THREE.Mesh(new THREE.SphereGeometry(0.42), new THREE.MeshBasicMaterial({ color: 0x451a03 }));
-      const ledGrn = new THREE.Mesh(new THREE.SphereGeometry(0.42), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
-      ledRed.position.set(34, 20.5, 16.6);
-      ledYel.position.set(34, 19.2, 16.6);
-      ledGrn.position.set(34, 17.9, 16.6);
-      scene.add(ledRed, ledYel, ledGrn);
-
-      // 13. Dynamic Water Mesh (exact cross-section around ramp & road)
+      // 8. Dynamic Water Mesh & Volume Calculator
       let waterMesh = null;
       function updateWater(levelCm) {
         if (waterMesh) {
@@ -926,8 +1050,8 @@
         if (levelCm > 0.05) {
           const topY = 0.5 + levelCm;
           const shape = new THREE.Shape();
-          if (levelCm <= 8.0) {
-            const xOnSlope = 29.5 - (levelCm / 8.0) * 12.0;
+          if (levelCm <= 6.0) {
+            const xOnSlope = 29.5 - (levelCm / 6.0) * 12.0;
             shape.moveTo(xOnSlope, topY);
             shape.lineTo(49.5, topY);
             shape.lineTo(49.5, 0.5);
@@ -938,24 +1062,31 @@
             shape.lineTo(49.5, topY);
             shape.lineTo(49.5, 0.5);
             shape.lineTo(29.5, 0.5);
-            shape.lineTo(17.5, 8.5);
-            shape.lineTo(0.5, 8.5);
+            shape.lineTo(17.5, 6.5);
+            shape.lineTo(0.5, 6.5);
             shape.closePath();
           }
-          const geo = new THREE.ExtrudeGeometry(shape, { depth: 16.0, bevelEnabled: false });
+          const geo = new THREE.ExtrudeGeometry(shape, { depth: 12.0, bevelEnabled: false });
           waterMesh = new THREE.Mesh(geo, matWater);
           waterMesh.position.z = 0.8;
           scene.add(waterMesh);
         }
 
-        // Update telemetry simulation HUD
+        // Exact volume (L) for 12 cm wide, 49 cm long channel
+        const volLiters = levelCm <= 6.0
+          ? 12 * (20 * levelCm + levelCm * levelCm) / 1000
+          : 1.872 + 49 * 12 * (levelCm - 6.0) / 1000;
+
         document.getElementById('water-label').textContent = levelCm.toFixed(1) + ' cm';
-        const n2Lvl = Math.max(0, levelCm - 8.0);
+        document.getElementById('water-vol').textContent =
+          `Thể tích nước: ${volLiters.toFixed(2)} lít (${volLiters < 5 ? '< 5 L' : '>= 5 L'})`;
+
+        const n2Lvl = Math.max(0, levelCm - 6.0);
         document.getElementById('n1-lvl').textContent = levelCm.toFixed(1) + ' cm';
         document.getElementById('n2-lvl').textContent = n2Lvl.toFixed(1) + ' cm';
 
-        const n1Alert = levelCm >= 12.0 ? 'DANGER' : levelCm >= 9.0 ? 'WARNING' : 'NORMAL';
-        const n2Alert = n2Lvl >= 4.0 ? 'DANGER' : n2Lvl >= 2.0 ? 'WARNING' : 'NORMAL';
+        const n1Alert = levelCm >= 8.0 ? 'DANGER' : levelCm >= 6.0 ? 'WARNING' : 'NORMAL';
+        const n2Alert = n2Lvl >= 3.0 ? 'DANGER' : n2Lvl >= 1.5 ? 'WARNING' : 'NORMAL';
 
         const n1Badge = document.getElementById('n1-alert');
         n1Badge.textContent = n1Alert;
@@ -965,17 +1096,19 @@
         n2Badge.textContent = n2Alert;
         n2Badge.className = 'badge ' + n2Alert;
 
-        const pumpOn = levelCm >= 9.0;
-        document.getElementById('n1-pump').textContent = pumpOn ? 'Bơm 365: ĐANG BẬT (AUTO)' : 'Bơm 365: TẮT';
+        document.getElementById('n1-pump').textContent = levelCm >= 6.0 ? 'Bơm 365: ĐANG BẬT (AUTO)' : 'Bơm 365: TẮT';
 
-        ledRed.material.color.setHex(n1Alert === 'DANGER' ? 0xef4444 : 0x450a0a);
-        ledYel.material.color.setHex(n1Alert === 'WARNING' ? 0xf59e0b : 0x451a03);
-        ledGrn.material.color.setHex(n1Alert === 'NORMAL' ? 0x22c55e : 0x052e16);
+        function applyLed(leds, alert) {
+          leds.red.material.color.setHex(alert === 'DANGER' ? 0xef4444 : 0x450a0a);
+          leds.yel.material.color.setHex(alert === 'WARNING' ? 0xf59e0b : 0x451a03);
+          leds.grn.material.color.setHex(alert === 'NORMAL' ? 0x22c55e : 0x052e16);
+        }
+        applyLed(n1Leds, n1Alert);
+        applyLed(n2Leds, n2Alert);
       }
 
-      updateWater(6.0);
+      updateWater(8.0);
 
-      // UI Controls
       document.getElementById('water-slider').addEventListener('input', e => updateWater(parseFloat(e.target.value)));
       document.getElementById('chk-cones').addEventListener('change', e => cones.forEach(c => c.visible = e.target.checked));
       document.getElementById('chk-lid').addEventListener('change', e => lidMesh.visible = e.target.checked);
@@ -983,17 +1116,17 @@
       document.getElementById('chk-xray').addEventListener('change', e => {
         const xray = e.target.checked;
         fomexOpaqueGroup.forEach(m => {
-          m.material = xray ? new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.25, depthWrite: false }) : matFomex;
+          m.material = xray ? new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.22, depthWrite: false }) : matFomex;
         });
       });
 
       const presets = {
-        iso: { pos: [54, 40, 56], target: [27, 8, 14] },
-        front: { pos: [27, 11, -46], target: [27, 9, 14] },
-        top: { pos: [27, 74, 14.1], target: [27, 0, 14] },
-        right: { pos: [88, 18, 14], target: [35, 8, 12] },
-        back: { pos: [27, 24, 62], target: [27, 8, 20] },
-        left: { pos: [-38, 18, 14], target: [20, 8, 14] },
+        iso: { pos: [52, 34, 48], target: [27, 7, 12] },
+        front: { pos: [27, 9, -40], target: [27, 7, 12] },
+        top: { pos: [27, 68, 12.1], target: [27, 0, 12] },
+        right: { pos: [84, 15, 12], target: [35, 7, 10] },
+        back: { pos: [27, 22, 54], target: [27, 8, 18] },
+        left: { pos: [-34, 15, 12], target: [20, 7, 12] },
       };
       document.querySelectorAll('.mini-btn[data-cam]').forEach(btn => {
         btn.addEventListener('click', () => {
