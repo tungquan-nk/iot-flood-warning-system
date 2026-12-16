@@ -185,9 +185,14 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
   }
   g_lastMockEmitMs = nowMs;
 
+  const float emitCycleSec = static_cast<float>(MOCK_LORA_INTERVAL_MS * 2UL) / 1000.0f;
+
   if (g_emitNode1Turn) {
     g_emitNode1Turn = false;
-    const float water = 10.5f + 7.5f * sinf(static_cast<float>(g_mockNode1.step) * 0.25f);
+    const float phase = static_cast<float>(g_mockNode1.step) * 0.15f;
+    const float water = 10.5f + 7.5f * sinf(phase);
+    const float dhPerMin = (7.5f * 0.15f * cosf(phase)) * (60.0f / emitCycleSec);
+    const float drainLpm = (-dhPerMin) * TANK_CROSS_SECTION_CM2 / 1000.0f;
     g_mockNode1.step++;
 
     AlertLevel alert = AlertLevel::NORMAL;
@@ -198,7 +203,8 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
     }
 
     if (g_mockNode1.mode == ControlMode::AUTO) {
-      if (!g_mockNode1.pumpActive && (water >= PUMP_START_LEVEL_CM || alert == AlertLevel::DANGER)) {
+      if (!g_mockNode1.pumpActive &&
+          ((water >= PUMP_START_LEVEL_CM && drainLpm < MIN_DRAIN_FLOW_LPM) || alert == AlertLevel::DANGER)) {
         g_mockNode1.pumpActive = true;
       } else if (g_mockNode1.pumpActive && water <= PUMP_STOP_LEVEL_CM) {
         g_mockNode1.pumpActive = false;
@@ -207,14 +213,17 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
 
     snprintf(out.nodeId, sizeof(out.nodeId), "%s", "node_01");
     out.waterLevelCm = roundf(water * 100.0f) / 100.0f;
-    out.flowRateLpm = g_mockNode1.pumpActive ? 2.35f : 0.30f;
+    out.flowRateLpm = roundf(drainLpm * 100.0f) / 100.0f;
     out.pumpActive = g_mockNode1.pumpActive;
     out.alertLevel = alert;
     return true;
   }
 
   g_emitNode1Turn = true;
-  const float water = 9.0f + 8.0f * sinf(static_cast<float>(g_mockNode2Step) * 0.20f + 1.4f);
+  const float phase2 = static_cast<float>(g_mockNode2Step) * 0.12f + 1.4f;
+  const float water = 9.0f + 8.0f * sinf(phase2);
+  const float dhPerMin2 = (8.0f * 0.12f * cosf(phase2)) * (60.0f / emitCycleSec);
+  const float drainLpm2 = (-dhPerMin2) * TANK_CROSS_SECTION_CM2 / 1000.0f;
   g_mockNode2Step++;
 
   AlertLevel alert = AlertLevel::NORMAL;
@@ -226,7 +235,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
 
   snprintf(out.nodeId, sizeof(out.nodeId), "%s", "node_02");
   out.waterLevelCm = roundf(water * 100.0f) / 100.0f;
-  out.flowRateLpm = 0.0f;
+  out.flowRateLpm = roundf(drainLpm2 * 100.0f) / 100.0f;
   out.pumpActive = false;
   out.alertLevel = alert;
   return true;

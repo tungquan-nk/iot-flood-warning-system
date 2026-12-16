@@ -9,9 +9,17 @@ namespace {
 
 ControlMode g_mode = ControlMode::AUTO;
 bool g_pumpActive = false;
+PumpHealthState g_health = PumpHealthState::OK;
+uint8_t g_retryCount = 0;
+
+unsigned long g_pumpOnSinceMs = 0;
+unsigned long g_lowFlowSinceMs = 0;
+unsigned long g_faultTriggeredMs = 0;
 
 unsigned long g_lastBlinkMs = 0;
 bool g_dangerLedState = false;
+unsigned long g_lastFaultBlinkMs = 0;
+bool g_faultLedPhase = false;
 
 void writeRelayOutput(bool active) {
 #if RELAY_ACTIVE_LOW
@@ -39,27 +47,102 @@ void pumpLedInit() {
 }
 
 void pumpApplyCommand(const PumpCommand& cmd) {
+  // Any new MQTT command clears fault lockout & retry counter
+  g_health = PumpHealthState::OK;
+  g_retryCount = 0;
+  g_lowFlowSinceMs = 0;
   g_mode = cmd.mode;
+
   if (g_mode == ControlMode::MANUAL) {
     g_pumpActive = cmd.pumpCommand;
     writeRelayOutput(g_pumpActive);
+    if (g_pumpActive) {
+      g_pumpOnSinceMs = millis();
+    }
+  } else if (g_pumpActive) {
+    // Restart priming grace if transitioning from MANUAL ON -> AUTO
+    g_pumpOnSinceMs = millis();
   }
 }
 
-void pumpUpdate(float waterLevelCm, float flowRateLpm, AlertLevel alert) {
-  if (g_mode == ControlMode::AUTO) {
-    if (!g_pumpActive) {
-      const bool slowDrainFlood =
-          (waterLevelCm >= PUMP_START_LEVEL_CM) && (flowRateLpm < MIN_DRAIN_FLOW_LPM);
-      const bool emergencyFlood =
-          (alert == AlertLevel::DANGER) || (waterLevelCm >= LEVEL_DANGER_CM);
-      if (slowDrainFlood || emergencyFlood) {
-        g_pumpActive = true;
-      }
-    } else {
-      // Hysteresis stop threshold prevents dry-run and relay chatter
-      if (waterLevelCm <= PUMP_STOP_LEVEL_CM) {
-        g_pumpActive = false;
+void pumpUpdate(float waterLevelCm,
+                float drainRateLpm,
+                float pumpOutletFlowLpm,
+                AlertLevel alert,
+                unsigned long nowMs) {
+  if (g_mode == ControlMode::MANUAL) {
+    // MANUAL mode intentionally bypasses YF-S401 lockout for demo/priming
+    writeRelayOutput(g_pumpActive);
+    return;
+  }
+
+  if (g_health == PumpHealthState::FAULT_LOCKED) {
+    g_pumpActive = false;
+    writeRelayOutput(false);
+    return;
+  }
+
+  if (g_health == PumpHealthState::RETRY_WAIT) {
+    g_pumpActive = false;
+    writeRelayOutput(false);
+    if (waterLevelCm <= PUMP_STOP_LEVEL_CM) {
+      g_health = PumpHealthState::OK;
+      g_retryCount = 0;
+      Serial.println("[PUMP] Water level safe during retry wait -> fault cleared");
+    } else if (nowMs - g_faultTriggeredMs >= PUMP_RETRY_COOLDOWN_MS) {
+      g_health = PumpHealthState::OK;
+      Serial.println("[PUMP] Retry cooldown elapsed -> re-enabling AUTO check");
+    }
+    return;
+  }
+
+  // PumpHealthState::OK in AUTO mode
+  if (!g_pumpActive) {
+    const bool slowDrainFlood =
+        (waterLevelCm >= PUMP_START_LEVEL_CM) && (drainRateLpm < MIN_DRAIN_FLOW_LPM);
+    const bool emergencyFlood =
+        (alert == AlertLevel::DANGER) || (waterLevelCm >= LEVEL_DANGER_CM);
+
+    if (slowDrainFlood || emergencyFlood) {
+      g_pumpActive = true;
+      g_pumpOnSinceMs = nowMs;
+      g_lowFlowSinceMs = 0;
+      Serial.println("[PUMP] AUTO ON -> priming grace started");
+    }
+  } else {
+    if (waterLevelCm <= PUMP_STOP_LEVEL_CM) {
+      g_pumpActive = false;
+      g_retryCount = 0;
+      g_lowFlowSinceMs = 0;
+      Serial.println("[PUMP] AUTO OFF -> water level safe");
+    } else if (nowMs - g_pumpOnSinceMs >= PUMP_PRIMING_GRACE_MS) {
+      if (pumpOutletFlowLpm < PUMP_MIN_HEALTHY_FLOW_LPM) {
+        if (g_lowFlowSinceMs == 0) {
+          g_lowFlowSinceMs = nowMs;
+        } else if (nowMs - g_lowFlowSinceMs >= PUMP_FAULT_CONFIRM_MS) {
+          g_pumpActive = false;
+          writeRelayOutput(false);
+          g_faultTriggeredMs = nowMs;
+          g_lowFlowSinceMs = 0;
+
+          if (g_retryCount < PUMP_MAX_RETRIES) {
+            g_retryCount++;
+            g_health = PumpHealthState::RETRY_WAIT;
+            Serial.printf("[PUMP] WARN: Low outlet flow (%.2f L/m) -> pump cut, retry %u/%u in %lu s\n",
+                          pumpOutletFlowLpm,
+                          g_retryCount,
+                          PUMP_MAX_RETRIES,
+                          PUMP_RETRY_COOLDOWN_MS / 1000UL);
+          } else {
+            g_health = PumpHealthState::FAULT_LOCKED;
+            Serial.printf("[PUMP] FAULT LOCKED: Dry-run/pump fault persists (flow=%.2f L/m). Send MQTT command or reset.\n",
+                          pumpOutletFlowLpm);
+          }
+          return;
+        }
+      } else {
+        g_lowFlowSinceMs = 0;
+        g_retryCount = 0;
       }
     }
   }
@@ -67,7 +150,18 @@ void pumpUpdate(float waterLevelCm, float flowRateLpm, AlertLevel alert) {
   writeRelayOutput(g_pumpActive);
 }
 
-void ledUpdate(AlertLevel alert, unsigned long nowMs) {
+void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs) {
+  if (pumpFaultLocked) {
+    digitalWrite(PIN_LED_GREEN, LOW);
+    if (nowMs - g_lastFaultBlinkMs >= LED_FAULT_BLINK_MS) {
+      g_lastFaultBlinkMs = nowMs;
+      g_faultLedPhase = !g_faultLedPhase;
+    }
+    digitalWrite(PIN_LED_RED, g_faultLedPhase ? HIGH : LOW);
+    digitalWrite(PIN_LED_YELLOW, g_faultLedPhase ? LOW : HIGH);
+    return;
+  }
+
   switch (alert) {
     case AlertLevel::NORMAL:
       digitalWrite(PIN_LED_GREEN, HIGH);
@@ -101,6 +195,14 @@ bool pumpIsActive() {
 
 ControlMode pumpGetMode() {
   return g_mode;
+}
+
+bool pumpIsFaultLocked() {
+  return g_health == PumpHealthState::FAULT_LOCKED;
+}
+
+PumpHealthState pumpGetHealthState() {
+  return g_health;
 }
 
 #endif  // NODE_ROLE_FULL

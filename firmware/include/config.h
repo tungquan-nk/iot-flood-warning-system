@@ -45,7 +45,7 @@ constexpr uint8_t MAX_TRACKED_NODES = 8;
 constexpr uint8_t PIN_ULTRASONIC_TRIG = 32;
 constexpr uint8_t PIN_ULTRASONIC_ECHO = 34;
 
-// YF-S401 Water Flow Sensor (Node 1 only)
+// YF-S401 Water Flow Sensor mounted at Pump Outlet for dry-run / fault detection (Node 1 only)
 constexpr uint8_t PIN_FLOW_SENSOR = 26;
 
 // 1-Channel 5V Relay Module for Mini Water Pump (Node 1 only)
@@ -84,10 +84,19 @@ constexpr unsigned long SENSOR_READ_INTERVAL_MS = 250UL;
 constexpr float KALMAN_PROCESS_NOISE_Q = 0.05f;
 constexpr float KALMAN_MEASUREMENT_NOISE_R = 0.8f;
 
-// YF-S401 Water Flow Sensor: nominal F(Hz) = 98 * Q(L/min)
+// YF-S401 Water Flow Sensor (Pump Outlet): nominal F(Hz) = 98 * Q(L/min)
 // TODO [CALIBRATE]: Calibrate factor with known water volume & stopwatch
 constexpr float FLOW_CALIBRATION_FACTOR = 98.0f;
 constexpr unsigned long FLOW_CALC_INTERVAL_MS = 1000UL;
+
+// Drain Rate (dh/dt) via Sliding-Window Linear Regression on Ultrasonic Level
+// flow_rate_lpm = (-dh/dt [cm/min]) * TANK_CROSS_SECTION_CM2 / 1000.0f
+// Signed: > 0 means draining, < 0 means water level rising
+// TODO [CALIBRATE]: Measure physical tank cross-sectional area (cm^2) and ripple deadband
+constexpr float TANK_CROSS_SECTION_CM2 = 600.0f;
+constexpr unsigned long DRAIN_RATE_WINDOW_MS = 5000UL;
+constexpr uint8_t DRAIN_RATE_MAX_SAMPLES = 20;
+constexpr float DRAIN_RATE_DEADBAND_CM_PER_MIN = 0.5f;
 
 // Flood Alert Thresholds (cm)
 // TODO [CALIBRATE]: Adjust warning/danger water levels for physical tank scale
@@ -100,8 +109,17 @@ constexpr float PUMP_START_LEVEL_CM = 12.0f;
 constexpr float PUMP_STOP_LEVEL_CM = 9.0f;
 constexpr float MIN_DRAIN_FLOW_LPM = 0.8f;
 
-// Danger LED blink interval (non-blocking)
+// Pump Dry-Run / Fault Protection via Pump-Outlet YF-S401 (AUTO mode only)
+// TODO [CALIBRATE]: Tune priming time, minimum healthy pump flow, confirm & retry delays
+constexpr float PUMP_MIN_HEALTHY_FLOW_LPM = 0.30f;
+constexpr unsigned long PUMP_PRIMING_GRACE_MS = 5000UL;
+constexpr unsigned long PUMP_FAULT_CONFIRM_MS = 3000UL;
+constexpr unsigned long PUMP_RETRY_COOLDOWN_MS = 30000UL;
+constexpr uint8_t PUMP_MAX_RETRIES = 1;
+
+// LED blink intervals (non-blocking)
 constexpr unsigned long LED_DANGER_BLINK_MS = 400UL;
+constexpr unsigned long LED_FAULT_BLINK_MS = 250UL;
 
 // ============================================================================
 // 5. WiFi & MQTT Configuration for Gateway Node 3 (TODO [TV2])

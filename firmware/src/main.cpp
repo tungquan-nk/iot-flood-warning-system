@@ -52,11 +52,12 @@ void loop() {
   }
 
   const float waterLevelCm = sensorsGetWaterLevelCm();
-  const float flowRateLpm = sensorsGetFlowRateLpm();
+  const float drainRateLpm = sensorsGetDrainRateLpm();
+  const float pumpFlowLpm = sensorsGetPumpFlowLpm();
   const AlertLevel alertLevel = sensorsGetAlertLevel();
 
-  pumpUpdate(waterLevelCm, flowRateLpm, alertLevel);
-  ledUpdate(alertLevel, nowMs);
+  pumpUpdate(waterLevelCm, drainRateLpm, pumpFlowLpm, alertLevel, nowMs);
+  ledUpdate(alertLevel, pumpIsFaultLocked(), nowMs);
 
   if (nowMs - g_lastTxMs >= g_nextTxIntervalMs) {
     g_lastTxMs = nowMs;
@@ -65,16 +66,18 @@ void loop() {
     NodeTelemetry telemetry{};
     snprintf(telemetry.nodeId, sizeof(telemetry.nodeId), "%s", NODE_ID);
     telemetry.waterLevelCm = waterLevelCm;
-    telemetry.flowRateLpm = flowRateLpm;
+    telemetry.flowRateLpm = drainRateLpm;
     telemetry.pumpActive = pumpIsActive();
     telemetry.alertLevel = alertLevel;
 
     loraSendTelemetry(telemetry);
-    Serial.printf("[NODE1] TX water=%.2fcm (rawDist=%.2fcm) flow=%.2fL/m pump=%d mode=%s alert=%s\n",
+    Serial.printf("[NODE1] TX water=%.2fcm (rawDist=%.2fcm) drain=%.2fL/m pumpFlow=%.2fL/m pump=%d health=%s mode=%s alert=%s\n",
                   telemetry.waterLevelCm,
                   sensorsGetRawDistanceCm(),
                   telemetry.flowRateLpm,
+                  pumpFlowLpm,
                   telemetry.pumpActive ? 1 : 0,
+                  pumpHealthToStr(pumpGetHealthState()),
                   controlModeToStr(pumpGetMode()),
                   alertLevelToStr(telemetry.alertLevel));
   }
@@ -115,14 +118,15 @@ void loop() {
     NodeTelemetry telemetry{};
     snprintf(telemetry.nodeId, sizeof(telemetry.nodeId), "%s", NODE_ID);
     telemetry.waterLevelCm = sensorsGetWaterLevelCm();
-    telemetry.flowRateLpm = 0.0f;
+    telemetry.flowRateLpm = sensorsGetDrainRateLpm();
     telemetry.pumpActive = false;
     telemetry.alertLevel = sensorsGetAlertLevel();
 
     loraSendTelemetry(telemetry);
-    Serial.printf("[NODE2] TX water=%.2fcm (rawDist=%.2fcm) alert=%s\n",
+    Serial.printf("[NODE2] TX water=%.2fcm (rawDist=%.2fcm) drain=%.2fL/m alert=%s\n",
                   telemetry.waterLevelCm,
                   sensorsGetRawDistanceCm(),
+                  telemetry.flowRateLpm,
                   alertLevelToStr(telemetry.alertLevel));
   }
 }

@@ -167,23 +167,26 @@ def compute_alert_level(water_level_cm: float) -> str:
     return "NORMAL"
 
 
-def step_and_publish(node: VirtualNode, step: int) -> None:
+def step_and_publish(node: VirtualNode, step: int, interval_sec: float) -> None:
     if node.client is None or not node.client.is_connected():
         return
 
-    water_level = round(max(1.5, 10.5 + 7.5 * math.sin(step * node.freq_scale + node.phase_offset)), 2)
+    phase = step * node.freq_scale + node.phase_offset
+    water_level = round(max(1.5, 10.5 + 7.5 * math.sin(phase)), 2)
     alert_level = compute_alert_level(water_level)
 
+    # Analytical -dh/dt converted to signed L/min (matching firmware TANK_CROSS_SECTION_CM2 = 600)
+    dh_per_min = (7.5 * node.freq_scale * math.cos(phase)) * (60.0 / max(interval_sec, 0.1))
+    if abs(dh_per_min) < 0.5:
+        flow_rate = 0.0
+    else:
+        flow_rate = round((-dh_per_min) * 600.0 / 1000.0, 2)
+
     if node.mode == "AUTO":
-        if not node.pump_active and (water_level >= 12.0 or alert_level == "DANGER"):
+        if not node.pump_active and ((water_level >= 12.0 and flow_rate < 0.8) or alert_level == "DANGER"):
             node.pump_active = True
         elif node.pump_active and water_level <= 9.0:
             node.pump_active = False
-
-    if node.pump_active:
-        flow_rate = round(1.8 + 0.6 * abs(math.cos(step * 0.3 + node.phase_offset)), 2)
-    else:
-        flow_rate = round(0.15 + 0.2 * abs(math.sin(step * 0.2 + node.phase_offset)), 2)
 
     payload = {
         "node_id": node.node_id,
@@ -231,7 +234,7 @@ def main() -> None:
     try:
         while True:
             for node in nodes:
-                step_and_publish(node, step)
+                step_and_publish(node, step, args.interval)
             step += 1
             time.sleep(args.interval)
     except KeyboardInterrupt:

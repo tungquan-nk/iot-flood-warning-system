@@ -8,8 +8,8 @@
 
 ### 1.1. Kiến trúc tổng thể 3 Node LoRa + Đội node giả lập (>= 10 điểm ngập)
 - **Mạng LoRa vật lý (3 ESP32 DevKit V1 + E32-TTL-100):**
-  - `node_01` (env `node1`, `NODE_ROLE_FULL`): HC-SR04 + YF-S401 + Relay/Bơm 5V + 3 LED đơn (Đỏ/Vàng/Xanh) + LoRa E32.
-  - `node_02` (env `node2`, `NODE_ROLE_SENSOR_ONLY`): HC-SR04 + LoRa E32 (`flow_rate_lpm = 0.0`, `pump_active = false`).
+  - `node_01` (env `node1`, `NODE_ROLE_FULL`): HC-SR04 (đo mực nước & tốc độ thoát $\Delta h/\Delta t$) + YF-S401 (gắn **đầu ra bơm** giám sát bơm hỏng/chạy khô) + Relay/Bơm 5V + 3 LED đơn (Đỏ/Vàng/Xanh) + LoRa E32.
+  - `node_02` (env `node2`, `NODE_ROLE_SENSOR_ONLY`): HC-SR04 (đo mực nước & tốc độ thoát $\Delta h/\Delta t$ có dấu) + LoRa E32 (`pump_active = false`).
   - `gateway_01` (env `node3`, `NODE_ROLE_GATEWAY`): Chỉ gắn LoRa E32, làm Gateway nhận gói LoRa từ `node_01` & `node_02` rồi kết nối WiFi/MQTT đẩy lên Broker (và chuyển tiếp lệnh điều khiển từ MQTT xuống `node_01` qua LoRa).
 - **Mở rộng quy mô >= 10 điểm ngập trên bản đồ:**
   - Firmware `node3` giữ gọn nhẹ cho đúng 2 node thật (`node_01`, `node_02`).
@@ -19,9 +19,9 @@
 | Chức năng | GPIO ESP32 | Áp dụng | Lưu ý phần cứng |
 | :--- | :--- | :--- | :--- |
 | HC-SR04 `TRIG` / `ECHO` | `GPIO32` / `GPIO34` | `node1`, `node2` | `GPIO34` input-only (không `INPUT_PULLUP`). Cần cầu phân áp 1kΩ/2kΩ ở `ECHO` (5V→3.3V) khi chạy thật. |
-| YF-S401 `Signal` | `GPIO26` | `node1` | Ngắt ngoài `RISING`, `INPUT_PULLUP`. |
+| YF-S401 `Signal` | `GPIO26` | `node1` | Ngắt ngoài `RISING`, `INPUT_PULLUP` — gắn ở **đầu ra máy bơm** để phát hiện bơm hỏng/chạy khô. |
 | Relay 5V Bơm `IN` | `GPIO33` | `node1` | Mặc định `RELAY_ACTIVE_LOW = 0` (`config.h`). |
-| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | `node1` | Thực tế dùng 3 LED đơn theo mạch `node-1.ckt` (điều chỉnh so với ghi chú WS2812 ở Sheet). |
+| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | `node1` | Thực tế dùng 3 LED đơn theo mạch `node-1.ckt` (`FAULT_LOCKED`: Đỏ + Vàng nháy luân phiên 250ms). |
 | LoRa E32 `M0` / `M1` | `GPIO22` / `GPIO21` | `node1`, `node2`, `node3` | Kéo `LOW`/`LOW` chạy Transparent Mode (`AUX` không nối). |
 | LoRa E32 `TXD` / `RXD` | `GPIO16 (RX2)` / `GPIO17 (TX2)` | `node1`, `node2`, `node3` | UART2 `9600-8N1`. |
 
@@ -33,9 +33,12 @@
   `$C,<node_id>,<A|M>,<0|1>*<XX>\n`
 - **Chống đụng độ:** `node_01` gửi mỗi `2500ms + jitter(0..150ms)`, `node_02` gửi mỗi `2800ms + jitter(0..250ms)`.
 
-### 1.4. Logic điều khiển Bơm (`node_01`)
-- **`AUTO`:** Bật bơm khi `(water_level_cm >= PUMP_START_LEVEL_CM && flow_rate_lpm < MIN_DRAIN_FLOW_LPM)` **HOẶC** `water_level_cm >= LEVEL_DANGER_CM`. Tắt bơm khi `water_level_cm <= PUMP_STOP_LEVEL_CM` (vùng trễ hysteresis chống chạy khô và nhấp nhả relay).
-- **`MANUAL`:** Ghi đè trực tiếp theo `pump_command` nhận từ MQTT → LoRa.
+### 1.4. Đo tốc độ thoát nước ($\Delta h / \Delta t$) & Logic điều khiển/bảo vệ Bơm (`node_01`, `node_02`)
+- **Đo tốc độ thoát nước (`flow_rate_lpm`):** Giữ nguyên tên trường trong `docs/data_contract.md`, nhưng cả `node_01` và `node_02` đều tính bằng **hồi quy tuyến tính cửa sổ trượt 5 giây** trên mực nước HC-SR04: `flow_rate_lpm = (-dh/dt [cm/phút]) * TANK_CROSS_SECTION_CM2 / 1000.0` (kèm deadband `0.5 cm/phút`). Giá trị **có dấu**: `> 0` là đang rút/thoát nước, `< 0` là nước đang dâng lên.
+- **`AUTO` & Bảo vệ chạy khô (YF-S401 đầu ra bơm):**
+  - Bật bơm khi `(water_level_cm >= PUMP_START_LEVEL_CM && drain_rate_lpm < MIN_DRAIN_FLOW_LPM)` **HOẶC** `water_level_cm >= LEVEL_DANGER_CM`. Tắt bơm khi `water_level_cm <= PUMP_STOP_LEVEL_CM`.
+  - Sau `5s` mồi nước (`PUMP_PRIMING_GRACE_MS`), nếu YF-S401 `< 0.30 L/phút` liên tục `3s` -> tự ngắt bơm, chờ `30s` thử lại tối đa `1` lần. Nếu vẫn lỗi -> **`FAULT_LOCKED`** (tắt cứng relay, LED Đỏ + Vàng nháy luân phiên 250ms; mở khóa khi nhận lệnh MQTT mới hoặc reset ESP32).
+- **`MANUAL`:** Ghi đè trực tiếp theo `pump_command` nhận từ MQTT → LoRa; **chủ động bỏ qua khóa lỗi YF-S401** (và xóa `FAULT_LOCKED`) để tiện mồi nước / test bơm thủ công khi demo.
 
 ---
 
@@ -55,11 +58,11 @@
 
 ### Dành cho Thành viên 4 (Frontend Dashboard & App)
 - [ ] Giao diện bản đồ cần hiển thị mượt **>= 10 marker** (`node_01`..`node_10`) với màu theo `alert_level` và trạng thái `online`/`offline`.
-- [ ] Màn hình chi tiết `node_02` cần hiển thị hợp lý dù trạm chỉ có cảm biến mực nước (`flow_rate_lpm = 0.0`, `pump_active = false`).
+- [ ] **Hỗ trợ `flow_rate_lpm` có dấu trên Chart.js & thẻ hiển thị:** `flow_rate_lpm > 0` là tốc độ thoát nước, `flow_rate_lpm < 0` là nước đang dâng lên (nhắc bảo đảm trục Y của biểu đồ Chart.js không ép `min: 0` gây cắt đường đồ thị khi nước dâng). Lưu ý `node_02` nay cũng có `flow_rate_lpm` thật từ HC-SR04 (chỉ `pump_active = false`).
 
 ### Dành cho Thành viên 1 (Hiệu chỉnh phần cứng sau)
-- [ ] Gắn cầu phân áp 1kΩ / 2kΩ cho chân `ECHO` HC-SR04 (`GPIO34`) trên `node_01` & `node_02`.
-- [ ] Đo đạc thực tế trên mô hình bể nước và hiệu chỉnh các hằng số `// TODO [CALIBRATE]` trong [firmware/include/config.h](firmware/include/config.h): `TANK_HEIGHT_CM`, `WATER_LEVEL_OFFSET_CM`, `KALMAN_PROCESS_NOISE_Q`, `KALMAN_MEASUREMENT_NOISE_R`, `FLOW_CALIBRATION_FACTOR`, `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `MIN_DRAIN_FLOW_LPM`, `RELAY_ACTIVE_LOW`.
+- [ ] Gắn cầu phân áp 1kΩ / 2kΩ cho chân `ECHO` HC-SR04 (`GPIO34`) trên `node_01` & `node_02`, và lắp cảm biến lưu lượng YF-S401 vào **đầu ra máy bơm** trên `node_01`.
+- [ ] Đo đạc thực tế trên mô hình bể nước và hiệu chỉnh các hằng số `// TODO [CALIBRATE]` trong [firmware/include/config.h](firmware/include/config.h): `TANK_HEIGHT_CM`, `WATER_LEVEL_OFFSET_CM`, `TANK_CROSS_SECTION_CM2`, `DRAIN_RATE_DEADBAND_CM_PER_MIN`, `KALMAN_PROCESS_NOISE_Q`, `KALMAN_MEASUREMENT_NOISE_R`, `FLOW_CALIBRATION_FACTOR`, `PUMP_MIN_HEALTHY_FLOW_LPM`, `PUMP_PRIMING_GRACE_MS`, `PUMP_FAULT_CONFIRM_MS`, `PUMP_RETRY_COOLDOWN_MS`, `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `MIN_DRAIN_FLOW_LPM`, `RELAY_ACTIVE_LOW`.
 
 ---
 
@@ -94,3 +97,17 @@
   - `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock` — 0 lỗi).
   - `python -m py_compile backend/scripts/mock_nodes_fleet.py`: **exit code 0**.
 - **Lưu ý / Bàn giao tiếp:** TV2 lấy code về dùng env `node3_mock` để code WiFi/MQTT ngay; TV3 kiểm tra mục bàn giao để tắt `is_virtual` cũ khi chạy `mock_nodes_fleet.py`.
+
+### [2026-12-16 09:20] - [TV1 - Phần cứng & Firmware Cảm biến/Bơm/LoRa]
+- **Mục tiêu:** Chuyển sang đo tốc độ thoát nước có dấu bằng biến thiên mực nước ($\Delta h/\Delta t$) trên cả `node_01` và `node_02`, và chuyển YF-S401 sang đầu ra máy bơm để phát hiện hỏng bơm/chạy khô trong chế độ `AUTO` mà không làm vỡ `docs/data_contract.md`.
+- **Đã thực hiện:**
+  - Lưu tài liệu tinh gọn ý tưởng tại `docs/ideas/pump-fault-and-dhdt.md`.
+  - Cập nhật `firmware/include/config.h`: thêm các hằng số `// TODO [CALIBRATE]` cho hồi quy trượt $\Delta h/\Delta t$ (`TANK_CROSS_SECTION_CM2 = 600.0f`, `DRAIN_RATE_WINDOW_MS = 5000UL`, `DRAIN_RATE_DEADBAND_CM_PER_MIN = 0.5f`) và bảo vệ bơm (`PUMP_MIN_HEALTHY_FLOW_LPM = 0.30f`, `PUMP_PRIMING_GRACE_MS = 5000UL`, `PUMP_FAULT_CONFIRM_MS = 3000UL`, `PUMP_RETRY_COOLDOWN_MS = 30000UL`, `PUMP_MAX_RETRIES = 1`, `LED_FAULT_BLINK_MS = 250UL`).
+  - Cập nhật `firmware/include/sensors.h` và `firmware/src/sensors.cpp`: tách `sensorsGetDrainRateLpm()` (hồi quy tuyến tính cửa sổ trượt 5s từ mực nước HC-SR04 có dấu) và `sensorsGetPumpFlowLpm()` (lưu lượng YF-S401 đầu ra bơm).
+  - Cập nhật `firmware/include/pump_led.h` và `firmware/src/pump_led.cpp`: triển khai máy trạng thái bảo vệ chạy khô `OK -> RETRY_WAIT -> FAULT_LOCKED` trong chế độ `AUTO` (bỏ qua khóa lỗi ở chế độ `MANUAL` và tự mở khóa khi có lệnh MQTT mới), cùng tín hiệu LED Đỏ + Vàng nháy luân phiên 250ms khi `FAULT_LOCKED`.
+  - Cập nhật `firmware/src/main.cpp`, `firmware/src/lora_comm.cpp` (mock generator `node3_mock`), `backend/scripts/mock_nodes_fleet.py` (xuất `flow_rate_lpm` có dấu từ đạo hàm mực nước), `firmware/README.md` và `WORKLOG.md`.
+- **File thay đổi:** `docs/ideas/pump-fault-and-dhdt.md`, `firmware/include/config.h`, `firmware/include/sensors.h`, `firmware/src/sensors.cpp`, `firmware/include/pump_led.h`, `firmware/src/pump_led.cpp`, `firmware/src/main.cpp`, `firmware/src/lora_comm.cpp`, `backend/scripts/mock_nodes_fleet.py`, `firmware/README.md`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock` — 0 lỗi).
+  - `python -m py_compile backend/scripts/mock_nodes_fleet.py`: **exit code 0**.
+- **Lưu ý / Bàn giao tiếp:** `docs/data_contract.md` và khung LoRa giữ nguyên 100%, không ảnh hưởng TV2/TV3; riêng TV4 lưu ý `flow_rate_lpm` có thể mang giá trị âm khi nước đang dâng.

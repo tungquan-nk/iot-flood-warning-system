@@ -6,8 +6,8 @@ Hệ thống vật lý gồm **3 ESP32 DevKit V1** giao tiếp qua **LoRa E32-TT
 
 | Env PlatformIO | Node ID | Vai trò | Phần cứng | Phụ trách |
 | :--- | :--- | :--- | :--- | :--- |
-| `node1` | `node_01` | Node đo đầy đủ + Bơm | HC-SR04 + YF-S401 + Relay/Bơm + 3 LED (Đỏ/Vàng/Xanh) + LoRa E32 | TV1 |
-| `node2` | `node_02` | Node đo mực nước | HC-SR04 + LoRa E32 | TV1 |
+| `node1` | `node_01` | Node đo đầy đủ + Bơm | HC-SR04 (mực nước & tốc độ thoát $\Delta h/\Delta t$) + YF-S401 (đầu ra bơm chống chạy khô) + Relay/Bơm + 3 LED (Đỏ/Vàng/Xanh) + LoRa E32 | TV1 |
+| `node2` | `node_02` | Node đo mực nước & thoát nước | HC-SR04 (mực nước & tốc độ thoát $\Delta h/\Delta t$) + LoRa E32 | TV1 |
 | `node3` | `gateway_01` | Gateway LoRa ↔ WiFi/MQTT | LoRa E32 + WiFi/MQTT | TV1 (LoRa) + **TV2 (WiFi/MQTT)** |
 | `node3_mock` | `gateway_01` | Gateway giả lập đầu vào LoRa | Chỉ cần 1 ESP32 + USB (tự sinh gói `node_01` & `node_02` mỗi 2s) | **Dành cho TV2 code & test ngay** |
 
@@ -20,9 +20,9 @@ Hệ thống vật lý gồm **3 ESP32 DevKit V1** giao tiếp qua **LoRa E32-TT
 | Thành phần | GPIO ESP32 | Node 1 | Node 2 | Node 3 | Ghi chú phần cứng |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | HC-SR04 `TRIG` / `ECHO` | `GPIO32` / `GPIO34` | ✓ | ✓ | — | `GPIO34` chỉ nhận input (không pull-up). **Nên gắn cầu phân áp 1kΩ / 2kΩ ở `ECHO` (5V → 3.3V)** khi chạy mạch thật. |
-| YF-S401 `Signal` | `GPIO26` | ✓ | — | — | Đếm xung bằng ngắt ngoài (`IRAM_ATTR`), `INPUT_PULLUP`. |
-| Relay 5V (Bơm) `IN` | `GPIO33` | ✓ | — | — | Mặc định `RELAY_ACTIVE_LOW = 0` (đổi thành `1` trong `include/config.h` nếu gạt jumper L). |
-| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | ✓ | — | — | `NORMAL`: Xanh, `WARNING`: Vàng, `DANGER`: Đỏ nháy 400ms. |
+| YF-S401 `Signal` | `GPIO26` | ✓ | — | — | Gắn ở **đầu ra máy bơm** để phát hiện bơm hỏng / chạy khô (`IRAM_ATTR`, `INPUT_PULLUP`). |
+| Relay 5V (Bơm) `IN` | `GPIO33` | ✓ | — | — | Mặc định `RELAY_ACTIVE_LOW = 0` (`config.h`). `AUTO` tự ngắt nếu lưu lượng đầu ra `< 0.3 L/phút`; `MANUAL` bỏ qua khóa để test/mồi bơm. |
+| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | ✓ | — | — | `NORMAL`: Xanh, `WARNING`: Vàng, `DANGER`: Đỏ nháy 400ms, `FAULT_LOCKED` (lỗi bơm): Đỏ + Vàng nháy luân phiên 250ms. |
 | LoRa E32 `M0` / `M1` | `GPIO22` / `GPIO21` | ✓ | ✓ | ✓ | Kéo `LOW`/`LOW` để chạy Transparent Mode (`AUX` không nối). |
 | LoRa E32 `TXD` / `RXD` | `GPIO16 (RX2)` / `GPIO17 (TX2)` | ✓ | ✓ | ✓ | `Serial2` 9600-8N1 (`RX2 <- E32 TXD`, `TX2 -> E32 RXD`). |
 
@@ -69,6 +69,8 @@ Khi nhận bản tin JSON `{"mode":"MANUAL","pump_command":true}` từ topic `fl
 
 Toàn bộ hằng số cần hiệu chỉnh đều gom tại mục `4` trong `firmware/include/config.h` kèm thẻ `// TODO [CALIBRATE]`:
 - `TANK_HEIGHT_CM` & `WATER_LEVEL_OFFSET_CM`: đo chiều cao gắn cảm biến HC-SR04 so với đáy bể.
+- `TANK_CROSS_SECTION_CM2` & `DRAIN_RATE_DEADBAND_CM_PER_MIN`: đo tiết diện mặt thoáng bể ($\text{cm}^2$) để quy đổi $-\Delta h/\Delta t$ ra `flow_rate_lpm` có dấu (`> 0` thoát nước, `< 0` nước dâng) trên cả `node_01` & `node_02`.
 - `KALMAN_PROCESS_NOISE_Q` & `KALMAN_MEASUREMENT_NOISE_R`: tinh chỉnh độ mượt khi mặt nước gợn sóng.
-- `FLOW_CALIBRATION_FACTOR`: cân chỉnh hệ số xung YF-S401 (`F = 98 * Q` mặc định) bằng bình đong thực tế.
+- `FLOW_CALIBRATION_FACTOR`: cân chỉnh hệ số xung YF-S401 (`F = 98 * Q` mặc định) tại đầu ra máy bơm.
+- `PUMP_MIN_HEALTHY_FLOW_LPM`, `PUMP_PRIMING_GRACE_MS`, `PUMP_FAULT_CONFIRM_MS`, `PUMP_RETRY_COOLDOWN_MS`: tinh chỉnh thời gian mồi nước và ngưỡng ngắt bảo vệ chạy khô trong chế độ `AUTO`.
 - `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `MIN_DRAIN_FLOW_LPM`, `RELAY_ACTIVE_LOW`.
