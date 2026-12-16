@@ -9,7 +9,7 @@
 ### 1.1. Kiến trúc tổng thể 3 Node LoRa + Đội node giả lập (>= 10 điểm ngập)
 - **Mạng LoRa vật lý (3 ESP32 DevKit V1 + E32-TTL-100):**
   - `node_01` (env `node1`, `NODE_ROLE_FULL`): HC-SR04 (đo mực nước & tốc độ thoát $\Delta h/\Delta t$) + YF-S401 (gắn **đầu ra bơm** giám sát bơm hỏng/chạy khô) + Relay/Bơm 5V + 3 LED đơn (Đỏ/Vàng/Xanh) + LoRa E32.
-  - `node_02` (env `node2`, `NODE_ROLE_SENSOR_ONLY`): HC-SR04 (đo mực nước & tốc độ thoát $\Delta h/\Delta t$ có dấu) + LoRa E32 (`pump_active = false`).
+  - `node_02` (env `node2`, `NODE_ROLE_SENSOR_ONLY`): HC-SR04 (đo mực nước & tốc độ thoát $\Delta h/\Delta t$ có dấu) + 3 LED đơn (Đỏ/Vàng/Xanh) + LoRa E32 (`pump_active = false`).
   - `gateway_01` (env `node3`, `NODE_ROLE_GATEWAY`): Chỉ gắn LoRa E32, làm Gateway nhận gói LoRa từ `node_01` & `node_02` rồi kết nối WiFi/MQTT đẩy lên Broker (và chuyển tiếp lệnh điều khiển từ MQTT xuống `node_01` qua LoRa).
 - **Mở rộng quy mô >= 10 điểm ngập trên bản đồ:**
   - Firmware `node3` giữ gọn nhẹ cho đúng 2 node thật (`node_01`, `node_02`).
@@ -21,7 +21,7 @@
 | HC-SR04 `TRIG` / `ECHO` | `GPIO32` / `GPIO34` | `node1`, `node2` | `GPIO34` input-only (không `INPUT_PULLUP`). Cần cầu phân áp 1kΩ/2kΩ ở `ECHO` (5V→3.3V) khi chạy thật. |
 | YF-S401 `Signal` | `GPIO26` | `node1` | Ngắt ngoài `RISING`, `INPUT_PULLUP` — gắn ở **đầu ra máy bơm** để phát hiện bơm hỏng/chạy khô. |
 | Relay 5V Bơm `IN` | `GPIO33` | `node1` | Mặc định `RELAY_ACTIVE_LOW = 0` (`config.h`). |
-| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | `node1` | Thực tế dùng 3 LED đơn theo mạch `node-1.ckt` (`FAULT_LOCKED`: Đỏ + Vàng nháy luân phiên 250ms). |
+| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | `node1`, `node2` | Dùng chung sơ đồ chân giữa Node 1 & Node 2 (`NORMAL` Xanh / `WARNING` Vàng / `DANGER` Đỏ nháy 400ms; riêng Node 1 có thêm `FAULT_LOCKED`: Đỏ + Vàng nháy luân phiên 250ms). |
 | LoRa E32 `M0` / `M1` | `GPIO22` / `GPIO21` | `node1`, `node2`, `node3` | Kéo `LOW`/`LOW` chạy Transparent Mode (`AUX` không nối). |
 | LoRa E32 `TXD` / `RXD` | `GPIO16 (RX2)` / `GPIO17 (TX2)` | `node1`, `node2`, `node3` | UART2 `9600-8N1`. |
 
@@ -61,7 +61,7 @@
 - [ ] **Hỗ trợ `flow_rate_lpm` có dấu trên Chart.js & thẻ hiển thị:** `flow_rate_lpm > 0` là tốc độ thoát nước, `flow_rate_lpm < 0` là nước đang dâng lên (nhắc bảo đảm trục Y của biểu đồ Chart.js không ép `min: 0` gây cắt đường đồ thị khi nước dâng). Lưu ý `node_02` nay cũng có `flow_rate_lpm` thật từ HC-SR04 (chỉ `pump_active = false`).
 
 ### Dành cho Thành viên 1 (Hiệu chỉnh phần cứng sau)
-- [ ] Gắn cầu phân áp 1kΩ / 2kΩ cho chân `ECHO` HC-SR04 (`GPIO34`) trên `node_01` & `node_02`, và lắp cảm biến lưu lượng YF-S401 vào **đầu ra máy bơm** trên `node_01`.
+- [ ] Gắn cầu phân áp 1kΩ / 2kΩ cho chân `ECHO` HC-SR04 (`GPIO34`) trên `node_01` & `node_02`, lắp cảm biến lưu lượng YF-S401 vào **đầu ra máy bơm** trên `node_01`, và gắn thêm 3 LED (Đỏ `GPIO5`, Vàng `GPIO18`, Xanh `GPIO19` qua trở 330Ω) cho `node_02` (kèm cập nhật sơ đồ `docs/circuit/node-2.ckt` & `node-2.png` nếu cần).
 - [ ] Đo đạc thực tế trên mô hình bể nước và hiệu chỉnh các hằng số `// TODO [CALIBRATE]` trong [firmware/include/config.h](firmware/include/config.h): `TANK_HEIGHT_CM`, `WATER_LEVEL_OFFSET_CM`, `TANK_CROSS_SECTION_CM2`, `DRAIN_RATE_DEADBAND_CM_PER_MIN`, `KALMAN_PROCESS_NOISE_Q`, `KALMAN_MEASUREMENT_NOISE_R`, `FLOW_CALIBRATION_FACTOR`, `PUMP_MIN_HEALTHY_FLOW_LPM`, `PUMP_PRIMING_GRACE_MS`, `PUMP_FAULT_CONFIRM_MS`, `PUMP_RETRY_COOLDOWN_MS`, `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `MIN_DRAIN_FLOW_LPM`, `RELAY_ACTIVE_LOW`.
 
 ---
@@ -111,3 +111,27 @@
   - `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock` — 0 lỗi).
   - `python -m py_compile backend/scripts/mock_nodes_fleet.py`: **exit code 0**.
 - **Lưu ý / Bàn giao tiếp:** `docs/data_contract.md` và khung LoRa giữ nguyên 100%, không ảnh hưởng TV2/TV3; riêng TV4 lưu ý `flow_rate_lpm` có thể mang giá trị âm khi nước đang dâng.
+
+### [2026-12-16 11:15] - [TV1 - Phần cứng & Firmware Cảm biến/Bơm/LoRa]
+- **Mục tiêu:** Thêm 3 LED cảnh báo (`GPIO5` Đỏ, `GPIO18` Vàng, `GPIO19` Xanh) cho `node_02` với sơ đồ chân y hệt `node_01`, hiển thị đồng nhất 3 mức ngập `NORMAL`/`WARNING`/`DANGER`.
+- **Đã thực hiện:**
+  - Tách phần điều khiển LED (`ledInit`, `ledUpdate`) trong `firmware/include/pump_led.h` và `firmware/src/pump_led.cpp` ra khỏi phần Relay bơm (`pumpInit`, `pumpUpdate`, `pumpApplyCommand`) để `NODE_ROLE_SENSOR_ONLY` dùng chung logic LED mà không chạm `GPIO33` (Relay).
+  - Cập nhật `firmware/src/main.cpp` gọi `pumpInit(); ledInit();` ở `node1` và `ledInit(); ledUpdate(alertLevel, false, nowMs);` ở `node2`.
+  - Cập nhật chú thích chân trong `firmware/include/config.h`, `firmware/README.md` và `WORKLOG.md`.
+- **File thay đổi:** `firmware/include/config.h`, `firmware/include/pump_led.h`, `firmware/src/pump_led.cpp`, `firmware/src/main.cpp`, `firmware/README.md`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock` — 0 lỗi).
+- **Lưu ý / Bàn giao tiếp:** TV1 nhớ cắm 3 LED + trở 330Ω vào `D5`/`D18`/`D19` trên mạch `node_02` và cập nhật `docs/circuit/node-2.ckt` / `node-2.png` khi rảnh.
+
+### [2026-12-16 10:15] - [TV1 - Cơ khí & Thiết kế Sa bàn]
+- **Mục tiêu:** Tinh chỉnh thiết kế sa bàn 3 node khắc phục các lỗi ở bản thảo Gemini web (thành cao thấp không đều, thiếu bản vẽ mặt cắt & bảng cắt từng mm, khoang đặt 4 breadboard quá bé/lơ lửng trên nước, đảo vai trò `node_01`/`node_02`, và nguy cơ nhiễu siêu âm giữa 2 HC-SR04).
+- **Đã thực hiện:**
+  - Chốt Phương án A khung chính **`500 × 280 × 160 mm`** (thành bao cao đồng đều `160 mm`), vật liệu **Fomex 5mm tự cắt tay + 1 tấm Mica trong 3mm mặt trước** lắp kiểu gờ chặn trong chống bung.
+  - Bố trí **khoang kỹ thuật khô phía sau** (`490 × 102 × 155 mm`, có nắp tháo rời) chứa đủ 4 breadboard 400 lỗ ghép theo cạnh dài `82 mm` (`110 × 82 mm/node`, ESP32 cắm vắt ngang, còn dư `20 mm` chiều sâu & `~220 mm` chiều dài; tùy chọn khoét 2 khe USB `15 × 12 mm` trên `F2`) + Relay, và tách **Bơm 365 + YF-S401** ra **khay giá đỡ hông phải (`100 × 140 mm`)** hút qua lỗ `Ø7 mm` để tách biệt hoàn toàn với vi điều khiển.
+  - Đặt 2 tay vươn chữ L gắn HC-SR04 ở cao độ `z_inner = 200 mm`, cách nhau **`340 mm`** (`node_02` trên đường cao `80 mm`, `node_01` trên hầm chui `0 mm`) nhằm triệt tiêu giao thoa sóng siêu âm và tránh vùng mù `20 mm`.
+  - Tạo tài liệu đặc tả & bảng cắt chi tiết từng mm (`F1..F21`, `M1`) tại `docs/ideas/sa-ban-3d-spec.md`.
+  - Tạo trình xem 3D tương tác (Three.js) + 3 bản vẽ mặt cắt kỹ thuật 2D (SVG) + bảng cắt in được tại `docs/sa-ban-3d-viewer.html`.
+- **File thay đổi:** `docs/ideas/sa-ban-3d-spec.md`, `docs/sa-ban-3d-viewer.html`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - Parse kiểm tra 3 khối SVG trong `docs/sa-ban-3d-viewer.html` bằng Python `xml.etree.ElementTree`: **3/3 SVG hợp lệ XML**.
+  - Kiểm tra cú pháp 2 khối JavaScript trong `docs/sa-ban-3d-viewer.html` bằng `node --check` (Node v24.22.1): **exit code 0**.
+- **Lưu ý / Bàn giao tiếp:** Chưa sửa `firmware/include/config.h`; sau khi TV1 cắt ghép xong sa bàn thật và đo lại thực tế, cần tách `TANK_HEIGHT_CM` (`node_01 ≈ 20.0f`, `node_02 ≈ 12.0f`) và hiệu chỉnh các ngưỡng `// TODO [CALIBRATE]` theo mục 6 của `docs/ideas/sa-ban-3d-spec.md`.

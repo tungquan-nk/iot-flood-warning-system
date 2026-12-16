@@ -21,18 +21,24 @@ inline const char* pumpHealthToStr(PumpHealthState state) {
   }
 }
 
-void pumpLedInit();
+// LED control shared by Node 1 (node_01) and Node 2 (node_02)
+void ledInit();
+void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs);
+
+// Pump relay control for Node 1 (node_01) only
+#if defined(NODE_ROLE_FULL)
+void pumpInit();
 void pumpApplyCommand(const PumpCommand& cmd);
 void pumpUpdate(float waterLevelCm,
                 float drainRateLpm,
                 float pumpOutletFlowLpm,
                 AlertLevel alert,
                 unsigned long nowMs);
-void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs);
 
 bool pumpIsActive();
 ControlMode pumpGetMode();
 bool pumpIsFaultLocked();
 PumpHealthState pumpGetHealthState();
+#endif
 
 #endif  // PUMP_LED_H

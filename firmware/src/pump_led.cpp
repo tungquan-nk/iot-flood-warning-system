@@ -1,12 +1,18 @@
 #include "config.h"
 
-#if defined(NODE_ROLE_FULL)
+#if defined(NODE_ROLE_FULL) || defined(NODE_ROLE_SENSOR_ONLY)
 
 #include "pump_led.h"
 #include <Arduino.h>
 
 namespace {
 
+unsigned long g_lastBlinkMs = 0;
+bool g_dangerLedState = false;
+unsigned long g_lastFaultBlinkMs = 0;
+bool g_faultLedPhase = false;
+
+#if defined(NODE_ROLE_FULL)
 ControlMode g_mode = ControlMode::AUTO;
 bool g_pumpActive = false;
 PumpHealthState g_health = PumpHealthState::OK;
@@ -16,11 +22,6 @@ unsigned long g_pumpOnSinceMs = 0;
 unsigned long g_lowFlowSinceMs = 0;
 unsigned long g_faultTriggeredMs = 0;
 
-unsigned long g_lastBlinkMs = 0;
-bool g_dangerLedState = false;
-unsigned long g_lastFaultBlinkMs = 0;
-bool g_faultLedPhase = false;
-
 void writeRelayOutput(bool active) {
 #if RELAY_ACTIVE_LOW
   digitalWrite(PIN_PUMP_RELAY, active ? LOW : HIGH);
@@ -28,15 +29,11 @@ void writeRelayOutput(bool active) {
   digitalWrite(PIN_PUMP_RELAY, active ? HIGH : LOW);
 #endif
 }
+#endif
 
 }  // namespace
 
-void pumpLedInit() {
-  // Set safe OFF state before configuring OUTPUT to avoid boot glitch
-  writeRelayOutput(false);
-  pinMode(PIN_PUMP_RELAY, OUTPUT);
-  writeRelayOutput(false);
-
+void ledInit() {
   pinMode(PIN_LED_RED, OUTPUT);
   pinMode(PIN_LED_YELLOW, OUTPUT);
   pinMode(PIN_LED_GREEN, OUTPUT);
@@ -44,6 +41,54 @@ void pumpLedInit() {
   digitalWrite(PIN_LED_RED, LOW);
   digitalWrite(PIN_LED_YELLOW, LOW);
   digitalWrite(PIN_LED_GREEN, HIGH);
+}
+
+void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs) {
+  if (pumpFaultLocked) {
+    digitalWrite(PIN_LED_GREEN, LOW);
+    if (nowMs - g_lastFaultBlinkMs >= LED_FAULT_BLINK_MS) {
+      g_lastFaultBlinkMs = nowMs;
+      g_faultLedPhase = !g_faultLedPhase;
+    }
+    digitalWrite(PIN_LED_RED, g_faultLedPhase ? HIGH : LOW);
+    digitalWrite(PIN_LED_YELLOW, g_faultLedPhase ? LOW : HIGH);
+    return;
+  }
+
+  switch (alert) {
+    case AlertLevel::NORMAL:
+      digitalWrite(PIN_LED_GREEN, HIGH);
+      digitalWrite(PIN_LED_YELLOW, LOW);
+      digitalWrite(PIN_LED_RED, LOW);
+      g_dangerLedState = false;
+      break;
+
+    case AlertLevel::WARNING:
+      digitalWrite(PIN_LED_GREEN, LOW);
+      digitalWrite(PIN_LED_YELLOW, HIGH);
+      digitalWrite(PIN_LED_RED, LOW);
+      g_dangerLedState = false;
+      break;
+
+    case AlertLevel::DANGER:
+      digitalWrite(PIN_LED_GREEN, LOW);
+      digitalWrite(PIN_LED_YELLOW, LOW);
+      if (nowMs - g_lastBlinkMs >= LED_DANGER_BLINK_MS) {
+        g_lastBlinkMs = nowMs;
+        g_dangerLedState = !g_dangerLedState;
+      }
+      digitalWrite(PIN_LED_RED, g_dangerLedState ? HIGH : LOW);
+      break;
+  }
+}
+
+#if defined(NODE_ROLE_FULL)
+
+void pumpInit() {
+  // Set safe OFF state before configuring OUTPUT to avoid boot glitch
+  writeRelayOutput(false);
+  pinMode(PIN_PUMP_RELAY, OUTPUT);
+  writeRelayOutput(false);
 }
 
 void pumpApplyCommand(const PumpCommand& cmd) {
@@ -150,45 +195,6 @@ void pumpUpdate(float waterLevelCm,
   writeRelayOutput(g_pumpActive);
 }
 
-void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs) {
-  if (pumpFaultLocked) {
-    digitalWrite(PIN_LED_GREEN, LOW);
-    if (nowMs - g_lastFaultBlinkMs >= LED_FAULT_BLINK_MS) {
-      g_lastFaultBlinkMs = nowMs;
-      g_faultLedPhase = !g_faultLedPhase;
-    }
-    digitalWrite(PIN_LED_RED, g_faultLedPhase ? HIGH : LOW);
-    digitalWrite(PIN_LED_YELLOW, g_faultLedPhase ? LOW : HIGH);
-    return;
-  }
-
-  switch (alert) {
-    case AlertLevel::NORMAL:
-      digitalWrite(PIN_LED_GREEN, HIGH);
-      digitalWrite(PIN_LED_YELLOW, LOW);
-      digitalWrite(PIN_LED_RED, LOW);
-      g_dangerLedState = false;
-      break;
-
-    case AlertLevel::WARNING:
-      digitalWrite(PIN_LED_GREEN, LOW);
-      digitalWrite(PIN_LED_YELLOW, HIGH);
-      digitalWrite(PIN_LED_RED, LOW);
-      g_dangerLedState = false;
-      break;
-
-    case AlertLevel::DANGER:
-      digitalWrite(PIN_LED_GREEN, LOW);
-      digitalWrite(PIN_LED_YELLOW, LOW);
-      if (nowMs - g_lastBlinkMs >= LED_DANGER_BLINK_MS) {
-        g_lastBlinkMs = nowMs;
-        g_dangerLedState = !g_dangerLedState;
-      }
-      digitalWrite(PIN_LED_RED, g_dangerLedState ? HIGH : LOW);
-      break;
-  }
-}
-
 bool pumpIsActive() {
   return g_pumpActive;
 }
@@ -206,3 +212,5 @@ PumpHealthState pumpGetHealthState() {
 }
 
 #endif  // NODE_ROLE_FULL
+
+#endif  // NODE_ROLE_FULL || NODE_ROLE_SENSOR_ONLY

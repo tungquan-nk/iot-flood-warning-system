@@ -5,9 +5,6 @@
 
 #if defined(NODE_ROLE_FULL) || defined(NODE_ROLE_SENSOR_ONLY)
 #include "sensors.h"
-#endif
-
-#if defined(NODE_ROLE_FULL)
 #include "pump_led.h"
 #endif
 
@@ -32,7 +29,8 @@ void setup() {
 
   randomSeed(static_cast<uint32_t>(esp_random()));
   sensorsInit();
-  pumpLedInit();
+  pumpInit();
+  ledInit();
   loraInit();
 
   g_lastTxMs = millis();
@@ -84,7 +82,7 @@ void loop() {
 }
 
 // ============================================================================
-// Role 2: NODE 2 (node_02) - Ultrasonic + LoRa
+// Role 2: NODE 2 (node_02) - Ultrasonic + 3 LEDs + LoRa
 // ============================================================================
 #elif defined(NODE_ROLE_SENSOR_ONLY)
 
@@ -100,6 +98,7 @@ void setup() {
 
   randomSeed(static_cast<uint32_t>(esp_random()));
   sensorsInit();
+  ledInit();
   loraInit();
 
   g_lastTxMs = millis();
@@ -111,6 +110,9 @@ void loop() {
 
   sensorsUpdate(nowMs);
 
+  const AlertLevel alertLevel = sensorsGetAlertLevel();
+  ledUpdate(alertLevel, false, nowMs);
+
   if (nowMs - g_lastTxMs >= g_nextTxIntervalMs) {
     g_lastTxMs = nowMs;
     g_nextTxIntervalMs = LORA_TX_INTERVAL_MS + static_cast<unsigned long>(random(0, LORA_TX_JITTER_MS + 1));
@@ -120,7 +122,7 @@ void loop() {
     telemetry.waterLevelCm = sensorsGetWaterLevelCm();
     telemetry.flowRateLpm = sensorsGetDrainRateLpm();
     telemetry.pumpActive = false;
-    telemetry.alertLevel = sensorsGetAlertLevel();
+    telemetry.alertLevel = alertLevel;
 
     loraSendTelemetry(telemetry);
     Serial.printf("[NODE2] TX water=%.2fcm (rawDist=%.2fcm) drain=%.2fL/m alert=%s\n",

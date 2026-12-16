@@ -7,7 +7,7 @@ Hệ thống vật lý gồm **3 ESP32 DevKit V1** giao tiếp qua **LoRa E32-TT
 | Env PlatformIO | Node ID | Vai trò | Phần cứng | Phụ trách |
 | :--- | :--- | :--- | :--- | :--- |
 | `node1` | `node_01` | Node đo đầy đủ + Bơm | HC-SR04 (mực nước & tốc độ thoát $\Delta h/\Delta t$) + YF-S401 (đầu ra bơm chống chạy khô) + Relay/Bơm + 3 LED (Đỏ/Vàng/Xanh) + LoRa E32 | TV1 |
-| `node2` | `node_02` | Node đo mực nước & thoát nước | HC-SR04 (mực nước & tốc độ thoát $\Delta h/\Delta t$) + LoRa E32 | TV1 |
+| `node2` | `node_02` | Node đo mực nước & thoát nước | HC-SR04 (mực nước & tốc độ thoát $\Delta h/\Delta t$) + 3 LED (Đỏ/Vàng/Xanh) + LoRa E32 | TV1 |
 | `node3` | `gateway_01` | Gateway LoRa ↔ WiFi/MQTT | LoRa E32 + WiFi/MQTT | TV1 (LoRa) + **TV2 (WiFi/MQTT)** |
 | `node3_mock` | `gateway_01` | Gateway giả lập đầu vào LoRa | Chỉ cần 1 ESP32 + USB (tự sinh gói `node_01` & `node_02` mỗi 2s) | **Dành cho TV2 code & test ngay** |
 
@@ -22,7 +22,7 @@ Hệ thống vật lý gồm **3 ESP32 DevKit V1** giao tiếp qua **LoRa E32-TT
 | HC-SR04 `TRIG` / `ECHO` | `GPIO32` / `GPIO34` | ✓ | ✓ | — | `GPIO34` chỉ nhận input (không pull-up). **Nên gắn cầu phân áp 1kΩ / 2kΩ ở `ECHO` (5V → 3.3V)** khi chạy mạch thật. |
 | YF-S401 `Signal` | `GPIO26` | ✓ | — | — | Gắn ở **đầu ra máy bơm** để phát hiện bơm hỏng / chạy khô (`IRAM_ATTR`, `INPUT_PULLUP`). |
 | Relay 5V (Bơm) `IN` | `GPIO33` | ✓ | — | — | Mặc định `RELAY_ACTIVE_LOW = 0` (`config.h`). `AUTO` tự ngắt nếu lưu lượng đầu ra `< 0.3 L/phút`; `MANUAL` bỏ qua khóa để test/mồi bơm. |
-| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | ✓ | — | — | `NORMAL`: Xanh, `WARNING`: Vàng, `DANGER`: Đỏ nháy 400ms, `FAULT_LOCKED` (lỗi bơm): Đỏ + Vàng nháy luân phiên 250ms. |
+| 3 LED Đỏ / Vàng / Xanh | `GPIO5` / `GPIO18` / `GPIO19` | ✓ | ✓ | — | `NORMAL`: Xanh, `WARNING`: Vàng, `DANGER`: Đỏ nháy 400ms; riêng Node 1 có thêm `FAULT_LOCKED`: Đỏ + Vàng nháy luân phiên 250ms. |
 | LoRa E32 `M0` / `M1` | `GPIO22` / `GPIO21` | ✓ | ✓ | ✓ | Kéo `LOW`/`LOW` để chạy Transparent Mode (`AUX` không nối). |
 | LoRa E32 `TXD` / `RXD` | `GPIO16 (RX2)` / `GPIO17 (TX2)` | ✓ | ✓ | ✓ | `Serial2` 9600-8N1 (`RX2 <- E32 TXD`, `TX2 -> E32 RXD`). |
 

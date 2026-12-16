@@ -53,7 +53,7 @@ constexpr uint8_t PIN_PUMP_RELAY = 33;
 // TODO [CALIBRATE]: Set to 1 if relay module jumper is set to Active-LOW
 #define RELAY_ACTIVE_LOW 0
 
-// 3 Discrete Warning LEDs (Node 1 only)
+// 3 Discrete Warning LEDs (Node 1 & Node 2)
 constexpr uint8_t PIN_LED_RED = 5;
 constexpr uint8_t PIN_LED_YELLOW = 18;
 constexpr uint8_t PIN_LED_GREEN = 19;
