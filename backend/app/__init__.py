@@ -1,4 +1,5 @@
-from flask import Flask
+import os
+from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO, join_room, leave_room
 from flask_cors import CORS
@@ -61,8 +62,20 @@ def _seed_initial_nodes():
 
 
 def create_app(config_class=Config, start_mqtt=True):
-    app = Flask(__name__)
+    frontend_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "frontend")
+    )
+    app = Flask(
+        __name__,
+        template_folder=os.path.join(frontend_dir, "templates"),
+        static_folder=os.path.join(frontend_dir, "static"),
+        static_url_path="/static",
+    )
     app.config.from_object(config_class)
+
+    @app.get("/")
+    def index():
+        return render_template("index.html")
 
     CORS(app)
     db.init_app(app)
