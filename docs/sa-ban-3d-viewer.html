@@ -293,12 +293,13 @@
   <header>
     <div class="brand">
       <h1>Sa bàn IoT Cảnh báo Ngập lụt &amp; Hầm chui — Phương án A1 (500 × 240 × 120 mm)</h1>
-      <p>Ngập đường trên 2 cm chỉ ~3.05 lít • Sàn nâng khoang mạch 80 mm thấy rõ 3 LED trên breadboard cả 2 node • Bơm 365 &amp; YF-S401 hông phải</p>
+      <p>100% Fomex 5mm • Ngập đường trên 2 cm chỉ ~3.12 lít • Sàn nâng mạch 80 mm thấy rõ 3 LED cả 2 node • Bơm 365 &amp; YF-S401 hông phải</p>
     </div>
     <nav class="tabs">
       <button class="tab-btn active" data-tab="tab-3d">1. Mô hình 3D tương tác</button>
       <button class="tab-btn" data-tab="tab-2d">2. Bản vẽ Mặt cắt 2D (mm)</button>
       <button class="tab-btn" data-tab="tab-bom">3. Bảng cắt &amp; Lắp ráp</button>
+      <a class="tab-btn" href="sa-ban-lego-manual.html" style="text-decoration:none;">4. Sách LEGO (12 bước) ↗</a>
     </nav>
   </header>
 
@@ -308,8 +309,8 @@
       <div id="canvas-wrap">
         <canvas id="three-canvas"></canvas>
         <div class="hud-badge">
-          <span class="pill">Khung chính: 500 × 240 × 120 mm (cao đều)</span>
-          <span class="pill">Kênh nước: 120 mm • Đường trên: 60 mm</span>
+          <span class="pill">Khung chính: 500 × 240 × 120 mm (100% Fomex 5mm)</span>
+          <span class="pill">Kênh nước: 123 mm • Đường trên: 60 mm</span>
           <span class="pill">Sàn nâng mạch: 80 mm • 2 HC-SR04 cách 340 mm</span>
         </div>
         <div class="hud-hint">
@@ -331,11 +332,11 @@
             <strong id="water-label">8.0 cm</strong>
           </div>
           <input id="water-slider" type="range" min="0" max="10.5" step="0.2" value="8.0" />
-          <div class="vol-pill" id="water-vol">Thể tích nước: 3.05 lít (&lt; 5 L)</div>
+          <div class="vol-pill" id="water-vol">Thể tích nước: 3.12 lít (&lt; 5 L)</div>
           <div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">
-            • 0–6.0 cm: chỉ ngập hầm &amp; dốc (1.87 L tại 6 cm)<br/>
-            • 8.0 cm: ngập đường trên 2.0 cm (<strong>3.05 L</strong>)<br/>
-            • 10.0 cm: ngập đường trên 4.0 cm (<strong>4.22 L</strong>)
+            • 0–6.0 cm: chỉ ngập hầm &amp; dốc (1.92 L tại 6 cm)<br/>
+            • 8.0 cm: ngập đường trên 2.0 cm (<strong>3.12 L</strong>)<br/>
+            • 10.0 cm: ngập đường trên 4.0 cm (<strong>4.33 L</strong>)
           </div>
           <div class="tele-grid" style="margin-top:10px;">
             <div class="tele-box">
@@ -356,7 +357,7 @@
           <h3>Góc nhìn nhanh</h3>
           <div class="cam-grid">
             <button class="mini-btn" data-cam="iso">Phối cảnh 3D</button>
-            <button class="mini-btn" data-cam="front">Mặt trước (Mica)</button>
+            <button class="mini-btn" data-cam="front">Mặt trước (Fomex)</button>
             <button class="mini-btn" data-cam="top">Mặt bằng (Trên)</button>
             <button class="mini-btn" data-cam="right">Hông phải (Bơm)</button>
             <button class="mini-btn" data-cam="back">Khoang mạch (Sau)</button>
@@ -368,7 +369,7 @@
           <h3>Lớp hiển thị</h3>
           <label class="chk-row"><input type="checkbox" id="chk-cones" checked /> Hiện nón sóng siêu âm ±15° (HC-SR04)</label>
           <label class="chk-row"><input type="checkbox" id="chk-lid" /> Đậy nắp vận chuyển (mở trần để thấy 3 LED)</label>
-          <label class="chk-row"><input type="checkbox" id="chk-mica" checked /> Hiện tấm kính Mica 3mm mặt trước</label>
+          <label class="chk-row"><input type="checkbox" id="chk-mica" checked /> Hiện tấm Fomex mặt trước (hơi trong suốt để xem nước)</label>
           <label class="chk-row"><input type="checkbox" id="chk-xray" /> Chế độ X-Ray (làm mờ Fomex thấy gầm sàn &amp; sườn)</label>
         </div>
 
@@ -557,10 +558,8 @@
           <circle cx="590" cy="254.4" r="13" fill="rgba(37,99,235,0.2)" stroke="#1d4ed8" stroke-width="1.5"/>
           <text x="590" y="282" font-size="9.5" fill="#1e3a8a" font-weight="700" text-anchor="middle">HC-SR04 (N1)</text>
 
-          <!-- Front Mica 3mm (326.4..330) + frame (330..336) -->
-          <rect x="86" y="326.4" width="588" height="3.6" fill="#38bdf8" stroke="#0284c7"/>
-          <rect x="80" y="330" width="18" height="6" fill="#94a3b8" stroke="#0f172a"/>
-          <rect x="662" y="330" width="18" height="6" fill="#94a3b8" stroke="#0f172a"/>
+          <!-- Front Fomex 5mm (y=0..5 => svg y=330..336) -->
+          <rect x="80" y="330" width="600" height="6" fill="#e2e8f0" stroke="#0f172a"/>
           <rect x="80" y="54" width="6" height="276" fill="#cbd5e1" stroke="#0f172a"/>
           <rect x="674" y="54" width="6" height="276" fill="#cbd5e1" stroke="#0f172a"/>
 
@@ -576,8 +575,8 @@
           <!-- Dimensions right side -->
           <line x1="822" y1="54" x2="822" y2="176.4" stroke="#0f172a" marker-start="url(#arr)" marker-end="url(#arr)"/>
           <text x="828" y="118" font-size="10.5" font-weight="700">102 mm (Khô)</text>
-          <line x1="822" y1="182.4" x2="822" y2="326.4" stroke="#0284c7" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="828" y="258" font-size="10.5" font-weight="700" fill="#0284c7">120 mm (Nước)</text>
+          <line x1="822" y1="182.4" x2="822" y2="330" stroke="#0284c7" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="828" y="258" font-size="10.5" font-weight="700" fill="#0284c7">123 mm (Nước)</text>
           <line x1="900" y1="48" x2="900" y2="336" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
           <text x="892" y="194" font-size="11.5" font-weight="700" text-anchor="middle" transform="rotate(-90 892 194)">Tổng sâu 240 mm</text>
         </svg>
@@ -586,26 +585,25 @@
       <!-- HÌNH 3: MẶT CẮT NGANG C-C -->
       <div class="drawing-card">
         <h2>Hình 3: Mặt cắt ngang C–C (Cắt qua Hầm chui &amp; Sàn nâng mạch khô 80 mm theo trục Y–Z)</h2>
-        <p class="sub">Thể hiện rõ cấu trúc chiều sâu 5 + 3 + 120 + 5 + 102 + 5 = 240 mm, sàn nâng mạch khô F21 ở cao độ 80 mm (bên dưới giấu dây nguồn 75 mm) giúp 3 LED trên breadboard nhô ngang sát mép thành 115 mm rất dễ quan sát.</p>
+        <p class="sub">Thể hiện rõ cấu trúc chiều sâu 5 + 123 + 5 + 102 + 5 = 240 mm (100% Fomex 5mm), sàn nâng mạch khô F21 ở cao độ 80 mm giúp 3 LED trên breadboard nhô ngang sát mép thành 115 mm rất dễ quan sát.</p>
         <svg viewBox="0 0 760 325" xmlns="http://www.w3.org/2000/svg">
           <!-- Scale: 1mm = 1.5px; Y0=140 (y=0 -> X=140, y=240 -> X=500); Z0=265 (z=0 -> Y=265, z=120 -> Y=85) -->
 
           <!-- Base F1: y=0..240 (140..500), z=0..5 (257.5..265) -->
           <rect x="140" y="257.5" width="360" height="7.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
 
-          <!-- Front Mica frame F7 (140..147.5, 235..257.5) & Mica M1 (147.5..152, 85..257.5) -->
-          <rect x="140" y="235" width="7.5" height="22.5" fill="#64748b" stroke="#0f172a" stroke-width="1.3"/>
-          <rect x="147.5" y="85" width="4.5" height="172.5" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.3"/>
+          <!-- Front Fomex wall F6 (y=0..5 => 140..147.5, z=5..120 => 85..257.5) -->
+          <rect x="140" y="85" width="7.5" height="172.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
 
-          <!-- Water channel (152..332, 120mm=180px; water z_inner=80mm => 120px => Y=137.5) -->
-          <rect x="152" y="137.5" width="180" height="120" fill="rgba(56,189,248,0.25)" stroke="#0284c7" stroke-dasharray="5,3"/>
-          <text x="242" y="195" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Kênh nước 120 mm</text>
-          <text x="242" y="212" font-size="9.5" fill="#0369a1" text-anchor="middle">Ép chặt Mica vào gờ</text>
+          <!-- Water channel (147.5..332, 123mm=184.5px; water z_inner=80mm => 120px => Y=137.5) -->
+          <rect x="147.5" y="137.5" width="184.5" height="120" fill="rgba(56,189,248,0.25)" stroke="#0284c7" stroke-dasharray="5,3"/>
+          <text x="240" y="195" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">Kênh nước 123 mm</text>
+          <text x="240" y="212" font-size="9.5" fill="#0369a1" text-anchor="middle">(100% Fomex — dễ nâng cấp Mica sau)</text>
 
           <!-- Divider wall F5 (332..339.5, 85..257.5) -->
           <rect x="332" y="85" width="7.5" height="172.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
           <polygon points="332,257.5 324,257.5 332,249.5" fill="#0ea5e9"/>
-          <polygon points="152,257.5 160,257.5 152,249.5" fill="#0ea5e9"/>
+          <polygon points="147.5,257.5 155.5,257.5 147.5,249.5" fill="#0ea5e9"/>
 
           <!-- Dry bay (339.5..492.5, 102mm=153px) -->
           <!-- Lower cable bay (75mm = 112.5px -> Y=145..257.5) -->
@@ -637,7 +635,7 @@
 
           <!-- Dimensions -->
           <line x1="140" y1="292" x2="500" y2="292" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="320" y="310" font-size="12" font-weight="700" text-anchor="middle">5 (Gờ) + 3 (Mica) + 120 (Nước) + 5 (Vách) + 102 (Khô) + 5 (Sau) = 240 mm</text>
+          <text x="320" y="310" font-size="12" font-weight="700" text-anchor="middle">5 (Trước Fomex) + 123 (Nước) + 5 (Vách) + 102 (Khô) + 5 (Sau) = 240 mm</text>
           <line x1="600" y1="85" x2="600" y2="265" stroke="#0f172a" stroke-width="1.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
           <text x="612" y="180" font-size="12" font-weight="700">Cao đều 120 mm</text>
         </svg>
@@ -650,15 +648,15 @@
     <div class="container">
       <div class="bom-header">
         <div>
-          <h2 style="margin:0;">Bảng cắt Vật liệu Phương án A1 (Fomex 5mm + Mica 3mm) &amp; Quy trình Lắp ráp</h2>
-          <p style="margin:4px 0 0; color:var(--muted); font-size:0.88rem;">Đồng bộ 100% với <code>docs/ideas/sa-ban-3d-spec.md</code> (tổng diện tích Fomex ~0.68 m²)</p>
+          <h2 style="margin:0;">Bảng cắt Vật liệu Phương án A1 (100% Fomex 5mm) &amp; Quy trình Lắp ráp</h2>
+          <p style="margin:4px 0 0; color:var(--muted); font-size:0.88rem;">Đồng bộ 100% với <code>docs/ideas/sa-ban-3d-spec.md</code> (4 tấm Fomex 40 × 60 cm)</p>
         </div>
         <button class="tab-btn active" onclick="window.print()">In bảng cắt (PDF / Giấy)</button>
       </div>
 
       <table>
         <thead>
-          <tr><th>Mã</th><th>Chi tiết (Fomex 5mm &amp; Mica 3mm)</th><th>Kích thước (mm)</th><th>SL</th><th>Ghi chú gia công</th></tr>
+          <tr><th>Mã</th><th>Chi tiết (100% Fomex 5mm)</th><th>Kích thước (mm)</th><th>SL</th><th>Ghi chú gia công</th></tr>
         </thead>
         <tbody>
           <tr><td><code>F1</code></td><td>Đáy tổng sa bàn (Fomex 5mm)</td><td><code>500 × 240</code></td><td>1</td><td>Tấm nền phẳng toàn bộ khung chính</td></tr>
@@ -666,13 +664,11 @@
           <tr><td><code>F3</code></td><td>Thành trái</td><td><code>230 × 115</code></td><td>1</td><td>Dựng tại <code>x: 0..5, y: 5..235</code></td></tr>
           <tr><td><code>F4</code></td><td>Thành phải</td><td><code>230 × 115</code></td><td>1</td><td>Khoan lỗ <code>Ø7 mm</code> tại tâm cách mép trước 63 mm, cách mép dưới 15 mm</td></tr>
           <tr><td><code>F5</code></td><td>Vách ngăn kín nước</td><td><code>490 × 115</code></td><td>1</td><td>Ngăn kênh nước &amp; khoang mạch khô, bo Silicon A500 cả 2 mặt</td></tr>
-          <tr><td><code>F6</code></td><td>Gờ khung Mica — Thanh đứng</td><td><code>15 × 115</code></td><td>2</td><td>Dán mặt trước ở 2 đầu trái/phải</td></tr>
-          <tr><td><code>F7</code></td><td>Gờ khung Mica — Thanh ngang đáy</td><td><code>470 × 15</code></td><td>1</td><td>Dán mặt trước sát đáy, giữa 2 thanh F6</td></tr>
-          <tr><td><code>F8</code></td><td>Nẹp giữ trong Mica</td><td><code>10 × 115</code></td><td>2</td><td>Kẹp giữ tấm Mica M1 ép chặt vào gờ F6</td></tr>
-          <tr><td><code>F9</code></td><td>Mặt đường trên (<code>node_02</code>)</td><td><code>170 × 120</code></td><td>1</td><td>Mặt trên cao 60 mm so với đáy trong hầm</td></tr>
-          <tr><td><code>F10</code></td><td>Vách đứng chặn gầm đường trên</td><td><code>120 × 55</code></td><td>1</td><td>Đỡ đầu phải đường trên</td></tr>
+          <tr><td><code>F6</code></td><td><strong>Thành trước (Fomex 5mm)</strong></td><td><code>500 × 115</code></td><td>1</td><td>Dựng tại <code>y: 0..5</code>, bo Silicon A500 mặt trong. <em>Nâng cấp Mica sau: khoét ô giữa chừa viền 15 mm rồi dán Mica mặt trong</em></td></tr>
+          <tr><td><code>F9</code></td><td>Mặt đường trên (<code>node_02</code>)</td><td><code>170 × 123</code></td><td>1</td><td>Mặt trên cao 60 mm so với đáy trong hầm</td></tr>
+          <tr><td><code>F10</code></td><td>Vách đứng chặn gầm đường trên</td><td><code>123 × 55</code></td><td>1</td><td>Đỡ đầu phải đường trên</td></tr>
           <tr><td><code>F11</code></td><td>Sườn gân chống võng dưới đường</td><td><code>165 × 55</code></td><td>2</td><td>Dán dọc gầm đường trên chống nổi/võng</td></tr>
-          <tr><td><code>F12</code></td><td>Mặt dốc nghiêng hầm chui</td><td><code>135 × 120</code></td><td>1</td><td>Mài vát nhẹ ~27° ở 2 cạnh 120 mm cho khít mép</td></tr>
+          <tr><td><code>F12</code></td><td>Mặt dốc nghiêng hầm chui</td><td><code>135 × 123</code></td><td>1</td><td>Mài vát nhẹ ~27° ở 2 cạnh 123 mm cho khít mép</td></tr>
           <tr><td><code>F13</code></td><td>Sườn tam giác đỡ dốc</td><td><code>120 × 55</code> (vuông)</td><td>2</td><td>Dán dưới mặt dốc tăng cứng</td></tr>
           <tr><td><code>F14</code></td><td>Nắp vận chuyển khoang mạch (tùy chọn)</td><td><code>500 × 110</code></td><td>1</td><td>Mở trần khi demo để thấy rõ 3 LED; chỉ đậy khi di chuyển</td></tr>
           <tr><td><code>F15</code></td><td>Thanh định vị dưới nắp</td><td><code>480 × 10</code></td><td>2</td><td>Dán dưới nắp F14 chống trượt</td></tr>
@@ -683,13 +679,12 @@
           <tr><td><code>F20</code></td><td>Mặt bích gá HC-SR04</td><td><code>50 × 25</code></td><td>2</td><td>Khoét 2 lỗ <code>Ø16 mm</code> tâm cách nhau 26 mm</td></tr>
           <tr><td><code>F21</code></td><td><strong>Sàn nâng khoang mạch khô</strong></td><td><code>490 × 102</code></td><td>1</td><td>Cao độ <code>z_inner = 80 mm</code>, khoét 2–3 lỗ <code>Ø15 mm</code> luồn dây xuống gầm</td></tr>
           <tr><td><code>F22</code></td><td><strong>Chân đỡ sàn nâng mạch</strong></td><td><code>102 × 75</code></td><td>4</td><td>Đặt đều tại <code>x = 15, 170, 325, 480 mm</code> chia khoang giấu dây</td></tr>
-          <tr><td><code>M1</code></td><td><strong>Mica trong suốt 3mm</strong></td><td><code>490 × 115</code></td><td>1</td><td>Lồng khe <code>y: 5..8 mm</code>, miết Silicon A500 mặt trong</td></tr>
         </tbody>
       </table>
 
       <div class="drawing-card">
         <h2>Sơ đồ Kẻ &amp; Cắt trên 4 tấm Fomex 5mm khổ 40 × 60 cm (600 × 400 mm — chừa khe dao 5 mm)</h2>
-        <p class="sub">Toàn bộ chi tiết F1..F22 nằm gọn trên 3 tấm đầu; Tấm 4 (40 × 60 cm) dư nguyên 100% để dự phòng cắt hỏng. Tọa độ (mm) tính từ góc Trên–Trái mỗi tấm đặt ngang.</p>
+        <p class="sub">Toàn bộ chi tiết F1..F22 (kể cả thành trước F6 500×115 mm) nằm gọn trên 4 tấm; Tấm 4 vẫn còn dư mảng 600 × 280 mm dự phòng cắt hỏng. Tọa độ (mm) tính từ góc Trên–Trái mỗi tấm đặt ngang.</p>
         <svg viewBox="0 0 960 660" xmlns="http://www.w3.org/2000/svg">
           <!-- Scale: 1 mm = 0.7 px; Sheet = 420 x 280 px -->
           <!-- Tấm 1: X0=35, Y0=42 | Tấm 2: X0=505, Y0=42 | Tấm 3: X0=35, Y0=360 | Tấm 4: X0=505, Y0=360 -->
@@ -737,24 +732,16 @@
           <rect x="505" y="200.9" width="350" height="77" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.3"/>
           <text x="680" y="236" font-size="10.5" font-weight="700" fill="#6b21a8" text-anchor="middle">F14 — Nắp vận chuyển (500 × 110)</text>
           <text x="680" y="252" font-size="9" fill="#6b21a8" text-anchor="middle">X: 0..500 | Y: 227..337</text>
-          <!-- F7 (470x15) at Y:342..357 & F15x2 (480x10) at Y:362..372 & 377..387 -->
-          <rect x="505" y="281.4" width="329" height="10.5" fill="#e2e8f0" stroke="#334155"/>
-          <text x="670" y="289.5" font-size="7.5" font-weight="700" fill="#0f172a" text-anchor="middle">F7 (470×15) Y:342..357</text>
-          <rect x="505" y="295.4" width="336" height="7" fill="#e2e8f0" stroke="#334155"/>
-          <rect x="505" y="305.9" width="336" height="7" fill="#e2e8f0" stroke="#334155"/>
-          <text x="673" y="319" font-size="7.5" fill="#475569" text-anchor="middle">F15-1 &amp; F15-2 (480×10) Y:362..372 &amp; 377..387</text>
+          <!-- F15x2 (480x10) at Y:342..352 & 357..367 -->
+          <rect x="505" y="281.4" width="336" height="7" fill="#e2e8f0" stroke="#334155"/>
+          <rect x="505" y="291.9" width="336" height="7" fill="#e2e8f0" stroke="#334155"/>
+          <text x="673" y="311" font-size="7.5" fill="#475569" text-anchor="middle">F15-1 &amp; F15-2 (480×10) Y:342..352 &amp; 357..367</text>
 
-          <!-- Right strip Tấm 2 (X:505..570 -> x0=858.5): F6x2, F8x2, F17x3 -->
-          <rect x="858.5" y="42" width="10.5" height="80.5" fill="#cbd5e1" stroke="#334155"/>
-          <rect x="872.5" y="42" width="10.5" height="80.5" fill="#cbd5e1" stroke="#334155"/>
-          <rect x="886.5" y="42" width="7" height="80.5" fill="#e2e8f0" stroke="#475569"/>
-          <rect x="897" y="42" width="7" height="80.5" fill="#e2e8f0" stroke="#475569"/>
-          <text x="881" y="133" font-size="7" fill="#334155" text-anchor="middle">F6×2 F8×2</text>
-
-          <rect x="858.5" y="140" width="10.5" height="70" fill="#bae6fd" stroke="#0369a1"/>
-          <rect x="872.5" y="140" width="10.5" height="70" fill="#bae6fd" stroke="#0369a1"/>
-          <rect x="886.5" y="140" width="10.5" height="77" fill="#bae6fd" stroke="#0369a1"/>
-          <text x="878" y="227" font-size="7" fill="#0369a1" text-anchor="middle">F17×3</text>
+          <!-- Right strip Tấm 2 (X:505..560 -> x0=858.5): F17x3 -->
+          <rect x="858.5" y="42" width="10.5" height="70" fill="#bae6fd" stroke="#0369a1"/>
+          <rect x="872.5" y="42" width="10.5" height="70" fill="#bae6fd" stroke="#0369a1"/>
+          <rect x="886.5" y="42" width="10.5" height="77" fill="#bae6fd" stroke="#0369a1"/>
+          <text x="878" y="130" font-size="7.5" fill="#0369a1" text-anchor="middle">F17×3</text>
 
           <!-- ==================== TẤM 3 ==================== -->
           <text x="245" y="345" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">TẤM 3 (600 × 400 mm): Thành hông, Đường, Dốc &amp; Chân sàn</text>
@@ -809,11 +796,15 @@
           <text x="295.4" y="603" font-size="8.5" font-weight="700" fill="#854d0e" text-anchor="middle">F22-4</text>
           <text x="342" y="603" font-size="8.5" fill="#854d0e">102×75 (Y:305..380)</text>
 
-          <!-- ==================== TẤM 4 (DƯ DỰ PHÒNG) ==================== -->
-          <text x="715" y="345" font-size="12.5" font-weight="700" fill="#15803d" text-anchor="middle">TẤM 4 (600 × 400 mm): DƯ NGUYÊN TẤM DỰ PHÒNG 100%</text>
-          <rect x="505" y="360" width="420" height="280" fill="rgba(34,197,94,0.1)" stroke="#16a34a" stroke-width="2" stroke-dasharray="7,4"/>
-          <text x="715" y="492" font-size="14" font-weight="700" fill="#15803d" text-anchor="middle">NGUYÊN TẤM DỰ PHÒNG 40 × 60 cm</text>
-          <text x="715" y="514" font-size="10.5" fill="#166534" text-anchor="middle">(Cắt sửa thoải mái nếu lỡ tay rọc lệch bất kỳ chi tiết nào)</text>
+          <!-- ==================== TẤM 4 (F6 + DƯ DỰ PHÒNG) ==================== -->
+          <text x="715" y="345" font-size="12.5" font-weight="700" fill="#15803d" text-anchor="middle">TẤM 4 (600 × 400 mm): Thành trước F6 &amp; Dư 600×280 mm</text>
+          <rect x="505" y="360" width="420" height="280" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+          <rect x="505" y="360" width="350" height="80.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+          <text x="680" y="397" font-size="11" font-weight="700" fill="#1e3a8a" text-anchor="middle">F6 — Thành trước Fomex 5mm (500 × 115)</text>
+          <text x="680" y="413" font-size="9" fill="#1e40af" text-anchor="middle">X: 0..500 | Y: 0..115 (Sau này muốn lên Mica thì khoét giữa tấm này)</text>
+          <rect x="510" y="446" width="410" height="189" fill="rgba(34,197,94,0.1)" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="7,4"/>
+          <text x="715" y="536" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle">PHẦN DƯ DỰ PHÒNG: 600 × 280 mm</text>
+          <text x="715" y="556" font-size="10" fill="#166534" text-anchor="middle">(Y: 120..400 mm — Cắt sửa thoải mái nếu lỡ tay rọc lệch)</text>
         </svg>
       </div>
 
@@ -821,8 +812,8 @@
         <h3 style="margin-top:0; color:var(--accent);">Quy trình Lắp ráp &amp; Chống thấm (6 bước)</h3>
         <ol>
           <li><strong>Cắt &amp; ướm khô:</strong> Cắt Fomex theo bảng trên, khoan sẵn lỗ <code>Ø7 mm</code> trên F4, <code>Ø16 mm</code> trên F20 và <code>Ø15 mm</code> luồn dây trên sàn nâng F21.</li>
-          <li><strong>Dựng khung &amp; đường dốc (Keo 502):</strong> Dán F2, F3, F4, F5, gờ F6/F7 lên F1. Lắp sườn F11, F10, F13 rồi dán kín mặt đường F9 và dốc F12.</li>
-          <li><strong>Lắp Mica &amp; Bắn Silicon Apollo A500:</strong> Đặt M1 vào khe trước, dán nẹp F8, rồi miết Silicon A500 liền mạch toàn bộ mép nước (kể cả khe quanh mặt đường F9/F12 chống nước chui xuống gầm).</li>
+          <li><strong>Dựng khung &amp; đường dốc (Keo 502):</strong> Dán F2, F3, F4, F5 lên F1. Lắp sườn F11, F10, F13 rồi dán kín mặt đường F9 và dốc F12.</li>
+          <li><strong>Lắp thành trước F6 &amp; Bắn Silicon Apollo A500:</strong> Dán tấm thành trước F6 (500×115 mm) vào mặt trước, rồi miết Silicon A500 liền mạch toàn bộ mép nước (kể cả khe quanh mặt đường F9/F12 chống nước chui xuống gầm).</li>
           <li><strong>Lắp sàn nâng khoang khô &amp; khay bơm ngoài:</strong> Dán 4 chân F22 rồi đặt/dán sàn nâng F21 ở cao độ 80 mm. Dán F16/F17 ở hông phải, luồn ống <code>Ø6×8 mm</code> qua F4 và bắn Silicon hai mặt. Đợi 12–24h khô hoàn toàn.</li>
           <li><strong>Test ngâm nước 30 phút (Bắt buộc):</strong> Kê giấy báo khô bên dưới, đổ ~4.2 lít nước (mực hầm 10 cm, ngập đường 4 cm) kiểm tra khô tuyệt đối 100%.</li>
           <li><strong>Gắn cảm biến, mạch &amp; 3 LED cho cả 2 node:</strong> Tựa trụ F18 lên sàn nâng, dán vào sau F5. Dán 2 cụm breadboard <code>110 × 82 mm</code> + Relay lên F21, cắm thẳng 3 LED Đỏ/Vàng/Xanh + trở 330Ω lên breadboard cả <code>node_01</code> &amp; <code>node_02</code>, luồn dây nguồn xuống gầm, gắn Bơm 365 + YF-S401 lên khay ngoài.</li>
@@ -880,8 +871,8 @@
       const matFomexEdge = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
       const matDivider = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
       const matRoad = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-      const matMica = new THREE.MeshPhysicalMaterial({
-        color: 0xbae6fd, transparent: true, opacity: 0.34, roughness: 0.1, transmission: 0.2, depthWrite: false
+      const matFrontFomex = new THREE.MeshStandardMaterial({
+        color: 0xf1f5f9, transparent: true, opacity: 0.34, roughness: 0.65, depthWrite: false
       });
       const matWater = new THREE.MeshPhysicalMaterial({
         color: 0x0ea5e9, transparent: true, opacity: 0.56, roughness: 0.15, depthWrite: false
@@ -906,27 +897,22 @@
       addBox(0.5, 11.5, 23, 49.75, 6.25, 12);               // F4 right wall
       addBox(49, 11.5, 0.5, 25, 6.25, 13.05, matDivider);   // F5 watertight divider
 
-      // Front Mica frame F6/F7/F8 + Mica M1
-      addBox(1.5, 11.5, 0.5, 0.75, 6.25, 0.25);
-      addBox(1.5, 11.5, 0.5, 49.25, 6.25, 0.25);
-      addBox(47, 1.5, 0.5, 25, 1.25, 0.25);
-      addBox(1.0, 11.5, 0.5, 1.0, 6.25, 1.05);
-      addBox(1.0, 11.5, 0.5, 49.0, 6.25, 1.05);
-      const micaMesh = addBox(49, 11.5, 0.3, 25, 6.25, 0.65, matMica, false);
+      // Front Fomex 5mm wall F6 (50 x 11.5 x 0.5 at y=0..5mm, rendered semi-transparent to see water inside)
+      const micaMesh = addBox(50, 11.5, 0.5, 25, 6.25, 0.25, matFrontFomex, false);
 
-      // 2. Upper Road F9 (z_inner=60mm -> top at y=6.5) + F10 + F11
-      addBox(17, 0.5, 12, 9.0, 6.25, 6.8, matRoad, false);
+      // 2. Upper Road F9 (width 12.3 cm, z_inner=60mm -> top at y=6.5) + F10 + F11
+      addBox(17, 0.5, 12.3, 9.0, 6.25, 6.65, matRoad, false);
       for (let sx = 2.0; sx <= 15.0; sx += 3.8) {
-        addBox(2.2, 0.04, 0.5, sx, 6.52, 6.8, new THREE.MeshBasicMaterial({ color: 0xf8fafc }), false);
+        addBox(2.2, 0.04, 0.5, sx, 6.52, 6.65, new THREE.MeshBasicMaterial({ color: 0xf8fafc }), false);
       }
-      addBox(0.5, 5.5, 12, 17.25, 3.25, 6.8, matFomexEdge);
+      addBox(0.5, 5.5, 12.3, 17.25, 3.25, 6.65, matFomexEdge);
       addBox(16.5, 5.5, 0.5, 8.75, 3.25, 4.8, matDivider, false);
       addBox(16.5, 5.5, 0.5, 8.75, 3.25, 8.8, matDivider, false);
 
       // 3. Ramp F12 + triangular ribs F13
       const rampLen = Math.hypot(12, 6);
-      const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.5, 12), matRoad);
-      rampMesh.position.set(23.5, 3.5, 6.8);
+      const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampLen, 0.5, 12.3), matRoad);
+      rampMesh.position.set(23.5, 3.5, 6.65);
       rampMesh.rotation.z = -Math.atan2(6, 12);
       scene.add(rampMesh);
 
@@ -1055,16 +1041,16 @@
             shape.lineTo(0.5, 6.5);
             shape.closePath();
           }
-          const geo = new THREE.ExtrudeGeometry(shape, { depth: 12.0, bevelEnabled: false });
+          const geo = new THREE.ExtrudeGeometry(shape, { depth: 12.3, bevelEnabled: false });
           waterMesh = new THREE.Mesh(geo, matWater);
-          waterMesh.position.z = 0.8;
+          waterMesh.position.z = 0.5;
           scene.add(waterMesh);
         }
 
-        // Exact volume (L) for 12 cm wide, 49 cm long channel
+        // Exact volume (L) for 12.3 cm wide, 49 cm long channel
         const volLiters = levelCm <= 6.0
-          ? 12 * (20 * levelCm + levelCm * levelCm) / 1000
-          : 1.872 + 49 * 12 * (levelCm - 6.0) / 1000;
+          ? 12.3 * (20 * levelCm + levelCm * levelCm) / 1000
+          : 1.9188 + 49 * 12.3 * (levelCm - 6.0) / 1000;
 
         document.getElementById('water-label').textContent = levelCm.toFixed(1) + ' cm';
         document.getElementById('water-vol').textContent =
