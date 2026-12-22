@@ -46,13 +46,14 @@
 
 ### Dành cho Thành viên 2 (WiFi & MQTT trên Node 3)
 - [ ] Mở [firmware/include/config.h](firmware/include/config.h) mục 5 (`TODO [TV2]`): cập nhật `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_BROKER_HOST`, `MQTT_BROKER_PORT`.
-- [ ] Mở [firmware/src/mqtt_client.cpp](firmware/src/mqtt_client.cpp): hoàn thiện 4 hàm (`mqttInit`, `mqttLoop`, `mqttPublishTelemetry`, `mqttPublishNodeStatus`) theo khung JSON & topic đã dựng sẵn và đúng `docs/data_contract.md`.
-- [ ] Nạp thử ngay với 1 ESP32 duy nhất bằng env `node3_mock`: `pio run -e node3_mock -t upload` (đã có dữ liệu LoRa giả lập cho `node_01` & `node_02` mỗi 2s, không phụ thuộc mạch cảm biến của TV1).
-- [ ] Khi nhận command từ topic `flood_system/nodes/+/command`, parse JSON `{"mode":"AUTO"|"MANUAL","pump_command":bool}` và gọi `g_commandCallback(cmd)` để Gateway tự đẩy xuống LoRa.
+- [ ] Kiểm chứng WiFi/MQTT với LoRa thật, reconnect và LWT tại [firmware/src/mqtt_client.cpp](firmware/src/mqtt_client.cpp); build và luồng `node3_mock` ↔ broker ↔ backend đã thử thành công.
+- [x] Nạp và chạy env `node3_mock` trên ESP32, xác nhận telemetry cho `node_01` & `node_02` qua broker.
+- [ ] Kiểm chứng command đến node/relay thật; command `node_01` bật/tắt đã thử với `node3_mock` qua backend và MQTT.
 
 ### Dành cho Thành viên 3 (Backend Flask)
 - [ ] **Đồng bộ `node_02` thành node thật:** Trong `backend/app/__init__.py`, đổi `node_02` từ `is_virtual=True` sang `is_virtual=False` (vì `node_02` có mạch ESP32 + HC-SR04 + LoRa thật).
 - [ ] **Tắt/giảm xung đột cơ chế nhân bản ảo khi chạy 10 node qua MQTT:** Trong `backend/app/services/telemetry_service.py` (dòng 158–180), hiện mỗi gói telemetry thật đang tự nhân bản sang các `is_virtual=True`. Khi demo với `backend/scripts/mock_nodes_fleet.py` (`node_03`..`node_10` bắn trực tiếp lên Mosquitto Broker), cần bỏ hoặc thêm biến env tắt đoạn nhân bản đó để không ghi đè chéo giữa `node_01` và `node_02`.
+- [ ] **Theo dõi gateway:** Gateway bổ sung topic `flood_system/gateways/gateway_01/status` (retained, QoS 1); backend hiện chưa subscribe hoặc suy ra trạng thái từng node khi gateway offline. Thống nhất xử lý khi gateway mất nguồn/khởi động lại, tránh trạng thái online cũ.
 - [ ] **Test nhanh 10 node:** Khởi động Flask + Mosquitto rồi chạy:
   `python backend/scripts/mock_nodes_fleet.py --seed-api http://localhost:5000`
 
@@ -179,3 +180,178 @@
 - **File thay đổi:** `docs/sa-ban-lego-manual.html`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:**
   - Kiểm tra cú pháp JS (`node --check`, Node v24.22.1) và kiểm tra thứ tự topological sort trên toàn bộ **12 bước + trang bìa**: **0 chu trình (0 cycles)**, toàn bộ 13 SVG render đúng thứ tự từ sau ra trước, dưới lên trên.
+
+### [2026-12-22 10:18] - [TV2 - Gateway WiFi & MQTT]
+- **Mục tiêu:** Bổ sung cầu nối WiFi/MQTT cho gateway, bắt đầu từ `node3_mock`.
+- **Đã thực hiện:** Bổ sung kết nối và thử lại WiFi/MQTT, publish telemetry, trạng thái retained QoS 1, LWT gateway, subscribe và kiểm tra command của `node_01`; lưu trạng thái node để thử gửi lại khi kết nối trở lại. Đổi thư viện MQTT của hai env gateway sang `256dpi/MQTT` để hỗ trợ publish QoS 1. Cập nhật hướng dẫn và giới hạn LWT.
+- **File thay đổi:** `firmware/src/mqtt_client.cpp`, `firmware/include/config.h` (mục 5), `firmware/platformio.ini`, `firmware/README.md`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `git diff --check` không báo lỗi khoảng trắng (Git cảnh báo chuyển LF sang CRLF). Chưa build hoặc kiểm thử MQTT: lệnh PlatformIO bị cơ chế an toàn của môi trường chặn trước khi chạy; không có kết quả pass. Chưa thử trên ESP32 hay broker.
+- **Lưu ý / Bàn giao tiếp:** Điền cấu hình mạng cục bộ; build cả 4 env và test broker, mock, command, reconnect, retained status và mạch thật. LWT chỉ thông báo gateway offline; trạng thái retained từng node khi gateway mất nguồn hoặc khởi động lại cần nhóm thống nhất xử lý. Giữ các đầu việc kiểm chứng trong hàng đợi ở trạng thái mở.
+
+### [2026-12-22 10:43] - [TV2 - Kiểm chứng build gateway]
+- **Mục tiêu:** Build bốn môi trường firmware và xử lý lỗi biên dịch gateway.
+- **Đã thực hiện:** Đổi macro bảo vệ `firmware/include/mqtt_client.h` vì trùng với macro của thư viện `256dpi/MQTT`, khiến hai môi trường gateway không nhận diện được lớp `MQTTClient`.
+- **File thay đổi:** `firmware/include/mqtt_client.h`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -d D:\iot-flood-warning-system\firmware` lần đầu: `node1`, `node2` thành công; `node3`, `node3_mock` lỗi biên dịch do trùng macro. Sau khi sửa, chạy lại cùng lệnh: **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock`).
+- **Lưu ý / Bàn giao tiếp:** Chưa test ESP32, broker, telemetry, command, reconnect hoặc LWT; các đầu việc tích hợp vẫn để mở.
+
+### [2026-12-22 10:45] - [TV2 - Chuẩn bị thử MQTT mock]
+- **Mục tiêu:** Thử gateway `node3_mock` với broker MQTT.
+- **Đã thực hiện:** Kiểm tra cổng thiết bị bằng `pio device list`, container và image Mosquitto bằng Docker, và cấu hình mạng gateway.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio device list` không liệt kê thiết bị; không thấy container hoặc image Mosquitto; cấu hình WiFi vẫn là giá trị mẫu. Chưa nạp firmware, chưa khởi động broker và chưa test MQTT.
+- **Lưu ý / Bàn giao tiếp:** Kết nối ESP32 qua USB dữ liệu, cấu hình WiFi/broker trong mục 5 `firmware/include/config.h` mà không commit mật khẩu; sau đó khởi động broker và thử telemetry, command, reconnect và retained status.
+
+### [2026-12-22 11:59] - [TV2 - Khởi động broker và build mock]
+- **Mục tiêu:** Khởi chạy Mosquitto trên PC và build `node3_mock` với cấu hình mạng cục bộ.
+- **Đã thực hiện:** Khởi động container `flood_mqtt_test` dùng cấu hình Mosquitto của dự án; không chỉnh sửa thông tin WiFi do người dùng điền.
+- **File thay đổi:** `WORKLOG.md` (cấu hình WiFi tại `firmware/include/config.h` do người dùng sửa; chứa thông tin nhạy cảm, không commit).
+- **Kiểm chứng đã chạy:** Build `pio run -d D:\iot-flood-warning-system\firmware -e node3_mock`: thành công. `mosquitto_pub`/`mosquitto_sub` trong container gửi và nhận bản tin thử thành công; kết nối TCP từ PC tới cổng 1883 của địa chỉ WiFi thành công. `pio device list` không liệt kê cổng ESP32; chưa nạp firmware hay kiểm tra kết nối từ ESP32.
+- **Lưu ý / Bàn giao tiếp:** Broker thử nghiệm cho phép anonymous và đang mở cổng 1883 trên các interface, chỉ dùng trên mạng đáng tin cậy. Kết nối ESP32 qua cáp dữ liệu; sau đó nạp và thử telemetry, command, reconnect và LWT. Không commit cấu hình hoặc chia sẻ file firmware đã build chứa mật khẩu WiFi.
+
+### [2026-12-22 12:01] - [TV2 - Kiểm tra cổng nạp ESP32]
+- **Mục tiêu:** Kiểm tra cổng COM và nạp `node3_mock`.
+- **Đã thực hiện:** Kiểm tra thiết bị USB và trạng thái driver Windows.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio device list` không có cổng COM; Windows nhận `CP2102 USB to UART Bridge Controller` nhưng báo `ConfigManagerErrorCode=28` (thiếu driver). Chưa chạy lệnh nạp firmware.
+- **Lưu ý / Bàn giao tiếp:** Cài driver CP210x chính hãng, kết nối lại board rồi kiểm tra cổng COM trước khi nạp và thử MQTT.
+
+### [2026-12-22 12:07] - [TV2 - Thử nạp gateway mock]
+- **Mục tiêu:** Nạp `node3_mock` lên ESP32 sau khi cài driver CP210x.
+- **Đã thực hiện:** Xác nhận thiết bị CP210x ở `COM8`, chạy PlatformIO upload.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio device list` nhận COM8; `pio run -e node3_mock -t upload --upload-port COM8` thất bại với `Wrong boot mode detected (0x13)`, ESP32 chưa vào download mode. Chưa nạp firmware thành công.
+- **Lưu ý / Bàn giao tiếp:** Người dùng giữ BOOT khi thử nạp lại; nếu cần giữ BOOT và bấm EN/RESET để vào download mode. Sau khi nạp mới thử MQTT thực.
+
+### [2026-12-22 12:09] - [TV2 - Nạp gateway mock qua COM8]
+- **Mục tiêu:** Nạp lại firmware `node3_mock` khi giữ nút BOOT.
+- **Đã thực hiện:** Chạy lại PlatformIO upload qua COM8, hướng dẫn thả BOOT và bấm EN để khởi động firmware.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node3_mock -t upload --upload-port COM8` thành công, esptool xác nhận hash dữ liệu flash. Theo dõi `flood_system/#` trên broker 25 giây bị timeout; lần đọc COM8 tiếp theo không có dữ liệu. Chưa xác nhận ESP32 đã được reset sau khi thả BOOT; chưa kết luận lỗi WiFi hay MQTT.
+- **Lưu ý / Bàn giao tiếp:** Sau khi thả BOOT, bấm EN một lần rồi kiểm tra serial và telemetry MQTT; chưa thử command hoặc reconnect.
+
+### [2026-12-22 12:13] - [TV2 - Kiểm tra MQTT sau reset]
+- **Mục tiêu:** Kiểm tra gateway mock sau khi người dùng bấm EN.
+- **Đã thực hiện:** Theo dõi MQTT, đọc serial COM8 và kiểm tra mạng/broker/tường lửa PC.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Serial lặp `[MQTT] Connect failed; will retry`; subscribe `flood_system/#` timeout, log broker không ghi nhận kết nối ESP32 trong khoảng kiểm tra. Địa chỉ WiFi PC khớp cấu hình broker; container còn chạy, TCP 1883 đang lắng nghe. Windows xếp WiFi là Public, firewall Public bật; đây là nguyên nhân khả dĩ chứ chưa được xác nhận. Phiên không có quyền administrator, không đổi firewall.
+- **Lưu ý / Bàn giao tiếp:** Trên mạng tin cậy, kiểm tra firewall và khả năng các client WiFi liên lạc nội bộ; cần được người dùng cho phép hoặc hỗ trợ quyền admin trước khi mở cổng, ưu tiên quy tắc chỉ WiFi và LocalSubnet. Thử lại telemetry rồi command/reconnect.
+
+### [2026-12-22 14:07] - [TV2 - Kiểm tra MQTT sau cấu hình firewall]
+- **Mục tiêu:** Thử lại gateway mock sau khi người dùng mở quy tắc firewall.
+- **Đã thực hiện:** Đọc log COM8, theo dõi topic và log broker, kiểm tra quy tắc firewall, IP và ping ESP32.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Serial vẫn báo MQTT connect failed; subscribe timeout và broker không ghi nhận kết nối ESP32. Quy tắc `Flood MQTT demo` bật cho TCP 1883, profile Public và LocalSubnet. ESP32 hiện diện cùng subnet và ping từ PC thành công 2/2. Không có bằng chứng đủ để kết luận nguyên nhân lỗi kết nối TCP/MQTT.
+- **Lưu ý / Bàn giao tiếp:** Cần chẩn đoán tiếp đường TCP từ ESP32 tới broker; cân nhắc bổ sung log mã lỗi MQTT và thông tin mạng không nhạy cảm rồi build/nạp lại, cần người dùng phối hợp BOOT. Chưa test command/reconnect.
+
+### [2026-12-22 14:10] - [TV2 - Log chẩn đoán MQTT]
+- **Mục tiêu:** Bổ sung thông tin giúp phân biệt lỗi mạng và lỗi kết nối MQTT.
+- **Đã thực hiện:** Log mã lỗi thư viện, mã phản hồi MQTT, địa chỉ IP thiết bị và gateway cùng đích broker; không log mật khẩu.
+- **File thay đổi:** `firmware/src/mqtt_client.cpp`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Build firmware `node3_mock` thành công trong lệnh upload; upload COM8 thất bại với `Wrong boot mode detected (0x13)`. Log mới chưa có trên board.
+- **Lưu ý / Bàn giao tiếp:** Người dùng cần giữ BOOT khi chạy lại upload; thả BOOT và reset sau khi nạp, rồi đọc serial và đối chiếu mã lỗi thư viện.
+
+### [2026-12-22 14:11] - [TV2 - Nạp log MQTT]
+- **Mục tiêu:** Nạp firmware chẩn đoán MQTT khi giữ BOOT.
+- **Đã thực hiện:** Upload qua COM8 thành công; hướng dẫn thả BOOT và bấm EN.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node3_mock -t upload --upload-port COM8` thành công và esptool xác nhận hash dữ liệu flash. Đọc COM8 sau nạp không có dữ liệu trong 22 giây; chưa xác nhận người dùng đã bấm EN sau khi thả BOOT.
+- **Lưu ý / Bàn giao tiếp:** Sau khi bấm EN, đọc log lỗi MQTT, đối chiếu mã lỗi và kiểm tra broker; chưa xác nhận MQTT hoạt động.
+
+### [2026-12-22 14:13] - [TV2 - Đọc mã lỗi MQTT]
+- **Mục tiêu:** Đọc và đối chiếu mã lỗi sau khi nạp firmware chẩn đoán.
+- **Đã thực hiện:** Đọc log COM8, đối chiếu enum và mã kết nối của thư viện `256dpi/MQTT`, kiểm tra log broker và firewall.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Log nhiều lần ghi `error=-3`, đối chiếu thư viện là `LWMQTT_NETWORK_FAILED_CONNECT`: lời gọi kết nối mạng tới broker thất bại trước bước bắt tay MQTT. ESP32 và broker có IP cùng subnet; broker chưa ghi nhận kết nối mới. `returnCode=0` không phải xác nhận kết nối MQTT thành công trong trường hợp này.
+- **Lưu ý / Bàn giao tiếp:** Cần kiểm tra tiếp đường TCP từ ESP32 tới cổng 1883 trên PC, bao gồm firewall thực tế, Docker Desktop và mạng WiFi; chưa xác định nguyên nhân chính xác và chưa kiểm chứng telemetry/command.
+
+### [2026-12-22 14:33] - [TV2 - Chuẩn bị chẩn đoán đường TCP]
+- **Mục tiêu:** Khoanh vùng lý do ESP32 không kết nối TCP tới broker.
+- **Đã thực hiện:** Kiểm tra broker Docker, ánh xạ cổng, profile và quy tắc firewall, địa chỉ mạng và log; người dùng xác nhận mạng đang dùng là hotspot Android và Android cũng không kết nối được broker.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Container broker đang chạy, host publish TCP 1883 và PC tự kết nối tới địa chỉ WiFi thành công; `Flood MQTT demo` cho phép Public/LocalSubnet. Phiên không có quyền administrator; `pktmon status`/`filter list` báo không liên lạc được driver. Chưa bắt gói và chưa xác định chính xác điểm chặn.
+- **Lưu ý / Bàn giao tiếp:** Người dùng kiểm tra trạng thái và bộ lọc pktmon trong PowerShell Administrator; không dừng capture hoặc xóa bộ lọc có sẵn. Không thay đổi mã hoặc cấu hình mạng trong bước chẩn đoán.
+
+### [2026-12-22 14:37] - [TV2 - Bắt gói TCP MQTT]
+- **Mục tiêu:** Xác định gói kết nối từ ESP32 có đến PC không.
+- **Đã thực hiện:** Người dùng xác nhận pktmon trước đó không chạy, không có filter; tạo filter giới hạn địa chỉ và TCP 1883, bắt và dừng capture. Giải mã header của tệp ETL cục bộ.
+- **File thay đổi:** `WORKLOG.md` (file chẩn đoán tạm thời nằm ngoài repository).
+- **Kiểm chứng đã chạy:** Capture nhận nhiều gói SYN từ ESP32 tới PC:1883 trên WiFi, quan sát tới điểm TCPIP của Windows; không thấy gói trả lời SYN-ACK/RST trong capture. Broker không ghi nhận kết nối. Kết quả cho thấy kết nối bị gián đoạn ở hoặc sau phía PC, nhưng chưa đủ chứng minh firewall, Docker hay thành phần Windows cụ thể là nguyên nhân.
+- **Lưu ý / Bàn giao tiếp:** Kiểm tra chính sách lọc inbound, Docker Desktop và các thành phần trên PC; không vô hiệu hóa firewall để thử. Filter `FloodMqttDiag` còn lại: kiểm tra không có filter nào khác trước khi người dùng tự dọn, vì `pktmon filter remove` xóa toàn bộ filter.
+
+### [2026-12-22 14:40] - [TV2 - Kiểm tra phạm vi firewall]
+- **Mục tiêu:** Đối chiếu giao diện và địa chỉ của quy tắc MQTT với mạng thử nghiệm.
+- **Đã thực hiện:** Người dùng cung cấp kết quả kiểm tra filter của quy tắc `Flood MQTT demo`.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Kết quả người dùng cung cấp cho thấy `InterfaceAlias=Wi-Fi`, `LocalAddress=Any`, `RemoteAddress=LocalSubnet`, phù hợp với địa chỉ ESP32/PC đã xác định cùng subnet. Điều này chưa chứng minh không có quy tắc block ưu tiên cao hơn hoặc bộ lọc khác.
+- **Lưu ý / Bàn giao tiếp:** Kiểm tra sự kiện firewall/WFP sẵn có và chính sách bảo mật; chưa xác nhận nguyên nhân. Không tắt firewall.
+
+### [2026-12-22 14:45] - [TV2 - Xác định lớp chặn kết nối MQTT]
+- **Mục tiêu:** Xác định Windows có chặn TCP từ ESP32 đến broker không.
+- **Đã thực hiện:** Người dùng tạm bật audit lỗi Filtering Platform, thu sự kiện, và chạy phần khôi phục audit trong script.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Người dùng cung cấp nhiều sự kiện WFP 5152/5157 cho thấy Windows Filtering Platform chặn inbound TCP từ ESP32 tới cổng MQTT của `com.docker.backend.exe`, tại layer Receive/Accept, filter runtime ID 4847997. Điều này xác nhận WFP chặn kết nối; chưa xác định chính sách/rule cụ thể tạo filter hoặc lý do rule allow không thắng. Chưa kiểm chứng lại trạng thái audit sau khôi phục.
+- **Lưu ý / Bàn giao tiếp:** Truy vấn metadata filter WFP bằng quyền admin, đối chiếu quy tắc chặn thực tế; không tắt firewall hoặc thay chính sách trước khi hiểu nguyên nhân. Sau đó xác nhận audit đã trở về trạng thái cũ và dọn filter pktmon nếu vẫn là duy nhất.
+
+### [2026-12-22 14:46] - [TV2 - Kiểm tra metadata bộ lọc]
+- **Mục tiêu:** Nhận diện chính sách WFP chặn và xác nhận khôi phục audit.
+- **Đã thực hiện:** Người dùng truy vấn filter runtime ID và trạng thái audit bằng PowerShell Administrator.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Dữ liệu người dùng cung cấp xác nhận filter 4847997 có `FWP_ACTION_BLOCK`; cả hai audit Filtering Platform trở lại `No Auditing`. Đầu ra chưa chứa tên hoặc provider của chính filter chặn; dòng tên ứng dụng kế tiếp nằm trong item khác, không quy kết là nguồn chặn.
+- **Lưu ý / Bàn giao tiếp:** Thu phần `displayData`, `providerKey`, `subLayerKey` và điều kiện của item chứa filter 4847997 trước khi chọn thay đổi firewall; không tắt firewall.
+
+### [2026-12-22 14:49] - [TV2 - Nhận diện filter chặn Docker]
+- **Mục tiêu:** Nhận diện filter WFP chặn kết nối MQTT.
+- **Đã thực hiện:** Đối chiếu metadata do người dùng cung cấp với vị trí filter runtime ID trong kết quả trước.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Kết quả WFP do người dùng cung cấp cho thấy item tương ứng là `Docker Desktop Backend`, có điều kiện ứng dụng `com.docker.backend.exe`, TCP và profile, action `FWP_ACTION_BLOCK`. Sự kiện 5157 xác nhận filter này chặn kết nối ESP32; rule allow cổng không thể giả định vượt qua rule block. Chưa xác định rule Windows cụ thể, nguồn chính sách hay phạm vi đầy đủ.
+- **Lưu ý / Bàn giao tiếp:** Kiểm tra metadata rule `Docker Desktop Backend` và nguồn chính sách trước khi đề xuất thay đổi. Không tắt firewall hoặc rule trên diện rộng; sau khi xử lý cần thử lại MQTT. Audit đã khôi phục; filter pktmon cần được người dùng kiểm tra trước khi dọn.
+
+### [2026-12-22 14:51] - [TV2 - Kiểm tra rule Docker Desktop]
+- **Mục tiêu:** Phân biệt các rule cùng tên và phạm vi áp dụng trước khi xử lý WFP.
+- **Đã thực hiện:** Người dùng liệt kê rule `Docker Desktop Backend` trong ActiveStore bằng quyền admin.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Kết quả người dùng cho thấy hai rule inbound Block trên Public, nguồn PersistentStore/Local; các rule Allow cho Docker hiện tại ở ổ D chỉ áp dụng Private. Chưa đối chiếu ứng dụng/protocol của từng rule Block bằng filter nên không tự thay đổi chúng.
+- **Lưu ý / Bàn giao tiếp:** Kiểm tra application, protocol và port của từng rule Block; chỉ đề xuất thay đổi có phạm vi hẹp sau khi biết ảnh hưởng, được người dùng xác nhận, và giữ firewall bật.
+
+### [2026-12-22 14:54] - [TV2 - Xác nhận rule TCP chặn broker]
+- **Mục tiêu:** Xác định ứng dụng, giao thức và phạm vi hai rule Block của Docker trên Public.
+- **Đã thực hiện:** Người dùng cung cấp application, port và address filter của từng rule trong ActiveStore.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Rule `{546C39BB-BB10-46C1-80C0-264600F3C111}` chặn inbound TCP mọi cổng và địa chỉ cho `D:\dockerdesktop\resources\com.docker.backend.exe` trên Public; rule còn lại tương tự cho UDP. Đối chiếu WFP 5157 cho thấy rule TCP phù hợp với filter đã chặn broker. Chưa sửa rule hoặc thử lại MQTT.
+- **Lưu ý / Bàn giao tiếp:** Chọn cách xử lý có sự đồng ý của người dùng, nêu rõ tác động và khả năng hoàn nguyên; không tắt toàn bộ firewall. Mạng Private hoặc vô hiệu hóa rule Block đều có thể mở rộng bề mặt truy cập vượt cổng 1883, cần cân nhắc.
+
+### [2026-12-22 14:58] - [TV2 - Kết nối MQTT gateway mock]
+- **Mục tiêu:** Thử lại broker và gateway mock sau khi người dùng chuyển profile hotspot sang Private.
+- **Đã thực hiện:** Kiểm tra profile WiFi, container broker và subscribe `flood_system/#`; không sửa rule firewall.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** WiFi hiện Private; broker chạy. MQTT nhận `gateway_01` online, `node_01`/`node_02` online và telemetry từ cả hai node giả lập. Lần đọc serial không nhận thêm log; chưa thử command, reconnect hoặc node LoRa thật.
+- **Lưu ý / Bàn giao tiếp:** Mạng Private và broker anonymous có thể cho thiết bị tin cậy trong mạng truy cập các dịch vụ; sau demo trả profile Public nếu cần, khi đó rule Block Docker trên Public sẽ lại chặn MQTT. Chỉ dọn filter pktmon sau khi kiểm tra không có filter nào khác; không commit cấu hình WiFi.
+
+### [2026-12-22 15:02] - [TV2 - Kiểm thử firmware mock]
+- **Mục tiêu:** Kiểm thử build firmware và giao tiếp MQTT trên ESP32 chạy `node3_mock`.
+- **Đã thực hiện:** Build bốn env; subscribe telemetry/status, gửi lệnh tới node giả lập và kiểm tra telemetry; gửi lệnh AUTO để trả mock về chế độ tự động.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -d D:\iot-flood-warning-system\firmware`: 4/4 env thành công (`node1`, `node2`, `node3`, `node3_mock`). Mosquitto nhận telemetry liên tục của cả hai node; subscriber mới nhận retained status online cho gateway và hai node. Gửi `MANUAL`/`true` rồi telemetry node_01 trả `pump_active=true`; gửi `MANUAL`/`false` rồi trả `false`. Gửi `MANUAL` với `pump_command` là chuỗi `"true"` và telemetry tiếp theo vẫn `false`; sau đó publish lệnh AUTO thành công, chưa xác nhận mode bằng telemetry vì contract không chứa mode.
+- **Lưu ý / Bàn giao tiếp:** Chỉ kiểm thử gateway và node LoRa giả lập; không chứng minh cảm biến, relay, bơm, LoRa vật lý hoặc bảo vệ chạy khô. Chưa thử mất broker, LWT, khôi phục kết nối, sai lệch mạng hay gateway reboot. Broker demo còn chạy và WiFi đang Private; không commit cấu hình WiFi.
+
+### [2026-12-22 15:16] - [TV3/TV2 - Chuẩn bị thử backend và gateway mock]
+- **Mục tiêu:** Xác nhận đường ESP32 `node3_mock` ↔ broker ↔ Flask backend bằng database tạm.
+- **Đã thực hiện:** Kiểm tra backend localhost:5000, broker và COM8; tạo môi trường Python cô lập tại thư mục tạm và thử cài `backend/requirements.txt`.
+- **File thay đổi:** `WORKLOG.md` (môi trường Python tạm nằm ngoài repository; không sửa code hoặc database backend).
+- **Kiểm chứng đã chạy:** Cổng localhost:5000 không phản hồi; các lần `pip install -r backend/requirements.txt` thất bại tại các phụ thuộc khác nhau, gồm lỗi đọc timeout và lần cuối không tìm được bản `sqlalchemy>=2.0.16` khi phân giải. Chưa khởi động backend, chưa thử API hoặc command qua backend; không xác nhận kết nối end-to-end.
+- **Lưu ý / Bàn giao tiếp:** Kiểm tra kết nối/chỉ mục Python, sau đó cài phụ thuộc trong môi trường tạm, chạy backend giới hạn localhost dùng SQLite tạm và thử health, telemetry, command. Không nêu thông tin WiFi hoặc commit file cấu hình nhạy cảm.
+
+### [2026-12-22 16:47] - [TV3/TV2 - Kiểm thử tích hợp gateway mock và backend]
+- **Mục tiêu:** Xác nhận đường ESP32 `node3_mock` ↔ Mosquitto ↔ backend ↔ API và thử command ngược.
+- **Đã thực hiện:** Người dùng cài phụ thuộc trong venv, chạy backend với database thử; đưa PC về hotspot ESP32 và xác nhận chỉ có mock, không có bơm thật nhận lệnh node_01. Kiểm tra API/broker, gửi lệnh qua API, cập nhật trạng thái bàn giao mock.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `/api/health` trả `mqtt_connected=true`; telemetry node_01 nhận từ MQTT được đối chiếu trùng các trường với bản ghi API. POST command `MANUAL/true` và `MANUAL/false` đều trả `mqtt_delivered=true`; telemetry MQTT node_01 tương ứng lần lượt `pump_active=true` và `false`. Đã gửi lệnh `AUTO`, API báo publish thành công nhưng chưa xác nhận mock áp dụng mode qua telemetry. Không dừng backend hay broker do người dùng đang sử dụng.
+- **Lưu ý / Bàn giao tiếp:** API node_02 xuất hiện các bản ghi nhân bản và dữ liệu từ node khác do seed `is_virtual=True`/mirror; cần TV3 xử lý trước khi tin dữ liệu node_02. Chưa kiểm thử LoRa, cảm biến, relay/bơm thật, reconnect hoặc FCM; không commit cấu hình WiFi.
+
+### [2026-12-22 17:27] - [TV2 - Chuẩn bị commit gateway]
+- **Mục tiêu:** Tách các thay đổi gateway và tài liệu/bàn giao thành các commit, giữ cấu hình mạng cá nhân ngoài lịch sử Git.
+- **Đã thực hiện:** Rà soát các thay đổi và chuẩn bị chỉ đưa hằng số topic gateway trong `config.h` vào commit; loại thông tin WiFi, địa chỉ mạng cục bộ và cache Python khỏi phần được chọn.
+- **File thay đổi:** `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `git diff --check` không báo lỗi khoảng trắng; Git cảnh báo chuyển LF sang CRLF. Không chạy lại build trong phiên chuẩn bị commit; các kết quả build và tích hợp đã thực hiện được ghi ở các mục trước.
+- **Lưu ý / Bàn giao tiếp:** Cấu hình WiFi cục bộ và cache Python vẫn ở working tree, không commit; tiếp tục xử lý node_02 và thử phần cứng thật.
