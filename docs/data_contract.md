@@ -81,6 +81,48 @@
   - `category`: `"alert"` (mức ngập), `"pump"` (bật/tắt máy bơm), hoặc bỏ trống để lấy tất cả.
   - `only_subscribed=true`: Chỉ lọc thông báo từ các nút user đã đăng ký theo dõi.
 
+### 3.4. Endpoint và trạng thái hiện có trong implementation
+
+| Method | Endpoint | Auth | Mục đích |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Không | Trả trạng thái backend và trạng thái MQTT |
+| `GET` | `/api/nodes` | Bearer tùy chọn | Danh sách node cho bản đồ |
+| `POST` | `/api/nodes` | Hiện chưa bắt buộc | Tạo metadata node mới |
+| `GET` | `/api/nodes/<node_id>` | Bearer tùy chọn | Chi tiết node, telemetry và alert gần nhất |
+| `GET` | `/api/nodes/<node_id>/telemetry?limit=30` | Không | Chuỗi telemetry gần nhất |
+| `POST` | `/api/nodes/<node_id>/subscribe` | Bearer bắt buộc | Tạo/cập nhật subscription |
+| `DELETE` | `/api/nodes/<node_id>/subscribe` | Bearer bắt buộc | Hủy subscription |
+| `GET` | `/api/subscriptions` | Bearer bắt buộc | Danh sách subscription của user |
+| `POST` | `/api/nodes/<node_id>/command` | Hiện chưa bắt buộc | Gửi mode/pump command qua MQTT |
+| `POST` | `/api/devices/fcm-token` | Bearer tùy chọn | Đăng ký token FCM |
+| `GET` | `/api/alerts` | Bearer tùy chọn | Lịch sử alert/pump |
+| `POST` | `/api/auth/register` | Không | Tạo tài khoản |
+| `POST` | `/api/auth/login` | Không | Đăng nhập |
+| `GET` | `/api/auth/me` | Bearer bắt buộc | Thông tin user hiện tại |
+
+`POST /api/nodes` yêu cầu `node_id` và `name`; `latitude/longitude/is_virtual/location_desc` là tùy chọn. Độ dài `limit` telemetry tối đa là 500, mặc định 30. Danh sách alert giới hạn tối đa 200, mặc định 20.
+
+`POST /api/nodes/<node_id>/command` nhận:
+
+```json
+{"mode":"AUTO","pump_command":false}
+```
+
+- `mode` chỉ nhận `"AUTO"` hoặc `"MANUAL"`.
+- `pump_command` được ép kiểu boolean.
+- Response trả `mqtt_delivered=true/false` và `command_ack` qua room `node:<node_id>`.
+
+Payload `command_ack`:
+
+```json
+{
+  "node_id":"node_01",
+  "mode":"MANUAL",
+  "pump_command":true,
+  "mqtt_delivered":true
+}
+```
+
 ---
 
 ## 4. Socket.IO Events (`Backend <-> Mobile Web`)
@@ -92,3 +134,45 @@
   - `telemetry_update` (gửi tới room `node:<node_id>`): Cập nhật real-time mực nước, tốc độ thoát nước, máy bơm cho màn hình chi tiết.
   - `pump_status_update` (gửi tới room `node:<node_id>`): Phát ngay khi máy bơm chuyển trạng thái `ON <-> OFF`.
   - `new_alert`: Phát ngay khi có cảnh báo mực nước hoặc sự kiện máy bơm mới.
+  - `node_status`: phát khi trạng thái online/offline thay đổi.
+  - `command_ack`: phát sau endpoint gửi lệnh bơm.
+
+`node_status` có payload:
+
+```json
+{
+  "node_id":"node_01",
+  "status":"online",
+  "last_seen":"2026-12-22T03:00:00Z"
+}
+```
+
+---
+
+## 5. Quy tắc dữ liệu theo implementation
+
+- `alert_level` chỉ nhận `NORMAL`, `WARNING`, `DANGER`; giá trị không hợp lệ được chuẩn hóa thành `NORMAL`.
+- `mode` chỉ nhận `AUTO`, `MANUAL`.
+- `status` chỉ nhận `online`, `offline`.
+- `flow_rate_lpm > 0`: tốc độ thoát nước.
+- `flow_rate_lpm < 0`: mực nước đang dâng.
+- Timestamp được serialize sang ISO 8601 có hậu tố `Z`.
+- Telemetry được ghi vào `telemetry_logs` và trạng thái hiện tại được lưu trong `nodes`.
+- `LEVEL_NORMAL` chỉ được ghi khi node chuyển từ `WARNING/DANGER` về `NORMAL`.
+- `PUMP_ON/PUMP_OFF` được ghi khi `pump_active` đổi trạng thái.
+- FCM alert chỉ gửi cho subscription có `notify_alert=true`.
+- FCM pump chỉ gửi cho subscription có `notify_pump=true`.
+
+---
+
+## 6. Node ảo và node giả lập
+
+Node thật hoặc giả lập tự publish telemetry với ID của chính nó nên backend cập nhật đúng node tương ứng.
+
+Cơ chế nhân bản legacy:
+
+- Biến backend `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false` mặc định tắt nhân bản.
+- Khi bật `true`, một telemetry nhận được có thể được nhân bản sang mọi node có `is_virtual=true`.
+- Khi chạy đội node `node_03..node_10`, nên để flag ở `false` và seed node với `is_virtual=false` để các node giữ telemetry độc lập.
+
+Khi nhận LWT hoặc telemetry của node chưa tồn tại, backend tự tạo node với tên mặc định `Điểm đo <NODE_ID>`.

@@ -59,6 +59,9 @@ class MqttManager:
                     process_telemetry(
                         payload,
                         retention_hours=self.app.config.get("TELEMETRY_RETENTION_HOURS", 24),
+                        mirror_to_virtual_nodes=self.app.config.get(
+                            "MIRROR_TELEMETRY_TO_VIRTUAL_NODES", False
+                        ),
                     )
                 elif channel == "status":
                     process_node_status(node_id, payload.get("status", ""))
