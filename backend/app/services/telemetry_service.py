@@ -64,7 +64,11 @@ def _emit_node_updates(node: Node, timestamp_iso: str):
     socketio.emit("map_node_update", detail_payload)
 
 
-def process_telemetry(payload: dict, retention_hours: int = 24):
+def process_telemetry(
+    payload: dict,
+    retention_hours: int = 24,
+    mirror_to_virtual_nodes: bool = False,
+):
     node_id = str(payload.get("node_id", "")).strip()
     if not node_id:
         return
@@ -154,30 +158,32 @@ def process_telemetry(payload: dict, retention_hours: int = 24):
 
     _emit_node_updates(node, ts_iso)
 
-    # Mirror telemetry to virtual demo nodes on the map
-    virtual_nodes = Node.query.filter_by(is_virtual=True).all()
-    for vnode in virtual_nodes:
-        v_level = max(0.0, round(water_level + random.uniform(-1.5, 1.5), 2))
-        v_flow = max(0.0, round(flow_rate + random.uniform(-0.2, 0.2), 2))
-        v_alert = "DANGER" if v_level >= 16.0 else ("WARNING" if v_level >= 12.0 else "NORMAL")
-        vnode.status = "online"
-        vnode.water_level_cm = v_level
-        vnode.flow_rate_lpm = v_flow
-        vnode.pump_active = pump_active
-        vnode.alert_level = v_alert
-        vnode.last_seen = now
+    # Optional legacy demo behavior. Disabled by default so independently
+    # publishing fleet nodes keep their own telemetry and do not overwrite it.
+    if mirror_to_virtual_nodes:
+        virtual_nodes = Node.query.filter_by(is_virtual=True).all()
+        for vnode in virtual_nodes:
+            v_level = max(0.0, round(water_level + random.uniform(-1.5, 1.5), 2))
+            v_flow = max(0.0, round(flow_rate + random.uniform(-0.2, 0.2), 2))
+            v_alert = "DANGER" if v_level >= 16.0 else ("WARNING" if v_level >= 12.0 else "NORMAL")
+            vnode.status = "online"
+            vnode.water_level_cm = v_level
+            vnode.flow_rate_lpm = v_flow
+            vnode.pump_active = pump_active
+            vnode.alert_level = v_alert
+            vnode.last_seen = now
 
-        db.session.add(
-            TelemetryLog(
-                node_id=vnode.node_id,
-                water_level_cm=v_level,
-                flow_rate_lpm=v_flow,
-                pump_active=pump_active,
-                alert_level=v_alert,
-                created_at=now,
+            db.session.add(
+                TelemetryLog(
+                    node_id=vnode.node_id,
+                    water_level_cm=v_level,
+                    flow_rate_lpm=v_flow,
+                    pump_active=pump_active,
+                    alert_level=v_alert,
+                    created_at=now,
+                )
             )
-        )
-        _emit_node_updates(vnode, ts_iso)
+            _emit_node_updates(vnode, ts_iso)
 
     if random.random() < 0.01:
         cutoff = now - timedelta(hours=retention_hours)

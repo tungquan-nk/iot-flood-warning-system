@@ -38,10 +38,10 @@ def _seed_initial_nodes():
         {
             "node_id": "node_02",
             "name": "Cống thoát nước Nguyễn Trãi",
-            "location_desc": "Đường Nguyễn Trãi, Thanh Xuân, Hà Nội (Node ảo)",
+            "location_desc": "Đường Nguyễn Trãi, Thanh Xuân, Hà Nội",
             "latitude": 20.9952,
             "longitude": 105.8124,
-            "is_virtual": True,
+            "is_virtual": False,
         },
         {
             "node_id": "node_03",
@@ -52,12 +52,19 @@ def _seed_initial_nodes():
             "is_virtual": True,
         },
     ]
-    created = False
+    changed = False
     for item in default_nodes:
-        if db.session.get(Node, item["node_id"]) is None:
+        node = db.session.get(Node, item["node_id"])
+        if node is None:
             db.session.add(Node(**item, status="offline"))
-            created = True
-    if created:
+            changed = True
+        elif item["node_id"] == "node_02":
+            # Keep existing databases in sync with the physical node inventory.
+            if node.is_virtual or node.location_desc != item["location_desc"]:
+                node.is_virtual = False
+                node.location_desc = item["location_desc"]
+                changed = True
+    if changed:
         db.session.commit()
 
 

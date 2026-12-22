@@ -54,6 +54,8 @@
 - [ ] **Đồng bộ `node_02` thành node thật:** Trong `backend/app/__init__.py`, đổi `node_02` từ `is_virtual=True` sang `is_virtual=False` (vì `node_02` có mạch ESP32 + HC-SR04 + LoRa thật).
 - [ ] **Tắt/giảm xung đột cơ chế nhân bản ảo khi chạy 10 node qua MQTT:** Trong `backend/app/services/telemetry_service.py` (dòng 158–180), hiện mỗi gói telemetry thật đang tự nhân bản sang các `is_virtual=True`. Khi demo với `backend/scripts/mock_nodes_fleet.py` (`node_03`..`node_10` bắn trực tiếp lên Mosquitto Broker), cần bỏ hoặc thêm biến env tắt đoạn nhân bản đó để không ghi đè chéo giữa `node_01` và `node_02`.
 - [ ] **Theo dõi gateway:** Gateway bổ sung topic `flood_system/gateways/gateway_01/status` (retained, QoS 1); backend hiện chưa subscribe hoặc suy ra trạng thái từng node khi gateway offline. Thống nhất xử lý khi gateway mất nguồn/khởi động lại, tránh trạng thái online cũ.
+- [x] **Đồng bộ `node_02` thành node thật:** Trong `backend/app/__init__.py`, đổi `node_02` sang `is_virtual=False` (vì `node_02` có mạch ESP32 + HC-SR04 + LoRa thật); seed cũng cập nhật bản ghi đã tồn tại.
+- [x] **Tắt/giảm xung đột cơ chế nhân bản ảo khi chạy 10 node qua MQTT:** Đã thêm `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false` mặc định trong [backend/app/config.py](backend/app/config.py); đoạn nhân bản legacy trong [backend/app/services/telemetry_service.py](backend/app/services/telemetry_service.py) chỉ chạy khi flag bật `true`, tránh ghi đè khi fleet `node_03`..`node_10` publish trực tiếp qua MQTT.
 - [ ] **Test nhanh 10 node:** Khởi động Flask + Mosquitto rồi chạy:
   `python backend/scripts/mock_nodes_fleet.py --seed-api http://localhost:5000`
 
@@ -149,6 +151,39 @@
   - Kiểm tra cú pháp 2 khối JavaScript trong `docs/sa-ban-3d-viewer.html` bằng `node --check` (Node v24.22.1): **exit code 0**.
 - **Lưu ý / Bàn giao tiếp:** Chưa sửa `firmware/include/config.h`; sau khi TV1 cắt ghép xong sa bàn thật, cần tách `TANK_HEIGHT_CM` (`node_01 ≈ 16.0f`, `node_02 ≈ 10.0f`) và hiệu chỉnh các ngưỡng `// TODO [CALIBRATE]` theo mục 6 của `docs/ideas/sa-ban-3d-spec.md`.
 
+### [2026-12-17 08:00] - [Codex - Rà soát Backend]
+- **Mục tiêu:** Đồng bộ `node_02` trong backend với node ESP32 + cảm biến + LoRa thật theo hàng đợi bàn giao.
+- **Đã thực hiện:** Seed node `node_02` dùng `is_virtual=False`, bỏ nhãn `(Node ảo)` khỏi mô tả vị trí và cập nhật các bản ghi `node_02` đã tồn tại khi backend khởi động.
+- **File thay đổi:** `backend/app/__init__.py`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Chưa chạy kiểm thử/khởi động backend trong lượt này.
+- **Lưu ý / Bàn giao tiếp:** Hạng mục đồng bộ `node_02` đã hoàn tất. Cơ chế nhân bản telemetry tới các node `is_virtual=True` vẫn là việc riêng trong handoff backend.
+
+### [2026-12-17 08:07] - [Codex - Tài liệu Backend]
+- **Mục tiêu:** Viết nội dung LaTeX cho phần TV3 về Backend Flask và cơ sở dữ liệu, dựa trên mã nguồn hiện tại và hướng dẫn báo cáo Nhóm 5.
+- **Đã thực hiện:** Hoàn thiện chương gồm kiến trúc Flask, sáu bảng và quan hệ dữ liệu, luồng MQTT/telemetry, node thật/ảo, xác thực và FCM, REST API, Socket.IO, Docker và các kịch bản kiểm thử. Nêu rõ cơ chế nhân bản telemetry còn tồn tại và không khẳng định kiểm thử chưa chạy là đã đạt.
+- **File thay đổi:** `docs/IoT_He_thong_canh_bao_ngap_lut/Chuong/5_TV3_Backend_Flask.tex`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Đối chiếu nội dung với `HUONG_DAN_NHOM_5.md`, `WORKLOG.md`, `docs/data_contract.md` và mã nguồn Backend; chưa biên dịch LaTeX.
+- **Lưu ý / Bàn giao tiếp:** Bổ sung ảnh chụp kiểm thử API/SQLite sau khi chạy kịch bản thực tế; xử lý riêng handoff về cơ chế nhân bản node ảo.
+
+### [2026-12-17 08:26] - [Codex - Sửa cấu trúc chương LaTeX]
+- **Mục tiêu:** Sửa hiện tượng tiêu đề chương TV3 bị tách khỏi nội dung và nội dung bị đánh số sang Chương 6.
+- **Đã thực hiện:** Gỡ lệnh `\chapter` và nhãn chương trùng khỏi file TV3; tiêu đề chương đã được khai báo sẵn trong `DoAn.tex`, nên nội dung subfile bắt đầu trực tiếp bằng phần giới thiệu và các section.
+- **File thay đổi:** `docs/IoT_He_thong_canh_bao_ngap_lut/Chuong/5_TV3_Backend_Flask.tex`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Đối chiếu thứ tự trong `DoAn.tex` và các chương TV2/TV4; chưa biên dịch PDF do môi trường không có `pdflatex`.
+- **Lưu ý / Bàn giao tiếp:** Biên dịch lại toàn bộ `DoAn.tex` trên Overleaf để xác nhận phân trang và số chương sau khi đồng bộ file.
+
+### [2026-12-22 10:32] - [Codex - Tài liệu và triển khai kiến trúc cao]
+- **Mục tiêu:** Bổ sung tài liệu kiến trúc/onboarding và xử lý xung đột nhân bản telemetry cho fleet node giả lập.
+- **Đã thực hiện:**
+  - Viết lại README gốc với mục tiêu, sơ đồ luồng, tài liệu liên quan, phân công TV1-TV4 và lệnh khởi chạy nhanh.
+  - Thêm `backend/.env.example` và README frontend.
+  - Thêm `docs/architecture.md` mô tả các thành phần, luồng MQTT/REST/Socket.IO/FCM, database và node thật/ảo.
+  - Cập nhật `docs/data_contract.md` thêm endpoint hiện có, payload command, event node_status/command_ack và quy tắc node giả lập.
+  - Thêm cấu hình `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false` mặc định.
+  - Gói cơ chế nhân bản legacy sau flag; khi chạy mặc định, telemetry mỗi node được giữ độc lập thay vì ghi đè vào node ảo.
+- **File thay đổi:** `.gitignore`, `README.md`, `backend/.env.example`, `backend/README.md`, `backend/app/config.py`, `backend/app/mqtt_client.py`, `backend/app/services/telemetry_service.py`, `frontend/README.md`, `docs/architecture.md`, `docs/data_contract.md`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `python -m py_compile backend/app/config.py backend/app/mqtt_client.py backend/app/services/telemetry_service.py backend/run.py` — exit code 0.
+- **Lưu ý / Bàn giao tiếp:** Khi demo fleet node riêng, giữ `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false`; bật `true` chỉ khi chủ động muốn duy trì behavior nhân bản legacy.
 ### [2026-12-19 18:35] - [TV1 - Cơ khí Sa bàn 100% Fomex 5mm]
 - **Mục tiêu:** Bỏ tấm Mica 3mm mặt trước để làm 100% bằng Fomex 5mm (giảm chi phí nhưng vẫn giữ khả năng khoét cửa sổ gắn Mica sau này), đồng thời hiển thị tấm Fomex mặt trước hơi trong suốt trong trình xem 3D.
 - **Đã thực hiện:**
