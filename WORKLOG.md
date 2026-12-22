@@ -181,3 +181,34 @@
 - **File thay đổi:** `.gitignore`, `README.md`, `backend/.env.example`, `backend/README.md`, `backend/app/config.py`, `backend/app/mqtt_client.py`, `backend/app/services/telemetry_service.py`, `frontend/README.md`, `docs/architecture.md`, `docs/data_contract.md`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:** `python -m py_compile backend/app/config.py backend/app/mqtt_client.py backend/app/services/telemetry_service.py backend/run.py` — exit code 0.
 - **Lưu ý / Bàn giao tiếp:** Khi demo fleet node riêng, giữ `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false`; bật `true` chỉ khi chủ động muốn duy trì behavior nhân bản legacy.
+### [2026-12-19 18:35] - [TV1 - Cơ khí Sa bàn 100% Fomex 5mm]
+- **Mục tiêu:** Bỏ tấm Mica 3mm mặt trước để làm 100% bằng Fomex 5mm (giảm chi phí nhưng vẫn giữ khả năng khoét cửa sổ gắn Mica sau này), đồng thời hiển thị tấm Fomex mặt trước hơi trong suốt trong trình xem 3D.
+- **Đã thực hiện:**
+  - Thay thế cụm gờ Mica (`F6/F7/F8`, `M1`) bằng 1 tấm thành trước Fomex 5mm `F6` (`500 × 115 mm` tại `y: 0..5 mm`), mở rộng kênh nước lên `123 mm` (`F9/F10/F12` chỉnh tương ứng thành `123 mm`; thể tích nước khi ngập đường `2 cm` là `3.12 lít`).
+  - Đặt `F6` lên **Tấm 4 (`600 × 400 mm`)** trong sơ đồ cắt 4 tấm (vẫn dư mảng `600 × 280 mm` dự phòng), không phát sinh thêm chi phí vật liệu.
+  - Cập nhật vật liệu thành trước trong `docs/sa-ban-3d-viewer.html` sang Fomex trắng hơi trong suốt (`opacity: 0.34`) để quan sát rõ nước, đường và dốc bên trong; đồng bộ 2D SVG Hình 2, Hình 3 và Tab 3.
+- **File thay đổi:** `docs/ideas/sa-ban-3d-spec.md`, `docs/sa-ban-3d-viewer.html`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - Kiểm tra 4 khối SVG trong `docs/sa-ban-3d-viewer.html` bằng Python `xml.etree.ElementTree`: **4/4 SVG hợp lệ XML**, khớp thông số `123 mm`, `3.12`, `500 × 115` trên cả 2 file.
+  - Kiểm tra cú pháp 2 khối JavaScript bằng `node --check` (Node v24.22.1): **exit code 0**.
+- **Lưu ý / Bàn giao tiếp:** Nếu sau này muốn nâng cấp lên Mica trong suốt, chỉ cần khoét phần ruột `460 × 90 mm` trên tấm `F6` rồi dán Mica `480 × 105 mm` vào mặt trong.
+
+### [2026-12-20 22:40] - [TV1 - Sách Hướng dẫn Lắp ráp kiểu LEGO]
+- **Mục tiêu:** Tạo sách hướng dẫn lắp ráp trực quan từng bước giống sách LEGO cho bộ sa bàn 100% Fomex 5mm (`Set #05-A1`, `500 × 240 × 120 mm`).
+- **Đã thực hiện:**
+  - Tạo `docs/sa-ban-lego-manual.html` chạy hoàn toàn offline gồm: Trang bìa, Trang kiểm kê phôi có tick chọn (`F1..F22`), và **12 bước lắp ráp Isometric 3D → SVG chuẩn tỉ lệ thật** (mỗi bước có hộp linh kiện cần dùng, phần cũ xám nhạt, phần mới tô màu nổi bật kèm mũi tên đặt, ký hiệu Keo 502 / Silicon A500, lỗ khoan và lưu ý thao tác). Hỗ trợ 2 chế độ: **Xem toàn bộ để in A4/PDF** và **Xem từng bước (1 → 12)**.
+  - Gắn liên kết chéo tới sách LEGO trong `docs/ideas/sa-ban-3d-spec.md` (đồng bộ mốc test nước `~4.3 lít`) và thanh điều hướng của `docs/sa-ban-3d-viewer.html`.
+- **File thay đổi:** `docs/sa-ban-lego-manual.html`, `docs/ideas/sa-ban-3d-spec.md`, `docs/sa-ban-3d-viewer.html`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - Kiểm tra cú pháp JS (`node --check`, Node v24.22.1) và chạy thử render toàn bộ **13 SVG Isometric** (trang bìa + 12 bước) trong Node: **13/13 SVG sinh polygon hợp lệ, 0 lỗi**.
+  - Kiểm tra lại `4/4` SVG XML và 2 khối JS của `docs/sa-ban-3d-viewer.html`: **exit code 0**.
+- **Lưu ý / Bàn giao tiếp:** Mở trực tiếp `docs/sa-ban-lego-manual.html` trên trình duyệt và bấm **In sách PDF / A4** để mang theo khi cắt dán thực tế.
+
+### [2026-12-21 10:02] - [TV1 - Sửa lỗi thứ tự đè hình Isometric sách LEGO]
+- **Mục tiêu:** Khắc phục lỗi các chi tiết bị vẽ đè lên nhau sai thứ tự chiều sâu trong `docs/sa-ban-lego-manual.html`.
+- **Đã thực hiện:**
+  - Sửa dấu trục X trong thuật toán sắp xếp chiều sâu (`boxBehind`/`aInFrontOf`) khớp với góc camera Trước–Phải–Trên (`+X, -Y, +Z`) và vẽ đúng mặt bên phải (`x + dx`) thay vì mặt trái bị khuất.
+  - Bổ sung quy tắc ưu tiên vẽ cho sườn tam giác dưới dốc (`F13` trước `F12`) và phần đường/dốc chìm dưới nước (`F9/F12` trước `water`), đồng thời làm hơi trong suốt vách `F4/F5` ở Bước 8, 10, 11, 12 để nhìn rõ khoang mạch và 3 LED phía sau.
+- **File thay đổi:** `docs/sa-ban-lego-manual.html`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - Kiểm tra cú pháp JS (`node --check`, Node v24.22.1) và kiểm tra thứ tự topological sort trên toàn bộ **12 bước + trang bìa**: **0 chu trình (0 cycles)**, toàn bộ 13 SVG render đúng thứ tự từ sau ra trước, dưới lên trên.
