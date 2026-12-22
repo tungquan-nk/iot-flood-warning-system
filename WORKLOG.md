@@ -45,10 +45,9 @@
 ## 2. Hàng đợi bàn giao (Handoff Queue)
 
 ### Dành cho Thành viên 2 (WiFi & MQTT trên Node 3)
-- [ ] Mở [firmware/include/config.h](firmware/include/config.h) mục 5 (`TODO [TV2]`): cập nhật `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_BROKER_HOST`, `MQTT_BROKER_PORT`.
-- [ ] Mở [firmware/src/mqtt_client.cpp](firmware/src/mqtt_client.cpp): hoàn thiện 4 hàm (`mqttInit`, `mqttLoop`, `mqttPublishTelemetry`, `mqttPublishNodeStatus`) theo khung JSON & topic đã dựng sẵn và đúng `docs/data_contract.md`.
-- [ ] Nạp thử ngay với 1 ESP32 duy nhất bằng env `node3_mock`: `pio run -e node3_mock -t upload` (đã có dữ liệu LoRa giả lập cho `node_01` & `node_02` mỗi 2s, không phụ thuộc mạch cảm biến của TV1).
-- [ ] Khi nhận command từ topic `flood_system/nodes/+/command`, parse JSON `{"mode":"AUTO"|"MANUAL","pump_command":bool}` và gọi `g_commandCallback(cmd)` để Gateway tự đẩy xuống LoRa.
+- [ ] Mở [firmware/include/config.h](firmware/include/config.h) mục 5 (`TODO [TV2]`): cập nhật `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_BROKER_HOST`, `MQTT_BROKER_PORT` theo mạng LAN & máy chạy Broker thực tế.
+- [x] Mở [firmware/src/mqtt_client.cpp](firmware/src/mqtt_client.cpp): đã triển khai kết nối WiFi STA + `PubSubClient` non-blocking auto-reconnect, LWT riêng cho Gateway (`flood_system/gateways/gateway_01/status`), publish telemetry/status chuẩn `docs/data_contract.md`, và subscribe `flood_system/nodes/+/command` gọi `g_commandCallback(cmd)`.
+- [ ] Nạp thử ngay với 1 ESP32 duy nhất bằng env `node3_mock`: `pio run -e node3_mock -t upload` (cần điền WiFi/IP Broker thật vào `config.h` trước khi nạp).
 
 ### Dành cho Thành viên 3 (Backend Flask)
 - [x] **Đồng bộ `node_02` thành node thật:** Trong `backend/app/__init__.py`, đổi `node_02` sang `is_virtual=False` (vì `node_02` có mạch ESP32 + HC-SR04 + LoRa thật); seed cũng cập nhật bản ghi đã tồn tại.
@@ -212,3 +211,13 @@
 - **File thay đổi:** `docs/sa-ban-lego-manual.html`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:**
   - Kiểm tra cú pháp JS (`node --check`, Node v24.22.1) và kiểm tra thứ tự topological sort trên toàn bộ **12 bước + trang bìa**: **0 chu trình (0 cycles)**, toàn bộ 13 SVG render đúng thứ tự từ sau ra trước, dưới lên trên.
+
+### [2026-12-22 12:55] - [TV1/TV2 - Kích hoạt WiFi/MQTT trên Gateway Node 3 để chạy thử `node3_mock`]
+- **Mục tiêu:** Thay thế phần stub trong `firmware/src/mqtt_client.cpp` bằng kết nối WiFi + `PubSubClient` thật để chạy thử `node3_mock` (và sẵn sàng cho `node3`) kết nối tới Backend ở máy khác.
+- **Đã thực hiện:**
+  - Triển khai `mqttInit()`, `mqttLoop()`, `mqttIsConnected()`, `mqttPublishTelemetry()`, `mqttPublishNodeStatus()` trong `firmware/src/mqtt_client.cpp` dùng `WiFi` STA non-blocking và `PubSubClient` (buffer 512 byte).
+  - Dùng LWT riêng cho gateway tại `flood_system/gateways/gateway_01/status` (retained `{"status":"offline"}` / `{"status":"online"}`) để không tạo nhầm marker ảo `gateway_01` trên bản đồ Backend (do Backend subscribe `flood_system/nodes/+/+`).
+  - Subscribe `flood_system/nodes/+/command` (QoS 1), tách `node_id` từ topic, parse JSON `{"mode":"AUTO"|"MANUAL","pump_command":bool}` bằng `ArduinoJson` v7 và gọi `g_commandCallback(cmd)`.
+- **File thay đổi:** `firmware/src/mqtt_client.cpp`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node3 -e node3_mock` (tại `firmware/`): **2/2 môi trường build thành công** (`node3`, `node3_mock` — exit code 0).
+- **Lưu ý / Bàn giao tiếp:** Trước khi bấm Upload `env:node3_mock`, điền `WIFI_SSID`, `WIFI_PASSWORD` (WiFi 2.4 GHz) và `MQTT_BROKER_HOST` (IPv4 LAN của máy chạy Backend/Mosquitto) vào mục 5 của `firmware/include/config.h`.

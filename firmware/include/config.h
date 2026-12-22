@@ -125,10 +125,10 @@ constexpr unsigned long LED_FAULT_BLINK_MS = 250UL;
 // 5. WiFi & MQTT Configuration for Gateway Node 3 (TODO [TV2])
 // ============================================================================
 // TODO [TV2]: Replace with local WiFi credentials and Mosquitto Broker IP
-constexpr const char* WIFI_SSID = "YOUR_WIFI_SSID";
-constexpr const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+constexpr const char* WIFI_SSID = "Tquan";
+constexpr const char* WIFI_PASSWORD = "xinnamtram";
 
-constexpr const char* MQTT_BROKER_HOST = "192.168.1.100";
+constexpr const char* MQTT_BROKER_HOST = "172.20.10.2";
 constexpr uint16_t MQTT_BROKER_PORT = 1883;
 constexpr const char* MQTT_USERNAME = "";
 constexpr const char* MQTT_PASSWORD = "";
