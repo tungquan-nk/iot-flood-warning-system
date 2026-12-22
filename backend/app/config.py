@@ -18,3 +18,6 @@ class Config:
     FIREBASE_CRED_PATH = os.getenv("FIREBASE_CRED_PATH", "")
     TELEMETRY_RETENTION_HOURS = int(os.getenv("TELEMETRY_RETENTION_HOURS", "24"))
     TOKEN_MAX_AGE_SECONDS = int(os.getenv("TOKEN_MAX_AGE_SECONDS", "604800"))
+    MIRROR_TELEMETRY_TO_VIRTUAL_NODES = os.getenv(
+        "MIRROR_TELEMETRY_TO_VIRTUAL_NODES", "false"
+    ).strip().lower() in {"1", "true", "yes", "on"}
