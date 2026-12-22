@@ -1,5 +1,5 @@
-#ifndef MQTT_CLIENT_H
-#define MQTT_CLIENT_H
+#ifndef FLOOD_GATEWAY_MQTT_CLIENT_H
+#define FLOOD_GATEWAY_MQTT_CLIENT_H
 
 #include "types.h"
 
@@ -12,4 +12,4 @@ bool mqttIsConnected();
 bool mqttPublishTelemetry(const NodeTelemetry& data);
 bool mqttPublishNodeStatus(const char* nodeId, bool online);
 
-#endif  // MQTT_CLIENT_H
+#endif  // FLOOD_GATEWAY_MQTT_CLIENT_H
