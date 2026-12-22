@@ -50,18 +50,11 @@ pio run -e node3 -t upload
 
 ## 4. Hướng dẫn dành riêng cho Thành viên 2 (WiFi & MQTT trên Node 3)
 
-TV2 **không cần chờ** cảm biến hay module LoRa hiệu chỉnh xong. Chỉ cần dùng đúng 2 file sau:
+1. Trong `firmware/include/config.h` mục 5, điền `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_BROKER_HOST`, `MQTT_BROKER_PORT` và tài khoản MQTT nếu broker yêu cầu. Địa chỉ broker phải truy cập được từ ESP32; không commit mật khẩu thật.
+2. `firmware/src/mqtt_client.cpp` dùng thư viện `256dpi/MQTT`: telemetry QoS 0; trạng thái node QoS 1, retained; subscribe command QoS 1. Gateway kiểm tra JSON và chỉ chuyển lệnh của `node_01` xuống LoRa. Khoảng thử lại WiFi/MQTT được giới hạn, nhưng thao tác kết nối mạng vẫn có thể chờ timeout.
+3. Trạng thái các node đã thấy được lưu trong RAM và gửi lại sau khi MQTT kết nối lại. Gateway có LWT retained riêng tại `flood_system/gateways/gateway_01/status` (backend hiện không theo dõi topic này); một MQTT client chỉ có một LWT, nên việc gateway mất nguồn **không tự chuyển trạng thái từng node thành offline**. Sau khi gateway khởi động lại, trạng thái retained cũ của các node chưa xuất hiện cũng chưa được tự xóa. Backend/nhóm cần thống nhất xử lý trạng thái các node trong hai trường hợp này.
 
-1. **`firmware/include/config.h` (Mục 5 — `TODO [TV2]`):** Điền `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_BROKER_HOST`, `MQTT_BROKER_PORT`.
-2. **`firmware/src/mqtt_client.cpp` (`TODO [TV2]`):** Hoàn thiện 4 hàm:
-   - `mqttInit(MqttCommandCallback onCommand)`: khởi tạo WiFi STA, `PubSubClient`, đăng ký callback nhận lệnh từ topic `flood_system/nodes/+/command`.
-   - `mqttLoop()`: giữ kết nối WiFi + MQTT tự nối lại non-blocking (không dùng `delay()` dài), subscribe `flood_system/nodes/+/command` (QoS 1).
-   - `mqttPublishTelemetry(const NodeTelemetry& data)`: đã dựng sẵn JSON chuẩn `docs/data_contract.md` -> chỉ cần gọi `g_mqttClient.publish(topic, payload)`.
-   - `mqttPublishNodeStatus(const char* nodeId, bool online)`: đã dựng sẵn JSON `{"status":"online"|"offline"}` -> gọi `g_mqttClient.publish(topic, payload, true)` (`retain=true`).
-
-Khi nhận bản tin JSON `{"mode":"MANUAL","pump_command":true}` từ topic `flood_system/nodes/<node_id>/command`, chỉ cần parse JSON và gọi `g_commandCallback(cmd)` — `main.cpp` sẽ tự đóng gói gửi tiếp qua LoRa tới `node_01`.
-
-Để test ngay tại nhà với 1 board ESP32: nạp env `node3_mock` (`USE_MOCK_LORA=1`). Gateway sẽ tự sinh dữ liệu cho `node_01` và `node_02` mỗi 2 giây và gọi thẳng các hàm `mqttPublish*` của bạn!
+Để test với một ESP32, nạp env `node3_mock` (`USE_MOCK_LORA=1`): bộ giả lập phát luân phiên hai node, tổng cộng một gói mỗi khoảng 2 giây (mỗi node khoảng 4 giây). Theo dõi các topic telemetry/status trên broker, gửi `{"mode":"MANUAL","pump_command":true}` tới `flood_system/nodes/node_01/command`, rồi thử mất và nối lại MQTT. Mock chỉ kiểm tra đường gửi lệnh tới LoRa giả lập, không xác nhận relay thật. Cần thử thêm với node và broker thực trước khi demo.
 
 ---
 

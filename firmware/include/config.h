@@ -133,5 +133,7 @@ constexpr uint16_t MQTT_BROKER_PORT = 1883;
 constexpr const char* MQTT_USERNAME = "";
 constexpr const char* MQTT_PASSWORD = "";
 constexpr const char* MQTT_TOPIC_PREFIX = "flood_system/nodes";
+// Separate gateway health from sensor nodes so the backend does not create a map marker.
+constexpr const char* MQTT_GATEWAY_STATUS_TOPIC = "flood_system/gateways/gateway_01/status";
 
 #endif  // CONFIG_H
