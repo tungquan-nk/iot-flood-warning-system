@@ -522,3 +522,17 @@
   - `python -m py_compile backend/app/models.py backend/app/services/telemetry_service.py backend/scripts/mock_nodes_fleet.py backend/scripts/mock_esp32.py`: **exit code `0`**.
   - `node --check frontend/static/js/app.js`: **exit code `0`**.
 - **Lưu ý / Bàn giao tiếp:** Nạp lại firmware `node1`, `node2`, `node3` và khởi động lại `flood_backend` (nếu đang chạy Docker/Flask) để áp dụng đồng bộ. Không động tới `firmware/include/config.h`.
+
+### [2026-12-24 03:51] - [TV1 - Hiệu chỉnh lần cuối bộ ngưỡng PA 1 cho kịch bản demo]
+- **Mục tiêu:** Căn chỉnh lại bộ lọc Kalman, deadband `rate`, ngưỡng cảnh báo `node_01`/`node_02` và mốc bật/tắt bơm theo số liệu đổ nước thực tế từ log `gateway_01` để kịch bản demo lên đủ `NORMAL → WARNING → DANGER` đồng bộ cả 2 node rồi bơm `AUTO` bật hút về an toàn.
+- **Đã thực hiện:**
+  - Phân tích log thực tế `gateway_01`: mức `0.7 cm` ban đầu của `node_01` là do người dùng chưa rút hết nước dưới đáy (giữ nguyên `TANK_HEIGHT_CM` & `WATER_LEVEL_OFFSET_CM` của cả 2 node); chênh cao thực tế `node_01` ↔ `node_02` là `~6.0 cm`; nhịp bơm hút thực tế `~0.08–0.10 cm/s`; sóng mặt nước khi bơm chạy làm `rate` dao động `+0.13 / -0.34 cm/s`.
+  - Cập nhật các hằng số `// TODO [CALIBRATE]` trong `firmware/include/config.h` theo **PA 1**:
+    - `KALMAN_PROCESS_NOISE_Q`: `0.15f` → `0.10f`; `KALMAN_MEASUREMENT_NOISE_R`: `0.40f` → `0.80f`; `LEVEL_RATE_DEADBAND_CM_S`: `0.05f` → `0.08f`.
+    - `node_01` (`NODE_ROLE_FULL`): `LEVEL_WARNING_CM`: `3.0f` → `3.5f`; `LEVEL_DANGER_CM`: `8.0f` → `7.5f`.
+    - `node_02` (`NODE_ROLE_SENSOR_ONLY`): `LEVEL_WARNING_CM`: `2.0f` → `0.8f`; `LEVEL_DANGER_CM`: `3.0f` → `1.5f`.
+    - Điều khiển bơm: `PUMP_START_LEVEL_CM`: `7.0f` → `7.5f`; giữ `PUMP_STOP_LEVEL_CM = 3.0f`; `MIN_DRAIN_RATE_CM_S`: `0.3f` → `0.10f`.
+  - Không động tới `TANK_HEIGHT_CM`, `WATER_LEVEL_OFFSET_CM` hay cấu hình WiFi/MQTT mục 5.
+- **File thay đổi:** `firmware/include/config.h`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node1 -e node2` (tại `firmware/`): **2/2 môi trường build thành công** (`node1` 18.73s / RAM 6.9% / Flash 21.3%, `node2` 11.66s / RAM 6.7% / Flash 20.9% — exit code `0`).
+- **Lưu ý / Bàn giao tiếp:** Nạp lại firmware cho `node1` và `node2` (không cần nạp lại `node3` vì ngưỡng cảnh báo & điều khiển bơm chạy trên `node1`/`node2`).

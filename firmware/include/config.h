@@ -93,8 +93,8 @@ constexpr unsigned long ULTRASONIC_LOG_INTERVAL_MS = 500UL;
 
 // 1D Kalman Filter tuning for ultrasonic distance
 // TODO [CALIBRATE]: Tune Q and R against real water ripples
-constexpr float KALMAN_PROCESS_NOISE_Q = 0.15f;
-constexpr float KALMAN_MEASUREMENT_NOISE_R = 0.40f;
+constexpr float KALMAN_PROCESS_NOISE_Q = 0.10f;
+constexpr float KALMAN_MEASUREMENT_NOISE_R = 0.80f;
 
 // YF-S401 Water Flow Sensor (Pump Outlet): nominal F(Hz) = 98 * Q(L/min)
 // TODO [CALIBRATE]: Calibrate factor with known water volume & stopwatch
@@ -106,16 +106,16 @@ constexpr unsigned long FLOW_CALC_INTERVAL_MS = 1000UL;
 // TODO [CALIBRATE]: Tune ripple deadband for physical tank surface
 constexpr unsigned long LEVEL_RATE_WINDOW_MS = 5000UL;
 constexpr uint8_t LEVEL_RATE_MAX_SAMPLES = 20;
-constexpr float LEVEL_RATE_DEADBAND_CM_S = 0.05f;
+constexpr float LEVEL_RATE_DEADBAND_CM_S = 0.08f;
 
 // Flood Alert Thresholds (cm)
 // TODO [CALIBRATE]: Adjust warning/danger water levels for physical tank scale per node
 #if defined(NODE_ROLE_FULL)
-constexpr float LEVEL_WARNING_CM = 3.0f;
-constexpr float LEVEL_DANGER_CM = 8.0f;
+constexpr float LEVEL_WARNING_CM = 3.5f;
+constexpr float LEVEL_DANGER_CM = 7.5f;
 #elif defined(NODE_ROLE_SENSOR_ONLY)
-constexpr float LEVEL_WARNING_CM = 2.0f;
-constexpr float LEVEL_DANGER_CM = 3.0f;
+constexpr float LEVEL_WARNING_CM = 0.8f;
+constexpr float LEVEL_DANGER_CM = 1.5f;
 #else
 constexpr float LEVEL_WARNING_CM = 3.0f;
 constexpr float LEVEL_DANGER_CM = 8.0f;
@@ -123,11 +123,11 @@ constexpr float LEVEL_DANGER_CM = 8.0f;
 
 // Automatic Pump Hysteresis & Drain Thresholds
 // TODO [CALIBRATE]: Adjust pump start/stop hysteresis & minimum drain flow rate
-constexpr float PUMP_START_LEVEL_CM = 8.0f;
+constexpr float PUMP_START_LEVEL_CM = 7.5f;
 constexpr float PUMP_STOP_LEVEL_CM = 3.0f;
 // Minimum downward drain speed (cm/s) to consider natural drainage sufficient
 // Pump starts in AUTO if water >= PUMP_START_LEVEL_CM and levelRateCmPerSec > -MIN_DRAIN_RATE_CM_S
-constexpr float MIN_DRAIN_RATE_CM_S = 0.3f;
+constexpr float MIN_DRAIN_RATE_CM_S = 0.10f;
 
 // Pump Dry-Run / Fault Protection via Pump-Outlet YF-S401 (AUTO mode only)
 // Tune priming time, minimum healthy pump flow, confirm & retry delays
