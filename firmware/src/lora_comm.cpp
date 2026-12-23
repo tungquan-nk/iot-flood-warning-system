@@ -14,6 +14,7 @@ constexpr size_t LORA_LINE_BUF_SIZE = 96;
 char g_rxBuf[LORA_LINE_BUF_SIZE] = {0};
 size_t g_rxLen = 0;
 
+// Tính checksum XOR cho phần nội dung nằm giữa '$' và '*'
 uint8_t computeXorChecksum(const char* payload, size_t len) {
   uint8_t cs = 0;
   for (size_t i = 0; i < len; ++i) {
@@ -55,7 +56,7 @@ bool sendFramedPacket(const char* body) {
   return ok;
 }
 
-// Reads one complete, checksum-verified frame body (without leading '$' or trailing '*XX').
+// Đọc từng byte UART2 không chặn, trả true khi gom đủ 1 khung đúng checksum XOR
 bool pollVerifiedFrameBody(char* outBody, size_t outCap) {
   while (Serial2.available() > 0) {
     const char ch = static_cast<char>(Serial2.read());
@@ -98,14 +99,14 @@ bool pollVerifiedFrameBody(char* outBody, size_t outCap) {
     }
 
     if (ch == '$' && g_rxLen > 0) {
-      // Resynchronize on unexpected start delimiter
+      // Gặp '$' giữa chừng nghĩa là khung trước bị đứt -> đồng bộ lại từ đầu
       g_rxLen = 0;
     }
 
     if (g_rxLen < LORA_LINE_BUF_SIZE - 1) {
       g_rxBuf[g_rxLen++] = ch;
     } else {
-      // Overflow protection: reset line buffer
+      // Tràn buffer thì bỏ khung hiện tại để tránh ghi đè bộ nhớ
       g_rxLen = 0;
     }
   }
@@ -132,7 +133,7 @@ void loraInit() {
   Serial.println("[LORA-MOCK] Enabled: generating synthetic telemetry for node_01 & node_02");
   g_lastMockEmitMs = millis();
 #else
-  // Transparent Mode: M0 = LOW, M1 = LOW (9600-8N1, no AUX wired)
+  // Đặt M0=LOW, M1=LOW để E32 chạy Transparent Mode (9600-8N1, không dùng AUX)
   pinMode(PIN_LORA_M0, OUTPUT);
   pinMode(PIN_LORA_M1, OUTPUT);
   digitalWrite(PIN_LORA_M0, LOW);
@@ -188,6 +189,7 @@ bool loraSendCommand(const PumpCommand& cmd) {
 #endif
 }
 
+// Nhận telemetry từ node_01/node_02 (khi USE_MOCK_LORA=1 sẽ tự sinh sóng sin giả lập)
 bool loraReceiveTelemetry(NodeTelemetry& out) {
 #if USE_MOCK_LORA && defined(NODE_ROLE_GATEWAY)
   const unsigned long nowMs = millis();
@@ -284,6 +286,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
 #endif
 }
 
+// Nhận lệnh điều khiển bơm từ gateway; node cảm biến chỉ giữ lại gói có đúng NODE_ID của mình
 bool loraReceiveCommand(PumpCommand& out) {
 #if USE_MOCK_LORA && defined(NODE_ROLE_GATEWAY)
   (void)out;

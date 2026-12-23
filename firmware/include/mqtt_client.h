@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+// Callback gọi mỗi khi gateway nhận được lệnh hợp lệ từ MQTT
 using MqttCommandCallback = void (*)(const PumpCommand& cmd);
 
 void mqttInit(MqttCommandCallback onCommand);

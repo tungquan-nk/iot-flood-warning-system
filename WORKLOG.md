@@ -536,3 +536,12 @@
 - **File thay đổi:** `firmware/include/config.h`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:** `pio run -e node1 -e node2` (tại `firmware/`): **2/2 môi trường build thành công** (`node1` 18.73s / RAM 6.9% / Flash 21.3%, `node2` 11.66s / RAM 6.7% / Flash 20.9% — exit code `0`).
 - **Lưu ý / Bàn giao tiếp:** Nạp lại firmware cho `node1` và `node2` (không cần nạp lại `node3` vì ngưỡng cảnh báo & điều khiển bơm chạy trên `node1`/`node2`).
+
+### [2026-12-24 04:12] - [TV1 - Refactor toàn bộ comment firmware sang tiếng Việt tự nhiên]
+- **Mục tiêu:** Chuyển và rút gọn comment trên toàn bộ mã nguồn firmware sang tiếng Việt tự nhiên, dễ đọc và giải thích rõ ý đồ kỹ thuật của từng đoạn xử lý mà không đổi bất kỳ dòng logic hay giá trị cấu hình nào.
+- **Đã thực hiện:**
+  - Bỏ các khung comment `// ===...===` dài dòng và dịch/viết lại comment ngắn gọn, sát thực tế trên toàn bộ 6 file header (`config.h`, `types.h`, `sensors.h`, `pump_led.h`, `lora_comm.h`, `mqtt_client.h`), 5 file nguồn (`sensors.cpp`, `pump_led.cpp`, `lora_comm.cpp`, `mqtt_client.cpp`, `main.cpp`) và `firmware/platformio.ini` (bổ sung `3 LED` vào mô tả `node2`).
+  - Giữ nguyên toàn bộ marker `TODO [CALIBRATE]`, `TODO [TV2]`, mã nguồn, hằng số hiệu chỉnh và thông tin WiFi/MQTT cục bộ trong `config.h`.
+- **File thay đổi:** `firmware/platformio.ini`, `firmware/include/config.h`, `firmware/include/types.h`, `firmware/include/sensors.h`, `firmware/include/pump_led.h`, `firmware/include/lora_comm.h`, `firmware/include/mqtt_client.h`, `firmware/src/sensors.cpp`, `firmware/src/pump_led.cpp`, `firmware/src/lora_comm.cpp`, `firmware/src/mqtt_client.cpp`, `firmware/src/main.cpp`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run` (tại `firmware/`): **4/4 môi trường build thành công**, dung lượng RAM/Flash **khớp từng byte** so với trước khi sửa (`node1`: `22484`/`278701`, `node2`: `21860`/`273661`, `node3`: `45568`/`770233`, `node3_mock`: `45480`/`765609`, exit code `0`).
+- **Lưu ý / Bàn giao tiếp:** Chỉ thay đổi comment, không cần nạp lại board nếu đã nạp bản hiệu chỉnh PA 1 trước đó.

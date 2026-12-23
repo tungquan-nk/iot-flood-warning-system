@@ -12,9 +12,7 @@
 #include "mqtt_client.h"
 #endif
 
-// ============================================================================
-// Role 1: NODE 1 (node_01) - Ultrasonic + Flow + Pump + 3 LEDs + LoRa
-// ============================================================================
+// --- Vai trò 1: node_01 (HC-SR04 + YF-S401 + bơm + 3 LED + LoRa) ---
 #if defined(NODE_ROLE_FULL)
 
 namespace {
@@ -82,9 +80,7 @@ void loop() {
   }
 }
 
-// ============================================================================
-// Role 2: NODE 2 (node_02) - Ultrasonic + 3 LEDs + LoRa
-// ============================================================================
+// --- Vai trò 2: node_02 (HC-SR04 + 3 LED + LoRa) ---
 #elif defined(NODE_ROLE_SENSOR_ONLY)
 
 namespace {
@@ -135,9 +131,7 @@ void loop() {
   }
 }
 
-// ============================================================================
-// Role 3: NODE 3 (gateway_01) - LoRa <-> WiFi/MQTT Gateway
-// ============================================================================
+// --- Vai trò 3: gateway_01 (cầu nối LoRa <-> WiFi/MQTT) ---
 #elif defined(NODE_ROLE_GATEWAY)
 
 namespace {

@@ -8,6 +8,7 @@
 
 namespace {
 
+// Lọc Kalman 1D để làm mượt khoảng cách từ HC-SR04 khi mặt nước gợn sóng
 struct KalmanFilter1D {
   float q;
   float r;
@@ -69,6 +70,7 @@ unsigned long g_lastUltrasonicLogMs = 0;
 volatile uint32_t g_flowPulseCount = 0;
 portMUX_TYPE g_flowMux = portMUX_INITIALIZER_UNLOCKED;
 
+// Ngắt đếm xung YF-S401, dùng portMUX tránh tranh chấp giữa ISR và loop
 void IRAM_ATTR onFlowPulse() {
   portENTER_CRITICAL_ISR(&g_flowMux);
   g_flowPulseCount++;
@@ -86,6 +88,7 @@ AlertLevel evaluateAlertLevel(float levelCm) {
   return AlertLevel::NORMAL;
 }
 
+// Lọc bỏ mẫu lỗi rồi lấy trung vị (tối đa 5 mẫu) để cắt gai nhiễu siêu âm
 float computeMedianValid(const float* buf, uint8_t count) {
   float valid[ULTRASONIC_SAMPLE_COUNT];
   uint8_t validCount = 0;
@@ -100,7 +103,7 @@ float computeMedianValid(const float* buf, uint8_t count) {
     return -1.0f;
   }
 
-  // Insertion sort on <= 5 elements
+  // Sắp xếp chèn vì mảng tối đa chỉ 5 phần tử
   for (uint8_t i = 1; i < validCount; ++i) {
     const float key = valid[i];
     int j = static_cast<int>(i) - 1;
@@ -114,6 +117,7 @@ float computeMedianValid(const float* buf, uint8_t count) {
   return valid[validCount / 2];
 }
 
+// Tính tốc độ dâng/rút mực nước (+dh/dt, cm/s) bằng hồi quy tuyến tính cửa sổ trượt 5s
 float computeLevelRateCmPerSec(unsigned long nowMs) {
   if (g_historyCount < 4) {
     return 0.0f;
@@ -152,6 +156,7 @@ float computeLevelRateCmPerSec(unsigned long nowMs) {
     n++;
   }
 
+  // Cần tối thiểu 4 mẫu trải đều ít nhất 1.5s thì độ dốc mới đáng tin
   if (n < 4 || (tLastMs - t0Ms) < 1500UL) {
     return 0.0f;
   }
@@ -167,7 +172,7 @@ float computeLevelRateCmPerSec(unsigned long nowMs) {
     return 0.0f;
   }
 
-  // Positive = water level rising (+dh/dt > 0), Negative = water level falling/draining (-dh/dt < 0)
+  // Dương = nước đang dâng (+dh/dt > 0), âm = nước đang rút (-dh/dt < 0)
   return slopeCmPerSec;
 }
 
@@ -191,7 +196,7 @@ float pingUltrasonicCm() {
   if (durationUs == 0) {
     return -1.0f;
   }
-  // Speed of sound ~343 m/s -> 0.0343 cm/us (round trip / 2)
+  // Vận tốc âm ~343 m/s -> 0.0343 cm/us, chia 2 vì sóng đi và về
   return (static_cast<float>(durationUs) * 0.0343f) * 0.5f;
 }
 
@@ -203,7 +208,7 @@ void sensorsInit() {
 #else
   pinMode(PIN_ULTRASONIC_TRIG, OUTPUT);
   digitalWrite(PIN_ULTRASONIC_TRIG, LOW);
-  // GPIO34 is input-only; never use INPUT_PULLUP
+  // GPIO34 là chân input-only, tuyệt đối không dùng INPUT_PULLUP
   pinMode(PIN_ULTRASONIC_ECHO, INPUT);
 
 #if defined(NODE_ROLE_FULL)
@@ -217,6 +222,7 @@ void sensorsInit() {
   g_lastUltrasonicLogMs = g_lastSensorReadMs;
 }
 
+// In định kỳ số đo thô/lọc của HC-SR04 ra Serial để phục vụ cân chỉnh
 static void logUltrasonicState(unsigned long nowMs) {
 #if DEBUG_ULTRASONIC_LOG
   if (nowMs - g_lastUltrasonicLogMs < ULTRASONIC_LOG_INTERVAL_MS) {
@@ -246,6 +252,7 @@ static void logUltrasonicState(unsigned long nowMs) {
 }
 
 void sensorsUpdate(unsigned long nowMs) {
+  // Đọc HC-SR04 mỗi 250ms, còn lưu lượng YF-S401 chốt xung mỗi 1s (chỉ node_01)
 #if USE_MOCK_SENSORS
   if (nowMs - g_lastSensorReadMs >= SENSOR_READ_INTERVAL_MS) {
     g_lastSensorReadMs = nowMs;

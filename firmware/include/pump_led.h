@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+// Trạng thái sức khỏe bơm dùng cho cơ chế chống chạy khô ở chế độ AUTO
 enum class PumpHealthState : uint8_t {
   OK = 0,
   RETRY_WAIT = 1,
@@ -21,11 +22,11 @@ inline const char* pumpHealthToStr(PumpHealthState state) {
   }
 }
 
-// LED control shared by Node 1 (node_01) and Node 2 (node_02)
+// Điều khiển 3 LED cảnh báo (dùng chung cho node_01 và node_02)
 void ledInit();
 void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs);
 
-// Pump relay control for Node 1 (node_01) only
+// Điều khiển relay bơm (chỉ biên dịch trên node_01)
 #if defined(NODE_ROLE_FULL)
 void pumpInit();
 void pumpApplyCommand(const PumpCommand& cmd);

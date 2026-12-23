@@ -4,17 +4,20 @@
 #include <stdint.h>
 #include <string.h>
 
+// Mức cảnh báo ngập gửi chung giữa LoRa, MQTT và Backend
 enum class AlertLevel : uint8_t {
   NORMAL = 0,
   WARNING = 1,
   DANGER = 2
 };
 
+// Chế độ chạy máy bơm trên node_01
 enum class ControlMode : uint8_t {
   AUTO = 0,
   MANUAL = 1
 };
 
+// Gói dữ liệu đo gửi từ node cảm biến về gateway
 struct NodeTelemetry {
   char nodeId[16];
   float waterLevelCm;
@@ -23,12 +26,14 @@ struct NodeTelemetry {
   AlertLevel alertLevel;
 };
 
+// Lệnh điều khiển bơm nhận từ MQTT rồi chuyển tiếp qua LoRa
 struct PumpCommand {
   char nodeId[16];
   ControlMode mode;
   bool pumpCommand;
 };
 
+// Chuyển đổi qua lại giữa enum và chuỗi/số cho log & khung LoRa
 inline const char* alertLevelToStr(AlertLevel level) {
   switch (level) {
     case AlertLevel::WARNING:

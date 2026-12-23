@@ -43,6 +43,7 @@ void ledInit() {
   digitalWrite(PIN_LED_GREEN, HIGH);
 }
 
+// Nháy Đỏ-Vàng luân phiên khi bơm bị khóa lỗi; còn lại hiển thị theo mức ngập
 void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs) {
   if (pumpFaultLocked) {
     digitalWrite(PIN_LED_GREEN, LOW);
@@ -85,14 +86,14 @@ void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs) {
 #if defined(NODE_ROLE_FULL)
 
 void pumpInit() {
-  // Set safe OFF state before configuring OUTPUT to avoid boot glitch
+  // Đưa chân relay về trạng thái tắt trước khi đặt OUTPUT để tránh bơm giật lúc boot
   writeRelayOutput(false);
   pinMode(PIN_PUMP_RELAY, OUTPUT);
   writeRelayOutput(false);
 }
 
 void pumpApplyCommand(const PumpCommand& cmd) {
-  // Any new MQTT command clears fault lockout & retry counter
+  // Cứ có lệnh mới từ MQTT là xóa khóa lỗi và bộ đếm thử lại
   g_health = PumpHealthState::OK;
   g_retryCount = 0;
   g_lowFlowSinceMs = 0;
@@ -105,7 +106,7 @@ void pumpApplyCommand(const PumpCommand& cmd) {
       g_pumpOnSinceMs = millis();
     }
   } else if (g_pumpActive) {
-    // Restart priming grace if transitioning from MANUAL ON -> AUTO
+    // Đang chạy MANUAL rồi chuyển về AUTO thì tính lại thời gian chờ nước mồi
     g_pumpOnSinceMs = millis();
   }
 }
@@ -116,17 +117,19 @@ void pumpUpdate(float waterLevelCm,
                 AlertLevel alert,
                 unsigned long nowMs) {
   if (g_mode == ControlMode::MANUAL) {
-    // MANUAL mode intentionally bypasses YF-S401 lockout for demo/priming
+    // Chế độ MANUAL bỏ qua khóa lỗi YF-S401 để tiện mồi nước hoặc test bơm thủ công
     writeRelayOutput(g_pumpActive);
     return;
   }
 
+  // Đang khóa lỗi thì ngắt cứng bơm, chờ lệnh MQTT mới hoặc reset mạch
   if (g_health == PumpHealthState::FAULT_LOCKED) {
     g_pumpActive = false;
     writeRelayOutput(false);
     return;
   }
 
+  // Tạm nghỉ sau lần phát hiện khô đầu tiên trước khi cho bơm thử chạy lại
   if (g_health == PumpHealthState::RETRY_WAIT) {
     g_pumpActive = false;
     writeRelayOutput(false);
@@ -141,7 +144,7 @@ void pumpUpdate(float waterLevelCm,
     return;
   }
 
-  // PumpHealthState::OK in AUTO mode
+  // Trạng thái OK ở chế độ AUTO: bật/tắt theo hysteresis + theo dõi lưu lượng đầu ra
   if (!g_pumpActive) {
     const bool slowDrainFlood =
         (waterLevelCm >= PUMP_START_LEVEL_CM) && (levelRateCmPerSec > -MIN_DRAIN_RATE_CM_S);

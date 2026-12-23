@@ -28,7 +28,7 @@ bool g_mqttAttempted = false;
 bool g_sessionReady = false;
 char g_willTopic[TOPIC_SIZE];
 
-// Remember transitions even when disconnected: main.cpp publishes only on changes.
+// Lưu trạng thái từng node kèm cờ dirty để gửi bù lại khi mạng WiFi/MQTT vừa khôi phục
 struct NodeStatus {
   char nodeId[16];
   unsigned long lastTelemetryMs;
@@ -61,12 +61,13 @@ bool publishStatus(NodeStatus& status) {
   const int len = snprintf(topic, sizeof(topic), "%s/%s/status", MQTT_TOPIC_PREFIX, status.nodeId);
   if (len < 0 || static_cast<size_t>(len) >= sizeof(topic)) return false;
   const char* payload = status.online ? "{\"status\":\"online\"}" : "{\"status\":\"offline\"}";
-  // The MQTT library supports QoS 1 as required by the status contract.
+  // Publish retained với QoS 1 để backend/app mới mở vẫn đọc được trạng thái cuối
   if (!g_sessionReady || !g_mqttClient.publish(topic, payload, true, 1)) return false;
   status.dirty = false;
   return true;
 }
 
+// Xử lý bản tin từ topic flood_system/nodes/<node_id>/command
 void onMessage(MQTTClient*, char topic[], char payload[], int length) {
   const size_t prefixLen = strlen(MQTT_TOPIC_PREFIX);
   const size_t topicLen = strlen(topic);
@@ -84,7 +85,7 @@ void onMessage(MQTTClient*, char topic[], char payload[], int length) {
   if (nodeLen == 0 || nodeLen >= sizeof(cmd.nodeId) || memchr(nodeStart, '/', nodeLen) != nullptr) return;
   memcpy(cmd.nodeId, nodeStart, nodeLen);
   cmd.nodeId[nodeLen] = '\0';
-  // Only node_01 has a pump and accepts LoRa commands; do not forward fleet commands.
+  // Chỉ node_01 có bơm & nhận lệnh qua LoRa; bỏ qua lệnh dành cho các node giả lập khác
   if (strcmp(cmd.nodeId, "node_01") != 0) return;
 
   JsonDocument doc;
@@ -170,7 +171,7 @@ void mqttLoop() {
     g_lastStatusAttemptMs = nowMs;
     for (auto& status : g_statuses) {
       if (!status.used) continue;
-      // Avoid replaying stale online state after a long connection outage.
+      // Tránh đẩy nhầm trạng thái online cũ nếu gateway mất mạng lâu hơn thời gian timeout
       if (status.online && nowMs - status.lastTelemetryMs > NODE_OFFLINE_TIMEOUT_MS) {
         status.online = false;
         status.dirty = true;

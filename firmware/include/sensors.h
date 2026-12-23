@@ -10,8 +10,8 @@ float sensorsGetWaterLevelCm();
 float sensorsGetRawDistanceCm();
 float sensorsGetMedianDistanceCm();
 float sensorsGetFilteredDistanceCm();
-float sensorsGetLevelRateCmPerSec();  // Signed cm/s from +dh/dt (>0 rising, <0 falling)
-float sensorsGetPumpFlowLpm();        // Non-negative L/min from pump-outlet YF-S401 (0 on node2)
+float sensorsGetLevelRateCmPerSec();  // cm/s có dấu (+dh/dt): >0 nước dâng, <0 nước rút
+float sensorsGetPumpFlowLpm();        // L/phút đo ở đầu ra bơm YF-S401 (trên node_02 luôn bằng 0)
 AlertLevel sensorsGetAlertLevel();
 
 #endif  // SENSORS_H
