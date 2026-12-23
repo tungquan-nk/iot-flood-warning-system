@@ -229,7 +229,7 @@
         iconAnchor: [19, 19],
       });
 
-      const tooltipText = `${node.name} · ${node.water_level_cm} cm`;
+      const tooltipText = `${node.name} · ${Number(node.water_level_cm ?? 0).toFixed(1)} cm`;
       let marker = markers.get(node.node_id);
       if (!marker) {
         marker = L.marker([lat, lng], { icon }).addTo(map);
@@ -280,7 +280,7 @@
         const active = n.node_id === state.selectedId ? "active" : "";
         const color = getNodeColor(n);
         const subTag = n.is_subscribed ? `<span class="tag">Đang theo dõi</span>` : "";
-        const statusText = n.status === "online" ? `${n.water_level_cm} cm` : "Ngoại tuyến";
+        const statusText = n.status === "online" ? `${Number(n.water_level_cm ?? 0).toFixed(1)} cm` : "Ngoại tuyến";
         return `
           <button class="node ${active}" type="button" data-node-id="${escapeHtml(n.node_id)}">
             <span class="node-main">
@@ -348,6 +348,18 @@
             display: true,
             labels: { boxWidth: 12, color: "#526780", font: { size: 11 } },
           },
+          tooltip: {
+            callbacks: {
+              label(ctx) {
+                const val = Number(ctx.parsed.y ?? 0);
+                if (ctx.dataset.yAxisID === "y") {
+                  return `${ctx.dataset.label}: ${val.toFixed(1)} cm`;
+                }
+                const sign = val > 0 ? "+" : "";
+                return `${ctx.dataset.label}: ${sign}${val.toFixed(2)} cm/s`;
+              },
+            },
+          },
         },
         scales: {
           x: {
@@ -395,7 +407,7 @@
     pill.textContent = node.status === "online" ? meta.label : "Ngoại tuyến";
     pill.style.color = node.status === "online" ? meta.color : "var(--offline)";
 
-    $("detailLevel").textContent = `${Number(node.water_level_cm).toFixed(1)} cm`;
+    $("detailLevel").textContent = `${Number(node.water_level_cm ?? 0).toFixed(1)} cm`;
     const rate = Number(node.level_rate_cm_s ?? 0);
     const rateSign = rate > 0 ? "+" : "";
     $("detailFlow").textContent = `${rateSign}${rate.toFixed(2)} cm/s`;

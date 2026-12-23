@@ -89,7 +89,7 @@ class Node(db.Model):
             "is_virtual": self.is_virtual,
             "status": self.status,
             "mode": self.mode,
-            "water_level_cm": round(self.water_level_cm, 2),
+            "water_level_cm": round(self.water_level_cm, 1),
             "level_rate_cm_s": round(self.level_rate_cm_s, 2),
             "pump_active": self.pump_active,
             "alert_level": self.alert_level,
@@ -147,7 +147,7 @@ class TelemetryLog(db.Model):
         return {
             "id": self.id,
             "node_id": self.node_id,
-            "water_level_cm": round(self.water_level_cm, 2),
+            "water_level_cm": round(self.water_level_cm, 1),
             "level_rate_cm_s": round(self.level_rate_cm_s, 2),
             "pump_active": self.pump_active,
             "alert_level": self.alert_level,
@@ -177,7 +177,7 @@ class AlertLog(db.Model):
             "node_id": self.node_id,
             "event_type": self.event_type,
             "message": self.message,
-            "water_level_cm": round(self.water_level_cm, 2) if self.water_level_cm is not None else None,
+            "water_level_cm": round(self.water_level_cm, 1) if self.water_level_cm is not None else None,
             "pump_active": self.pump_active,
             "created_at": to_iso_utc(self.created_at),
         }

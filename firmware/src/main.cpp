@@ -69,7 +69,7 @@ void loop() {
     telemetry.alertLevel = alertLevel;
 
     const bool loraSent = loraSendTelemetry(telemetry);
-    Serial.printf("[NODE1] TX (%s) water=%.2fcm (rawDist=%.2fcm) rate=%+.2fcm/s pumpFlow=%.2fL/m pump=%d health=%s mode=%s alert=%s\n",
+    Serial.printf("[NODE1] TX (%s) water=%.1fcm (rawDist=%.1fcm) rate=%+.2fcm/s pumpFlow=%.2fL/m pump=%d health=%s mode=%s alert=%s\n",
                   loraSent ? "OK" : "FAIL",
                   telemetry.waterLevelCm,
                   sensorsGetRawDistanceCm(),
@@ -126,7 +126,7 @@ void loop() {
     telemetry.alertLevel = alertLevel;
 
     const bool loraSent = loraSendTelemetry(telemetry);
-    Serial.printf("[NODE2] TX (%s) water=%.2fcm (rawDist=%.2fcm) rate=%+.2fcm/s alert=%s\n",
+    Serial.printf("[NODE2] TX (%s) water=%.1fcm (rawDist=%.1fcm) rate=%+.2fcm/s alert=%s\n",
                   loraSent ? "OK" : "FAIL",
                   telemetry.waterLevelCm,
                   sensorsGetRawDistanceCm(),
@@ -210,7 +210,7 @@ void loop() {
       tracked->lastSeenMs = nowMs;
     }
     const bool telemetryOk = mqttPublishTelemetry(telemetry);
-    Serial.printf("[GATEWAY] MQTT PUB telemetry (%s): node=%s water=%.2fcm rate=%+.2fcm/s pump=%d alert=%s\n",
+    Serial.printf("[GATEWAY] MQTT PUB telemetry (%s): node=%s water=%.1fcm rate=%+.2fcm/s pump=%d alert=%s\n",
                   telemetryOk ? "SENT" : "FAILED",
                   telemetry.nodeId,
                   telemetry.waterLevelCm,

@@ -25,6 +25,7 @@ services:
       - mosquitto
     volumes:
       - ./:/app
+      - ../frontend:/frontend
 
 volumes:
   mosquitto_data:

@@ -52,7 +52,7 @@ def _emit_node_updates(node: Node, timestamp_iso: str):
         "name": node.name,
         "status": node.status,
         "mode": node.mode,
-        "water_level_cm": round(node.water_level_cm, 2),
+        "water_level_cm": round(node.water_level_cm, 1),
         "level_rate_cm_s": round(node.level_rate_cm_s, 2),
         "pump_active": node.pump_active,
         "alert_level": node.alert_level,
@@ -73,7 +73,7 @@ def process_telemetry(
     if not node_id:
         return
 
-    water_level = round(float(payload["water_level_cm"]), 2)
+    water_level = round(float(payload["water_level_cm"]), 1)
     level_rate = round(float(payload.get("level_rate_cm_s", 0.0)), 2)
     pump_active = bool(payload["pump_active"])
     alert_level = str(payload.get("alert_level", "NORMAL")).upper()
@@ -108,7 +108,7 @@ def process_telemetry(
     # 1. Use case: Nhận thông báo cảnh báo (Water level threshold transitions)
     if alert_level != old_alert:
         if alert_level == "DANGER":
-            msg = f"[{node.name}] Mực nước đạt {water_level} cm - Vượt ngưỡng NGUY HIỂM!"
+            msg = f"[{node.name}] Mực nước đạt {water_level:.1f} cm - Vượt ngưỡng NGUY HIỂM!"
             _record_event(node_id, "LEVEL_DANGER", msg, water_level, pump_active, now)
             send_node_push(
                 node_id=node_id,
@@ -118,7 +118,7 @@ def process_telemetry(
                 data={"node_id": node_id, "alert_level": "DANGER", "water_level_cm": water_level},
             )
         elif alert_level == "WARNING":
-            msg = f"[{node.name}] Mực nước đạt {water_level} cm - Mức CẢNH BÁO."
+            msg = f"[{node.name}] Mực nước đạt {water_level:.1f} cm - Mức CẢNH BÁO."
             _record_event(node_id, "LEVEL_WARNING", msg, water_level, pump_active, now)
             send_node_push(
                 node_id=node_id,
@@ -128,7 +128,7 @@ def process_telemetry(
                 data={"node_id": node_id, "alert_level": "WARNING", "water_level_cm": water_level},
             )
         elif alert_level == "NORMAL" and old_alert in {"WARNING", "DANGER"}:
-            msg = f"[{node.name}] Mực nước rút về {water_level} cm - An toàn."
+            msg = f"[{node.name}] Mực nước rút về {water_level:.1f} cm - An toàn."
             _record_event(node_id, "LEVEL_NORMAL", msg, water_level, pump_active, now)
 
     # 2. Use case: Nhận thông tin máy bơm (Pump state change notifications)
@@ -163,7 +163,7 @@ def process_telemetry(
     if mirror_to_virtual_nodes:
         virtual_nodes = Node.query.filter_by(is_virtual=True).all()
         for vnode in virtual_nodes:
-            v_level = max(0.0, round(water_level + random.uniform(-1.5, 1.5), 2))
+            v_level = max(0.0, round(water_level + random.uniform(-1.5, 1.5), 1))
             v_rate = round(level_rate + random.uniform(-0.02, 0.02), 2)
             v_alert = "DANGER" if v_level >= 16.0 else ("WARNING" if v_level >= 12.0 else "NORMAL")
             vnode.status = "online"

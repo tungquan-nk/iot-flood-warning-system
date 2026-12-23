@@ -13,8 +13,8 @@ unsigned long g_lastFaultBlinkMs = 0;
 bool g_faultLedPhase = false;
 
 #if defined(NODE_ROLE_FULL)
-ControlMode g_mode = ControlMode::MANUAL;
-bool g_pumpActive = true;
+ControlMode g_mode = ControlMode::AUTO;
+bool g_pumpActive = false;
 PumpHealthState g_health = PumpHealthState::OK;
 uint8_t g_retryCount = 0;
 

@@ -172,7 +172,7 @@ def step_and_publish(node: VirtualNode, step: int, interval_sec: float) -> None:
         return
 
     phase = step * node.freq_scale + node.phase_offset
-    water_level = round(max(1.5, 10.5 + 7.5 * math.sin(phase)), 2)
+    water_level = round(max(1.5, 10.5 + 7.5 * math.sin(phase)), 1)
     alert_level = compute_alert_level(water_level)
 
     # Analytical +dh/dt in cm/s (> 0 rising, < 0 falling/draining)

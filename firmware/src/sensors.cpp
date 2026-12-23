@@ -225,14 +225,14 @@ static void logUltrasonicState(unsigned long nowMs) {
   g_lastUltrasonicLogMs = nowMs;
 
   if (!g_lastPingValid) {
-    Serial.printf("[%s][HC-SR04] TIMEOUT / out-of-range (streak=%lu) | lastLevel=%.2fcm\n",
+    Serial.printf("[%s][HC-SR04] TIMEOUT / out-of-range (streak=%lu) | lastLevel=%.1fcm\n",
                   NODE_ID,
                   static_cast<unsigned long>(g_ultrasonicTimeoutStreak),
                   g_waterLevelCm);
     return;
   }
 
-  Serial.printf("[%s][HC-SR04] raw=%.2fcm | med5=%.2fcm | kalman=%.2fcm | level=%.2fcm | rate=%+.2fcm/s | alert=%s\n",
+  Serial.printf("[%s][HC-SR04] raw=%.1fcm | med5=%.1fcm | kalman=%.1fcm | level=%.1fcm | rate=%+.2fcm/s | alert=%s\n",
                 NODE_ID,
                 g_rawDistanceCm,
                 g_medianDistanceCm,

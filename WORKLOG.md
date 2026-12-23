@@ -451,3 +451,53 @@
   - Test migration SQLite in-memory (SQLite `3.50.4`): đổi tên cột `flow_rate_lpm` → `level_rate_cm_s` bảo toàn nguyên vẹn dữ liệu trên cả `nodes` và `telemetry_logs`.
   - Quét `Select-String` toàn repo: chỉ còn `flow_rate_lpm` ở đúng 2 dòng migration trong `backend/app/__init__.py`, và `L/min`/`L/m` chỉ còn ở phần bảo vệ đầu ra bơm YF-S401 nội bộ.
 - **Lưu ý / Bàn giao tiếp:** Khi pull code mới, TV2/TV3/TV4 lưu ý nạp lại firmware cả 3 node và khởi động lại Backend để auto-migration nâng cấp DB SQLite cục bộ. Không commit thông tin WiFi cá nhân trong `config.h`.
+
+### [2026-12-23 15:35] - [TV1/TV3 - Sửa mount `frontend` cho Docker Backend]
+- **Mục tiêu:** Khắc phục lỗi `TemplateNotFound: index.html` (500) khi chạy web dashboard qua Docker Compose.
+- **Đã thực hiện:** Bổ sung `- ../frontend:/frontend` vào mục `volumes` của service `backend` trong `backend/docker-compose.yml` (với sự đồng ý của người dùng) và khởi động lại container `flood_backend`.
+- **File thay đổi:** `backend/docker-compose.yml`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - `docker compose up -d` (tại `backend/`): recreate & start `flood_backend` thành công (`flood_mosquitto` đang chạy).
+  - `GET http://localhost:5000/`: trả `HTTP/1.1 200 OK` với HTML dashboard.
+  - `GET http://localhost:5000/api/health`: trả `{"mqtt_connected":true,"status":"ok"}`.
+- **Lưu ý / Bàn giao tiếp:** TV3 kiểm tra lại thay đổi nhỏ ở `backend/docker-compose.yml`; có thể mở trực tiếp `http://localhost:5000/` trên trình duyệt để xem Dashboard.
+
+### [2026-12-24 01:35] - [TV1 - Hiệu chỉnh độ cao & ngưỡng Kịch bản 1 cho Node 1 & Node 2]
+- **Mục tiêu:** Tách cấu hình chiều cao lắp cảm biến và ngưỡng cảnh báo riêng giữa `node1` (hầm chui) và `node2` (đường trên) theo số đo thực tế trên sa bàn.
+- **Đã thực hiện:**
+  - Hiệu chỉnh thông số chung trước đó sang thông số thực tế trong `firmware/include/config.h`:
+    - `KALMAN_PROCESS_NOISE_Q`: `0.05f` → `0.15f`; `KALMAN_MEASUREMENT_NOISE_R`: `0.8f` → `0.40f`; `LEVEL_RATE_DEADBAND_CM_S`: `0.02f` → `0.05f`.
+    - `PUMP_START_LEVEL_CM`: `12.0f` → `8.0f`; `PUMP_STOP_LEVEL_CM`: `9.0f` → `3.0f`; `MIN_DRAIN_RATE_CM_S`: `0.05f` → `0.3f`.
+  - Tách riêng `TANK_HEIGHT_CM`, `WATER_LEVEL_OFFSET_CM`, `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM` theo role trong `firmware/include/config.h`:
+    - `node1` (`NODE_ROLE_FULL`): `TANK_HEIGHT_CM = 15.5f`, `WATER_LEVEL_OFFSET_CM = 0.05f`, `LEVEL_WARNING_CM = 3.0f`, `LEVEL_DANGER_CM = 8.0f`.
+    - `node2` (`NODE_ROLE_SENSOR_ONLY`, Kịch bản 1): `TANK_HEIGHT_CM = 9.5f`, `WATER_LEVEL_OFFSET_CM = 0.0f`, `LEVEL_WARNING_CM = 1.0f`, `LEVEL_DANGER_CM = 2.0f` (mặt đường trên cao hơn đáy hầm `6.0 cm`, đồng bộ đạt `DANGER` ở mức ngập hầm `8.0 cm`).
+- **File thay đổi:** `firmware/include/config.h`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock` — exit code 0).
+- **Lưu ý / Bàn giao tiếp:** Nạp lại cả `env:node1` và `env:node2` để đồng bộ ngưỡng Kịch bản 1 lên hai mạch thật; chưa thay đổi `docs/data_contract.md` hay cấu hình Backend.
+
+### [2026-12-24 02:04] - [TV1 - Hiệu chỉnh Zero-point Node 1 từ log Serial thực tế]
+- **Mục tiêu:** Hiệu chỉnh chính xác chiều cao đáy khô của `node1` dựa trên log HC-SR04 thực tế trên COM7.
+- **Đã thực hiện:**
+  - Quan sát log Serial `node1`: `raw`/`med5`/`kalman` ổn định rất tốt ở `15.62–15.64 cm` (trung bình `15.63 cm`), `rate=+0.00 cm/s` không nhiễu giả.
+  - Cập nhật `NODE_ROLE_FULL` trong `firmware/include/config.h`: giữ `TANK_HEIGHT_CM = 15.6f`, chỉnh `WATER_LEVEL_OFFSET_CM`: `0.1f` → `0.03f` (tổng `15.63 cm` khớp trung bình `15.62–15.64 cm`; giữ nguyên `Q=0.15f`, `R=0.40f`, `LEVEL_RATE_DEADBAND_CM_S=0.05f`).
+- **File thay đổi:** `firmware/include/config.h`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node1` (tại `firmware/`): **SUCCESS** (exit code 0).
+- **Lưu ý / Bàn giao tiếp:** Nạp lại `env:node1` để `level` về sát `0.00 cm` khi đáy hầm khô.
+
+### [2026-12-24 02:59] - [TV1 - Hiệu chỉnh Zero-point Node 2 từ log Serial thực tế]
+- **Mục tiêu:** Đưa mực nước `node_02` về `0.00 cm` khi để khô dựa trên log Serial HC-SR04 thực tế trên `COM7`.
+- **Đã thực hiện:**
+  - Đối chiếu công thức `water_level_cm = constrain(TANK_HEIGHT_CM - filtered_distance_cm + WATER_LEVEL_OFFSET_CM, 0.0f, TANK_HEIGHT_CM)`: log khô `raw=9.09..9.11 cm`, `med5=9.11 cm`, `kalman=9.11 cm` cho `level = 9.10 - 9.11 + 0.10 = 0.09 cm` (`rate=+0.00 cm/s`, `alert=NORMAL`).
+  - Cập nhật riêng khối `#elif defined(NODE_ROLE_SENSOR_ONLY)` trong `firmware/include/config.h`: giữ `TANK_HEIGHT_CM = 9.1f`, đổi `WATER_LEVEL_OFFSET_CM`: `0.1f` → `0.0f` (giúp giá trị khô `9.10 - 9.11 + 0.0 = -0.01`, tự chặn về `0.00 cm`; không động tới `NODE_ROLE_FULL` hay cấu hình WiFi/MQTT mục 5).
+- **File thay đổi:** `firmware/include/config.h`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node2` (tại `firmware/`): **SUCCESS** (exit code 0, RAM `6.7%` / 21860 bytes, Flash `20.9%` / 273661 bytes, 12.04s).
+- **Lưu ý / Bàn giao tiếp:** Tắt Serial Monitor đang giữ `COM7` trước khi nạp lại `env:node2`. Nếu `med5` có lúc dao động xuống `9.09 cm`, `level` sẽ nhích tối đa `0.01 cm` (chấp nhận được với sai số HC-SR04).
+
+### [2026-12-24 03:09] - [TV1 - Siết lại Zero-point Node 1 từ log Serial thực tế]
+- **Mục tiêu:** Giữ mực nước `node_01` ổn định tuyệt đối ở `0.00 cm` khi đáy hầm khô dựa trên log Serial `COM7`.
+- **Đã thực hiện:**
+  - Đối chiếu log `COM7`: `med5`/`kalman` dao động ổn định trong `15.62..15.64 cm` (`level=0.06..0.08 cm`, `rate=+0.00 cm/s`, `alert=NORMAL`). Tổng `kalman + level = 15.70 cm` cho thấy mạch đang chạy firmware cũ trước bản chỉnh `02:04` (`15.6f + 0.1f`).
+  - Tinh chỉnh riêng khối `#if defined(NODE_ROLE_FULL)` trong `firmware/include/config.h`: giữ `TANK_HEIGHT_CM = 15.6f`, hạ `WATER_LEVEL_OFFSET_CM`: `0.03f` → `0.02f` (tổng `15.62 cm`) để triệt tiêu nháy `0.00 ↔ 0.01 cm` trên toàn dải khô `15.62..15.64 cm`. Không động tới `NODE_ROLE_SENSOR_ONLY` hay cấu hình WiFi/MQTT mục 5.
+- **File thay đổi:** `firmware/include/config.h`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node1` (tại `firmware/`): **SUCCESS** (exit code 0, RAM `6.9%` / 22484 bytes, Flash `21.3%` / 278697 bytes, 10.89s).
+- **Lưu ý / Bàn giao tiếp:** Tắt Serial Monitor đang giữ `COM7` trước khi nạp lại `env:node1` để áp dụng cấu hình `15.62 cm` mới lên mạch thật.

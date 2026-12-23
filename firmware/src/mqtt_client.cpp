@@ -199,7 +199,7 @@ bool mqttPublishTelemetry(const NodeTelemetry& data) {
   if (len < 0 || static_cast<size_t>(len) >= sizeof(topic)) return false;
   JsonDocument doc;
   doc["node_id"] = data.nodeId;
-  doc["water_level_cm"] = roundf(data.waterLevelCm * 100.0f) / 100.0f;
+  doc["water_level_cm"] = roundf(data.waterLevelCm * 10.0f) / 10.0f;
   doc["level_rate_cm_s"] = roundf(data.levelRateCmPerSec * 100.0f) / 100.0f;
   doc["pump_active"] = data.pumpActive;
   doc["alert_level"] = alertLevelToStr(data.alertLevel);

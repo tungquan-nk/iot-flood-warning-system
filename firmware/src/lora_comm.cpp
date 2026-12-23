@@ -148,7 +148,7 @@ void loraInit() {
 bool loraSendTelemetry(const NodeTelemetry& data) {
   char body[LORA_LINE_BUF_SIZE];
   const int len = snprintf(
-      body, sizeof(body), "T,%s,%.2f,%.2f,%d,%d",
+      body, sizeof(body), "T,%s,%.1f,%.2f,%d,%d",
       data.nodeId,
       static_cast<double>(data.waterLevelCm),
       static_cast<double>(data.levelRateCmPerSec),
@@ -225,7 +225,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
     }
 
     snprintf(out.nodeId, sizeof(out.nodeId), "%s", "node_01");
-    out.waterLevelCm = roundf(water * 100.0f) / 100.0f;
+    out.waterLevelCm = roundf(water * 10.0f) / 10.0f;
     out.levelRateCmPerSec = roundf(rateCmPerSec * 100.0f) / 100.0f;
     out.pumpActive = g_mockNode1.pumpActive;
     out.alertLevel = alert;
@@ -249,7 +249,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
   }
 
   snprintf(out.nodeId, sizeof(out.nodeId), "%s", "node_02");
-  out.waterLevelCm = roundf(water * 100.0f) / 100.0f;
+  out.waterLevelCm = roundf(water * 10.0f) / 10.0f;
   out.levelRateCmPerSec = roundf(rateCmPerSec2 * 100.0f) / 100.0f;
   out.pumpActive = false;
   out.alertLevel = alert;

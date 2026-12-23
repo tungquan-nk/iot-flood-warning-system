@@ -40,7 +40,7 @@ def main():
     step = 0
     try:
         while True:
-            water_level = round(10.0 + 9.0 * math.sin(step * 0.25), 2)
+            water_level = round(10.0 + 9.0 * math.sin(step * 0.25), 1)
             if water_level >= 16.0:
                 alert_level = "DANGER"
             elif water_level >= 12.0:
