@@ -501,3 +501,24 @@
 - **File thay đổi:** `firmware/include/config.h`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:** `pio run -e node1` (tại `firmware/`): **SUCCESS** (exit code 0, RAM `6.9%` / 22484 bytes, Flash `21.3%` / 278697 bytes, 10.89s).
 - **Lưu ý / Bàn giao tiếp:** Tắt Serial Monitor đang giữ `COM7` trước khi nạp lại `env:node1` để áp dụng cấu hình `15.62 cm` mới lên mạch thật.
+
+### [2026-12-24 03:18] - [TV1 + Đồng bộ 4 phân hệ - Chuẩn hóa hiển thị & làm tròn chiều cao 1 chữ số thập phân]
+- **Mục tiêu:** Đổi toàn bộ định dạng, làm tròn và truyền dữ liệu chiều cao / mực nước (`cm`) sang **1 chữ số sau dấu phẩy** (`%.1f`, `round(..., 1)`, `.toFixed(1)`) trên Firmware, Backend và Frontend; giữ nguyên độ chính xác tính toán nội bộ (Kalman, median-5, hồi quy `dh/dt`), `config.h`, `level_rate_cm_s` (2 chữ số) và lưu lượng bơm `L/m` (2 chữ số).
+- **Đã thực hiện:**
+  - **Firmware:**
+    - `firmware/src/sensors.cpp`: log Serial HC-SR04 (`lastLevel`, `raw`, `med5`, `kalman`, `level`) chuyển `%.2f` → `%.1f` (giữ nguyên tính toán `float` nội bộ và `rate=%+.2fcm/s`).
+    - `firmware/src/lora_comm.cpp`: gói LoRa `"T,%s,%.1f,%.2f,%d,%d"` và mock `node_01`/`node_02` làm tròn `waterLevelCm` 1 chữ số thập phân.
+    - `firmware/src/mqtt_client.cpp`: `doc["water_level_cm"] = roundf(data.waterLevelCm * 10.0f) / 10.0f`.
+    - `firmware/src/main.cpp`: log TX của `node1`/`node2` (`water`, `rawDist`) và `gateway_01` (`water`) chuyển `%.2f` → `%.1f`.
+  - **Backend:**
+    - `backend/app/models.py`: `Node.to_dict`, `TelemetryLog.to_dict`, `AlertLog.to_dict` dùng `round(..., 1)` cho `water_level_cm`.
+    - `backend/app/services/telemetry_service.py`: `round(..., 1)` cho `water_level_cm` khi xử lý telemetry, phát Socket.IO, mirror node ảo và định dạng thông báo `{water_level:.1f} cm`.
+    - `backend/scripts/mock_nodes_fleet.py` & `backend/scripts/mock_esp32.py`: làm tròn `water_level` 1 chữ số thập phân.
+  - **Frontend:**
+    - `frontend/static/js/app.js`: định dạng `.toFixed(1)` cho tooltip bản đồ, danh sách nút, thẻ chi tiết `detailLevel`, và thêm `tooltip.callbacks.label` cho Chart.js (`cm` 1 chữ số, `cm/s` 2 chữ số có dấu).
+- **File thay đổi:** `firmware/src/sensors.cpp`, `firmware/src/lora_comm.cpp`, `firmware/src/mqtt_client.cpp`, `firmware/src/main.cpp`, `backend/app/models.py`, `backend/app/services/telemetry_service.py`, `backend/scripts/mock_nodes_fleet.py`, `backend/scripts/mock_esp32.py`, `frontend/static/js/app.js`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1` 10.90s, `node2` 14.26s, `node3` 18.44s, `node3_mock` 17.28s — exit code `0`).
+  - `python -m py_compile backend/app/models.py backend/app/services/telemetry_service.py backend/scripts/mock_nodes_fleet.py backend/scripts/mock_esp32.py`: **exit code `0`**.
+  - `node --check frontend/static/js/app.js`: **exit code `0`**.
+- **Lưu ý / Bàn giao tiếp:** Nạp lại firmware `node1`, `node2`, `node3` và khởi động lại `flood_backend` (nếu đang chạy Docker/Flask) để áp dụng đồng bộ. Không động tới `firmware/include/config.h`.
