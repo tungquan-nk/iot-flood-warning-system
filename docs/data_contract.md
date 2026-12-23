@@ -5,11 +5,11 @@
 | Use Case trên Dashboard | Giao thức | Endpoint / Event | Mô tả dữ liệu trả về |
 | :--- | :--- | :--- | :--- |
 | **Xem được bản đồ các nút** | REST + WS | `GET /api/nodes` + `map_node_update` | Danh sách nút kèm `latitude`, `longitude`, `alert_level`, `status`, `is_subscribed` để ghim marker trên bản đồ. |
-| **Xem chi tiết một nút** | REST + WS | `GET /api/nodes/<node_id>` + room `node:<node_id>` | Gom đủ 4 thông tin con: mực nước (`water_level_cm`), tốc độ thoát nước (`flow_rate_lpm`), máy bơm (`pump_active`, `mode`), và `recent_alerts`. |
+| **Xem chi tiết một nút** | REST + WS | `GET /api/nodes/<node_id>` + room `node:<node_id>` | Gom đủ 4 thông tin con: mực nước (`water_level_cm`), tốc độ thay đổi mực nước (`level_rate_cm_s`), máy bơm (`pump_active`, `mode`), và `recent_alerts`. |
 | **Xem mực nước hiện tại** | REST + WS | `GET /api/nodes/<node_id>/telemetry` + `telemetry_update` | Giá trị `water_level_cm` hiện tại & chuỗi 30 điểm gần nhất vẽ biểu đồ Chart.js. |
-| **Xem tốc độ thoát nước hiện tại** | REST + WS | `GET /api/nodes/<node_id>/telemetry` + `telemetry_update` | Giá trị `flow_rate_lpm` (L/phút) hiện tại & chuỗi lịch sử thoát nước. |
+| **Xem tốc độ thay đổi mực nước hiện tại** | REST + WS | `GET /api/nodes/<node_id>/telemetry` + `telemetry_update` | Giá trị `level_rate_cm_s` (cm/s, có dấu `+dh/dt`) hiện tại & chuỗi lịch sử biến thiên mực nước. |
 | **Nhận thông báo cảnh báo** | REST + WS + FCM | `GET /api/alerts?category=alert` + `new_alert` + FCM | Phát sinh khi `alert_level` chuyển sang `WARNING`/`DANGER`/`NORMAL`; gửi Push FCM tới các user đã đăng ký theo dõi nút. |
-| **Nhận thông tin máy bơm** | REST + WS + FCM | `GET /api/alerts?category=pump` + `pump_status_update` + FCM | Phát sinh khi `pump_active` đổi từ `false <-> true`; thông báo trạng thái bật/tắt bơm và lưu lượng thoát nước. |
+| **Nhận thông tin máy bơm** | REST + WS + FCM | `GET /api/alerts?category=pump` + `pump_status_update` + FCM | Phát sinh khi `pump_active` đổi từ `false <-> true`; thông báo trạng thái bật/tắt bơm và tốc độ thay đổi mực nước. |
 | **Tạo tài khoản** | REST | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Tạo tài khoản (`username`, `email`, `password`, `full_name`) và cấp Bearer Token. |
 | **Đăng ký theo dõi 1 nút** | REST | `POST /api/nodes/<node_id>/subscribe`, `DELETE .../subscribe`, `GET /api/subscriptions` | Gắn `user_id` với `node_id` (`notify_alert`, `notify_pump`) để nhận thông báo cá nhân hóa. |
 
@@ -21,7 +21,7 @@
   {
     "node_id": "node_01",
     "water_level_cm": 14.5,
-    "flow_rate_lpm": 1.25,
+    "level_rate_cm_s": -0.08,
     "pump_active": true,
     "alert_level": "WARNING"
   }
@@ -58,7 +58,7 @@
           "status": "online",
           "mode": "AUTO",
           "water_level_cm": 14.5,
-          "flow_rate_lpm": 1.25,
+          "level_rate_cm_s": -0.08,
           "pump_active": true,
           "alert_level": "WARNING",
           "is_subscribed": true,
@@ -131,7 +131,7 @@ Payload `command_ack`:
   - `leave_node`: `{"node_id": "node_01"}` (gọi khi quay lại màn hình *Bản đồ các nút*).
 - **Server đẩy xuống Client:**
   - `map_node_update`: Cập nhật nhanh trạng thái marker trên bản đồ.
-  - `telemetry_update` (gửi tới room `node:<node_id>`): Cập nhật real-time mực nước, tốc độ thoát nước, máy bơm cho màn hình chi tiết.
+  - `telemetry_update` (gửi tới room `node:<node_id>`): Cập nhật real-time mực nước, tốc độ thay đổi mực nước, máy bơm cho màn hình chi tiết.
   - `pump_status_update` (gửi tới room `node:<node_id>`): Phát ngay khi máy bơm chuyển trạng thái `ON <-> OFF`.
   - `new_alert`: Phát ngay khi có cảnh báo mực nước hoặc sự kiện máy bơm mới.
   - `node_status`: phát khi trạng thái online/offline thay đổi.
@@ -154,8 +154,8 @@ Payload `command_ack`:
 - `alert_level` chỉ nhận `NORMAL`, `WARNING`, `DANGER`; giá trị không hợp lệ được chuẩn hóa thành `NORMAL`.
 - `mode` chỉ nhận `AUTO`, `MANUAL`.
 - `status` chỉ nhận `online`, `offline`.
-- `flow_rate_lpm > 0`: tốc độ thoát nước.
-- `flow_rate_lpm < 0`: mực nước đang dâng.
+- `level_rate_cm_s > 0`: mực nước đang dâng lên (`+dh/dt`, cm/s).
+- `level_rate_cm_s < 0`: mực nước đang rút xuống (`-dh/dt`, cm/s).
 - Timestamp được serialize sang ISO 8601 có hậu tố `Z`.
 - Telemetry được ghi vào `telemetry_logs` và trạng thái hiện tại được lưu trong `nodes`.
 - `LEVEL_NORMAL` chỉ được ghi khi node chuyển từ `WARNING/DANGER` về `NORMAL`.

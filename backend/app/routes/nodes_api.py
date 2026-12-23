@@ -33,7 +33,7 @@ def get_node_detail(node_id: str):
     """
     Use Case: Xem chi tiết một nút:
     - Xem mực nước hiện tại (water_level_cm, alert_level)
-    - Xem tốc độ thoát nước hiện tại (flow_rate_lpm)
+    - Xem tốc độ thay đổi mực nước hiện tại (level_rate_cm_s)
     - Nhận thông tin máy bơm (pump_active, mode, lịch sử bơm gần nhất)
     - Nhận thông báo cảnh báo (recent_alerts của riêng nút này)
     """

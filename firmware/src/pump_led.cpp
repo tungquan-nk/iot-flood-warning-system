@@ -13,8 +13,8 @@ unsigned long g_lastFaultBlinkMs = 0;
 bool g_faultLedPhase = false;
 
 #if defined(NODE_ROLE_FULL)
-ControlMode g_mode = ControlMode::AUTO;
-bool g_pumpActive = false;
+ControlMode g_mode = ControlMode::MANUAL;
+bool g_pumpActive = true;
 PumpHealthState g_health = PumpHealthState::OK;
 uint8_t g_retryCount = 0;
 
@@ -111,7 +111,7 @@ void pumpApplyCommand(const PumpCommand& cmd) {
 }
 
 void pumpUpdate(float waterLevelCm,
-                float drainRateLpm,
+                float levelRateCmPerSec,
                 float pumpOutletFlowLpm,
                 AlertLevel alert,
                 unsigned long nowMs) {
@@ -144,7 +144,7 @@ void pumpUpdate(float waterLevelCm,
   // PumpHealthState::OK in AUTO mode
   if (!g_pumpActive) {
     const bool slowDrainFlood =
-        (waterLevelCm >= PUMP_START_LEVEL_CM) && (drainRateLpm < MIN_DRAIN_FLOW_LPM);
+        (waterLevelCm >= PUMP_START_LEVEL_CM) && (levelRateCmPerSec > -MIN_DRAIN_RATE_CM_S);
     const bool emergencyFlood =
         (alert == AlertLevel::DANGER) || (waterLevelCm >= LEVEL_DANGER_CM);
 

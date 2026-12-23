@@ -175,15 +175,13 @@ def step_and_publish(node: VirtualNode, step: int, interval_sec: float) -> None:
     water_level = round(max(1.5, 10.5 + 7.5 * math.sin(phase)), 2)
     alert_level = compute_alert_level(water_level)
 
-    # Analytical -dh/dt converted to signed L/min (matching firmware TANK_CROSS_SECTION_CM2 = 600)
-    dh_per_min = (7.5 * node.freq_scale * math.cos(phase)) * (60.0 / max(interval_sec, 0.1))
-    if abs(dh_per_min) < 0.5:
-        flow_rate = 0.0
-    else:
-        flow_rate = round((-dh_per_min) * 600.0 / 1000.0, 2)
+    # Analytical +dh/dt in cm/s (> 0 rising, < 0 falling/draining)
+    level_rate = round((7.5 * node.freq_scale * math.cos(phase)) / max(interval_sec, 0.1), 2)
+    if abs(level_rate) < 0.02:
+        level_rate = 0.0
 
     if node.mode == "AUTO":
-        if not node.pump_active and ((water_level >= 12.0 and flow_rate < 0.8) or alert_level == "DANGER"):
+        if not node.pump_active and ((water_level >= 12.0 and level_rate > -0.05) or alert_level == "DANGER"):
             node.pump_active = True
         elif node.pump_active and water_level <= 9.0:
             node.pump_active = False
@@ -191,7 +189,7 @@ def step_and_publish(node: VirtualNode, step: int, interval_sec: float) -> None:
     payload = {
         "node_id": node.node_id,
         "water_level_cm": water_level,
-        "flow_rate_lpm": flow_rate,
+        "level_rate_cm_s": level_rate,
         "pump_active": node.pump_active,
         "alert_level": alert_level,
     }

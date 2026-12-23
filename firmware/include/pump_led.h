@@ -30,7 +30,7 @@ void ledUpdate(AlertLevel alert, bool pumpFaultLocked, unsigned long nowMs);
 void pumpInit();
 void pumpApplyCommand(const PumpCommand& cmd);
 void pumpUpdate(float waterLevelCm,
-                float drainRateLpm,
+                float levelRateCmPerSec,
                 float pumpOutletFlowLpm,
                 AlertLevel alert,
                 unsigned long nowMs);

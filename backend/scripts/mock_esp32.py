@@ -51,11 +51,11 @@ def main():
             if state["mode"] == "AUTO":
                 state["pump_active"] = alert_level in {"WARNING", "DANGER"}
 
-            flow_rate = round(2.4 if state["pump_active"] else 0.35, 2)
+            level_rate = round((9.0 * 0.25 * math.cos(step * 0.25)) / 2.0, 2)
             payload = {
                 "node_id": NODE_ID,
                 "water_level_cm": water_level,
-                "flow_rate_lpm": flow_rate,
+                "level_rate_cm_s": level_rate,
                 "pump_active": state["pump_active"],
                 "alert_level": alert_level,
             }

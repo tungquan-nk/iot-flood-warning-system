@@ -193,14 +193,14 @@ bool mqttPublishTelemetry(const NodeTelemetry& data) {
       status->dirty = true;
     }
   }
-  if (!mqttIsConnected() || !isfinite(data.waterLevelCm) || !isfinite(data.flowRateLpm)) return false;
+  if (!mqttIsConnected() || !isfinite(data.waterLevelCm) || !isfinite(data.levelRateCmPerSec)) return false;
   char topic[TOPIC_SIZE];
   const int len = snprintf(topic, sizeof(topic), "%s/%s/telemetry", MQTT_TOPIC_PREFIX, data.nodeId);
   if (len < 0 || static_cast<size_t>(len) >= sizeof(topic)) return false;
   JsonDocument doc;
   doc["node_id"] = data.nodeId;
   doc["water_level_cm"] = roundf(data.waterLevelCm * 100.0f) / 100.0f;
-  doc["flow_rate_lpm"] = roundf(data.flowRateLpm * 100.0f) / 100.0f;
+  doc["level_rate_cm_s"] = roundf(data.levelRateCmPerSec * 100.0f) / 100.0f;
   doc["pump_active"] = data.pumpActive;
   doc["alert_level"] = alertLevelToStr(data.alertLevel);
   char payload[192];

@@ -50,11 +50,11 @@ void loop() {
   }
 
   const float waterLevelCm = sensorsGetWaterLevelCm();
-  const float drainRateLpm = sensorsGetDrainRateLpm();
+  const float levelRateCmPerSec = sensorsGetLevelRateCmPerSec();
   const float pumpFlowLpm = sensorsGetPumpFlowLpm();
   const AlertLevel alertLevel = sensorsGetAlertLevel();
 
-  pumpUpdate(waterLevelCm, drainRateLpm, pumpFlowLpm, alertLevel, nowMs);
+  pumpUpdate(waterLevelCm, levelRateCmPerSec, pumpFlowLpm, alertLevel, nowMs);
   ledUpdate(alertLevel, pumpIsFaultLocked(), nowMs);
 
   if (nowMs - g_lastTxMs >= g_nextTxIntervalMs) {
@@ -64,15 +64,16 @@ void loop() {
     NodeTelemetry telemetry{};
     snprintf(telemetry.nodeId, sizeof(telemetry.nodeId), "%s", NODE_ID);
     telemetry.waterLevelCm = waterLevelCm;
-    telemetry.flowRateLpm = drainRateLpm;
+    telemetry.levelRateCmPerSec = levelRateCmPerSec;
     telemetry.pumpActive = pumpIsActive();
     telemetry.alertLevel = alertLevel;
 
-    loraSendTelemetry(telemetry);
-    Serial.printf("[NODE1] TX water=%.2fcm (rawDist=%.2fcm) drain=%.2fL/m pumpFlow=%.2fL/m pump=%d health=%s mode=%s alert=%s\n",
+    const bool loraSent = loraSendTelemetry(telemetry);
+    Serial.printf("[NODE1] TX (%s) water=%.2fcm (rawDist=%.2fcm) rate=%+.2fcm/s pumpFlow=%.2fL/m pump=%d health=%s mode=%s alert=%s\n",
+                  loraSent ? "OK" : "FAIL",
                   telemetry.waterLevelCm,
                   sensorsGetRawDistanceCm(),
-                  telemetry.flowRateLpm,
+                  telemetry.levelRateCmPerSec,
                   pumpFlowLpm,
                   telemetry.pumpActive ? 1 : 0,
                   pumpHealthToStr(pumpGetHealthState()),
@@ -120,15 +121,16 @@ void loop() {
     NodeTelemetry telemetry{};
     snprintf(telemetry.nodeId, sizeof(telemetry.nodeId), "%s", NODE_ID);
     telemetry.waterLevelCm = sensorsGetWaterLevelCm();
-    telemetry.flowRateLpm = sensorsGetDrainRateLpm();
+    telemetry.levelRateCmPerSec = sensorsGetLevelRateCmPerSec();
     telemetry.pumpActive = false;
     telemetry.alertLevel = alertLevel;
 
-    loraSendTelemetry(telemetry);
-    Serial.printf("[NODE2] TX water=%.2fcm (rawDist=%.2fcm) drain=%.2fL/m alert=%s\n",
+    const bool loraSent = loraSendTelemetry(telemetry);
+    Serial.printf("[NODE2] TX (%s) water=%.2fcm (rawDist=%.2fcm) rate=%+.2fcm/s alert=%s\n",
+                  loraSent ? "OK" : "FAIL",
                   telemetry.waterLevelCm,
                   sensorsGetRawDistanceCm(),
-                  telemetry.flowRateLpm,
+                  telemetry.levelRateCmPerSec,
                   alertLevelToStr(telemetry.alertLevel));
   }
 }
@@ -169,9 +171,12 @@ TrackedNode* findOrCreateTrackedNode(const char* nodeId) {
 }
 
 void onMqttCommand(const PumpCommand& cmd) {
-  Serial.printf("[GATEWAY] Forward MQTT command -> LoRa: %s mode=%s pump=%s\n",
-                cmd.nodeId, controlModeToStr(cmd.mode), cmd.pumpCommand ? "true" : "false");
-  loraSendCommand(cmd);
+  const bool loraSent = loraSendCommand(cmd);
+  Serial.printf("[GATEWAY] Forward MQTT command -> LoRa (%s): %s mode=%s pump=%s\n",
+                loraSent ? "OK" : "FAIL",
+                cmd.nodeId,
+                controlModeToStr(cmd.mode),
+                cmd.pumpCommand ? "true" : "false");
 }
 
 }  // namespace
@@ -197,11 +202,21 @@ void loop() {
     if (tracked != nullptr) {
       if (!tracked->online) {
         tracked->online = true;
-        mqttPublishNodeStatus(tracked->nodeId, true);
+        const bool statusOk = mqttPublishNodeStatus(tracked->nodeId, true);
+        Serial.printf("[GATEWAY] MQTT PUB status (%s): %s -> online\n",
+                      statusOk ? "SENT" : "FAILED",
+                      tracked->nodeId);
       }
       tracked->lastSeenMs = nowMs;
     }
-    mqttPublishTelemetry(telemetry);
+    const bool telemetryOk = mqttPublishTelemetry(telemetry);
+    Serial.printf("[GATEWAY] MQTT PUB telemetry (%s): node=%s water=%.2fcm rate=%+.2fcm/s pump=%d alert=%s\n",
+                  telemetryOk ? "SENT" : "FAILED",
+                  telemetry.nodeId,
+                  telemetry.waterLevelCm,
+                  telemetry.levelRateCmPerSec,
+                  telemetry.pumpActive ? 1 : 0,
+                  alertLevelToStr(telemetry.alertLevel));
   }
 
   if (nowMs - g_lastTimeoutCheckMs >= 1000UL) {
@@ -210,7 +225,10 @@ void loop() {
       if (g_trackedNodes[i].used && g_trackedNodes[i].online) {
         if (nowMs - g_trackedNodes[i].lastSeenMs > NODE_OFFLINE_TIMEOUT_MS) {
           g_trackedNodes[i].online = false;
-          mqttPublishNodeStatus(g_trackedNodes[i].nodeId, false);
+          const bool statusOk = mqttPublishNodeStatus(g_trackedNodes[i].nodeId, false);
+          Serial.printf("[GATEWAY] MQTT PUB status (%s): %s -> offline\n",
+                        statusOk ? "SENT" : "FAILED",
+                        g_trackedNodes[i].nodeId);
         }
       }
     }

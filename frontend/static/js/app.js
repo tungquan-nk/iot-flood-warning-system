@@ -326,7 +326,7 @@
             yAxisID: "y",
           },
           {
-            label: "Thoát nước (L/min)",
+            label: "Tốc độ thay đổi mực nước (cm/s)",
             data: [],
             borderColor: "#0d9488",
             backgroundColor: "transparent",
@@ -363,8 +363,7 @@
           },
           y1: {
             position: "right",
-            beginAtZero: true,
-            title: { display: true, text: "L/min", color: "#526780", font: { size: 11 } },
+            title: { display: true, text: "cm/s", color: "#526780", font: { size: 11 } },
             grid: { drawOnChartArea: false },
             ticks: { color: "#526780", font: { size: 11 } },
           },
@@ -377,7 +376,7 @@
     if (!chart) return;
     chart.data.labels = state.telemetry.map((t) => formatTime(t.timestamp));
     chart.data.datasets[0].data = state.telemetry.map((t) => t.water_level_cm);
-    chart.data.datasets[1].data = state.telemetry.map((t) => t.flow_rate_lpm);
+    chart.data.datasets[1].data = state.telemetry.map((t) => t.level_rate_cm_s);
     chart.update("none");
   }
 
@@ -397,7 +396,9 @@
     pill.style.color = node.status === "online" ? meta.color : "var(--offline)";
 
     $("detailLevel").textContent = `${Number(node.water_level_cm).toFixed(1)} cm`;
-    $("detailFlow").textContent = `${Number(node.flow_rate_lpm).toFixed(2)} L/min`;
+    const rate = Number(node.level_rate_cm_s ?? 0);
+    const rateSign = rate > 0 ? "+" : "";
+    $("detailFlow").textContent = `${rateSign}${rate.toFixed(2)} cm/s`;
     $("detailPump").textContent = node.pump_active ? "Đang bật" : "Đang tắt";
     $("detailPump").style.color = node.pump_active ? "var(--accent)" : "var(--text)";
     $("detailMode").textContent = `Chế độ: ${node.mode || "AUTO"}`;
@@ -597,7 +598,7 @@
       }
       state.telemetry.push({
         water_level_cm: payload.water_level_cm,
-        flow_rate_lpm: payload.flow_rate_lpm,
+        level_rate_cm_s: payload.level_rate_cm_s,
         pump_active: payload.pump_active,
         alert_level: payload.alert_level,
         timestamp: payload.timestamp,
@@ -615,7 +616,7 @@
       if (idx >= 0) {
         state.nodes[idx].pump_active = payload.pump_active;
         state.nodes[idx].mode = payload.mode;
-        state.nodes[idx].flow_rate_lpm = payload.flow_rate_lpm;
+        state.nodes[idx].level_rate_cm_s = payload.level_rate_cm_s;
         renderSelectedNodeDetail();
       }
     });

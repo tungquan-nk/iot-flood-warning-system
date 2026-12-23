@@ -79,6 +79,12 @@ constexpr unsigned long ULTRASONIC_TIMEOUT_US = 25000UL;
 constexpr uint8_t ULTRASONIC_SAMPLE_COUNT = 5;
 constexpr unsigned long SENSOR_READ_INTERVAL_MS = 250UL;
 
+// Serial debug log for HC-SR04 ultrasonic calibration (set to 0 to silence)
+#ifndef DEBUG_ULTRASONIC_LOG
+#define DEBUG_ULTRASONIC_LOG 1
+#endif
+constexpr unsigned long ULTRASONIC_LOG_INTERVAL_MS = 500UL;
+
 // 1D Kalman Filter tuning for ultrasonic distance
 // TODO [CALIBRATE]: Tune Q and R against real water ripples
 constexpr float KALMAN_PROCESS_NOISE_Q = 0.05f;
@@ -89,14 +95,12 @@ constexpr float KALMAN_MEASUREMENT_NOISE_R = 0.8f;
 constexpr float FLOW_CALIBRATION_FACTOR = 98.0f;
 constexpr unsigned long FLOW_CALC_INTERVAL_MS = 1000UL;
 
-// Drain Rate (dh/dt) via Sliding-Window Linear Regression on Ultrasonic Level
-// flow_rate_lpm = (-dh/dt [cm/min]) * TANK_CROSS_SECTION_CM2 / 1000.0f
-// Signed: > 0 means draining, < 0 means water level rising
-// TODO [CALIBRATE]: Measure physical tank cross-sectional area (cm^2) and ripple deadband
-constexpr float TANK_CROSS_SECTION_CM2 = 600.0f;
-constexpr unsigned long DRAIN_RATE_WINDOW_MS = 5000UL;
-constexpr uint8_t DRAIN_RATE_MAX_SAMPLES = 20;
-constexpr float DRAIN_RATE_DEADBAND_CM_PER_MIN = 0.5f;
+// Water Level Rate of Change (+dh/dt in cm/s) via Sliding-Window Linear Regression
+// Signed: > 0 means water level rising, < 0 means water level falling/draining
+// TODO [CALIBRATE]: Tune ripple deadband for physical tank surface
+constexpr unsigned long LEVEL_RATE_WINDOW_MS = 5000UL;
+constexpr uint8_t LEVEL_RATE_MAX_SAMPLES = 20;
+constexpr float LEVEL_RATE_DEADBAND_CM_S = 0.02f;
 
 // Flood Alert Thresholds (cm)
 // TODO [CALIBRATE]: Adjust warning/danger water levels for physical tank scale
@@ -107,7 +111,9 @@ constexpr float LEVEL_DANGER_CM = 16.0f;
 // TODO [CALIBRATE]: Adjust pump start/stop hysteresis & minimum drain flow rate
 constexpr float PUMP_START_LEVEL_CM = 12.0f;
 constexpr float PUMP_STOP_LEVEL_CM = 9.0f;
-constexpr float MIN_DRAIN_FLOW_LPM = 0.8f;
+// Minimum downward drain speed (cm/s) to consider natural drainage sufficient
+// Pump starts in AUTO if water >= PUMP_START_LEVEL_CM and levelRateCmPerSec > -MIN_DRAIN_RATE_CM_S
+constexpr float MIN_DRAIN_RATE_CM_S = 0.05f;
 
 // Pump Dry-Run / Fault Protection via Pump-Outlet YF-S401 (AUTO mode only)
 // TODO [CALIBRATE]: Tune priming time, minimum healthy pump flow, confirm & retry delays

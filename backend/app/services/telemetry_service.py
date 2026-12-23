@@ -53,12 +53,12 @@ def _emit_node_updates(node: Node, timestamp_iso: str):
         "status": node.status,
         "mode": node.mode,
         "water_level_cm": round(node.water_level_cm, 2),
-        "flow_rate_lpm": round(node.flow_rate_lpm, 2),
+        "level_rate_cm_s": round(node.level_rate_cm_s, 2),
         "pump_active": node.pump_active,
         "alert_level": node.alert_level,
         "timestamp": timestamp_iso,
     }
-    # For users viewing single node details (water level, flow rate, pump status)
+    # For users viewing single node details (water level, level rate, pump status)
     socketio.emit("telemetry_update", detail_payload, room=f"node:{node.node_id}")
     # For users viewing the overall map of nodes
     socketio.emit("map_node_update", detail_payload)
@@ -74,7 +74,7 @@ def process_telemetry(
         return
 
     water_level = round(float(payload["water_level_cm"]), 2)
-    flow_rate = round(float(payload["flow_rate_lpm"]), 2)
+    level_rate = round(float(payload.get("level_rate_cm_s", 0.0)), 2)
     pump_active = bool(payload["pump_active"])
     alert_level = str(payload.get("alert_level", "NORMAL")).upper()
     if alert_level not in VALID_ALERTS:
@@ -89,7 +89,7 @@ def process_telemetry(
 
     node.status = "online"
     node.water_level_cm = water_level
-    node.flow_rate_lpm = flow_rate
+    node.level_rate_cm_s = level_rate
     node.pump_active = pump_active
     node.alert_level = alert_level
     node.last_seen = now
@@ -98,7 +98,7 @@ def process_telemetry(
         TelemetryLog(
             node_id=node_id,
             water_level_cm=water_level,
-            flow_rate_lpm=flow_rate,
+            level_rate_cm_s=level_rate,
             pump_active=pump_active,
             alert_level=alert_level,
             created_at=now,
@@ -135,7 +135,7 @@ def process_telemetry(
     if pump_active != old_pump:
         event_type = "PUMP_ON" if pump_active else "PUMP_OFF"
         state_label = "ĐÃ BẬT" if pump_active else "ĐÃ TẮT"
-        msg = f"[{node.name}] Máy bơm thoát nước {state_label} (lưu lượng {flow_rate} L/phút)."
+        msg = f"[{node.name}] Máy bơm thoát nước {state_label} (tốc độ mực nước {level_rate:+.2f} cm/s)."
         _record_event(node_id, event_type, msg, water_level, pump_active, now)
         socketio.emit(
             "pump_status_update",
@@ -143,7 +143,7 @@ def process_telemetry(
                 "node_id": node_id,
                 "pump_active": pump_active,
                 "mode": node.mode,
-                "flow_rate_lpm": flow_rate,
+                "level_rate_cm_s": level_rate,
                 "timestamp": ts_iso,
             },
             room=f"node:{node_id}",
@@ -153,7 +153,7 @@ def process_telemetry(
             category="pump",
             title=f"Thông tin máy bơm - {node.name}",
             body=msg,
-            data={"node_id": node_id, "pump_active": pump_active, "flow_rate_lpm": flow_rate},
+            data={"node_id": node_id, "pump_active": pump_active, "level_rate_cm_s": level_rate},
         )
 
     _emit_node_updates(node, ts_iso)
@@ -164,11 +164,11 @@ def process_telemetry(
         virtual_nodes = Node.query.filter_by(is_virtual=True).all()
         for vnode in virtual_nodes:
             v_level = max(0.0, round(water_level + random.uniform(-1.5, 1.5), 2))
-            v_flow = max(0.0, round(flow_rate + random.uniform(-0.2, 0.2), 2))
+            v_rate = round(level_rate + random.uniform(-0.02, 0.02), 2)
             v_alert = "DANGER" if v_level >= 16.0 else ("WARNING" if v_level >= 12.0 else "NORMAL")
             vnode.status = "online"
             vnode.water_level_cm = v_level
-            vnode.flow_rate_lpm = v_flow
+            vnode.level_rate_cm_s = v_rate
             vnode.pump_active = pump_active
             vnode.alert_level = v_alert
             vnode.last_seen = now
@@ -177,7 +177,7 @@ def process_telemetry(
                 TelemetryLog(
                     node_id=vnode.node_id,
                     water_level_cm=v_level,
-                    flow_rate_lpm=v_flow,
+                    level_rate_cm_s=v_rate,
                     pump_active=pump_active,
                     alert_level=v_alert,
                     created_at=now,

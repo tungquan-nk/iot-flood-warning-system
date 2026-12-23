@@ -39,11 +39,20 @@ bool sendFramedPacket(const char* body) {
   char frame[LORA_LINE_BUF_SIZE];
   const int written = snprintf(frame, sizeof(frame), "$%s*%02X\n", body, cs);
   if (written <= 0 || static_cast<size_t>(written) >= sizeof(frame)) {
+    Serial.println("[LORA] TX (FAIL): frame buffer overflow");
     return false;
   }
 
-  Serial2.write(reinterpret_cast<const uint8_t*>(frame), static_cast<size_t>(written));
-  return true;
+  const size_t bytesSent =
+      Serial2.write(reinterpret_cast<const uint8_t*>(frame), static_cast<size_t>(written));
+  const bool ok = (bytesSent == static_cast<size_t>(written));
+  Serial.printf("[LORA] TX (%s, %u/%dB): %.*s\n",
+                ok ? "OK" : "FAIL",
+                static_cast<unsigned>(bytesSent),
+                written,
+                written - 1,
+                frame);
+  return ok;
 }
 
 // Reads one complete, checksum-verified frame body (without leading '$' or trailing '*XX').
@@ -142,10 +151,11 @@ bool loraSendTelemetry(const NodeTelemetry& data) {
       body, sizeof(body), "T,%s,%.2f,%.2f,%d,%d",
       data.nodeId,
       static_cast<double>(data.waterLevelCm),
-      static_cast<double>(data.flowRateLpm),
+      static_cast<double>(data.levelRateCmPerSec),
       data.pumpActive ? 1 : 0,
       static_cast<int>(data.alertLevel));
   if (len <= 0 || static_cast<size_t>(len) >= sizeof(body)) {
+    Serial.println("[LORA] TX telemetry (FAIL): payload truncated");
     return false;
   }
   return sendFramedPacket(body);
@@ -171,6 +181,7 @@ bool loraSendCommand(const PumpCommand& cmd) {
       modeChar,
       cmd.pumpCommand ? 1 : 0);
   if (len <= 0 || static_cast<size_t>(len) >= sizeof(body)) {
+    Serial.println("[LORA] TX command (FAIL): payload truncated");
     return false;
   }
   return sendFramedPacket(body);
@@ -191,8 +202,10 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
     g_emitNode1Turn = false;
     const float phase = static_cast<float>(g_mockNode1.step) * 0.15f;
     const float water = 10.5f + 7.5f * sinf(phase);
-    const float dhPerMin = (7.5f * 0.15f * cosf(phase)) * (60.0f / emitCycleSec);
-    const float drainLpm = (-dhPerMin) * TANK_CROSS_SECTION_CM2 / 1000.0f;
+    float rateCmPerSec = (7.5f * 0.15f * cosf(phase)) / emitCycleSec;
+    if (fabsf(rateCmPerSec) < LEVEL_RATE_DEADBAND_CM_S) {
+      rateCmPerSec = 0.0f;
+    }
     g_mockNode1.step++;
 
     AlertLevel alert = AlertLevel::NORMAL;
@@ -204,7 +217,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
 
     if (g_mockNode1.mode == ControlMode::AUTO) {
       if (!g_mockNode1.pumpActive &&
-          ((water >= PUMP_START_LEVEL_CM && drainLpm < MIN_DRAIN_FLOW_LPM) || alert == AlertLevel::DANGER)) {
+          ((water >= PUMP_START_LEVEL_CM && rateCmPerSec > -MIN_DRAIN_RATE_CM_S) || alert == AlertLevel::DANGER)) {
         g_mockNode1.pumpActive = true;
       } else if (g_mockNode1.pumpActive && water <= PUMP_STOP_LEVEL_CM) {
         g_mockNode1.pumpActive = false;
@@ -213,7 +226,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
 
     snprintf(out.nodeId, sizeof(out.nodeId), "%s", "node_01");
     out.waterLevelCm = roundf(water * 100.0f) / 100.0f;
-    out.flowRateLpm = roundf(drainLpm * 100.0f) / 100.0f;
+    out.levelRateCmPerSec = roundf(rateCmPerSec * 100.0f) / 100.0f;
     out.pumpActive = g_mockNode1.pumpActive;
     out.alertLevel = alert;
     return true;
@@ -222,8 +235,10 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
   g_emitNode1Turn = true;
   const float phase2 = static_cast<float>(g_mockNode2Step) * 0.12f + 1.4f;
   const float water = 9.0f + 8.0f * sinf(phase2);
-  const float dhPerMin2 = (8.0f * 0.12f * cosf(phase2)) * (60.0f / emitCycleSec);
-  const float drainLpm2 = (-dhPerMin2) * TANK_CROSS_SECTION_CM2 / 1000.0f;
+  float rateCmPerSec2 = (8.0f * 0.12f * cosf(phase2)) / emitCycleSec;
+  if (fabsf(rateCmPerSec2) < LEVEL_RATE_DEADBAND_CM_S) {
+    rateCmPerSec2 = 0.0f;
+  }
   g_mockNode2Step++;
 
   AlertLevel alert = AlertLevel::NORMAL;
@@ -235,7 +250,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
 
   snprintf(out.nodeId, sizeof(out.nodeId), "%s", "node_02");
   out.waterLevelCm = roundf(water * 100.0f) / 100.0f;
-  out.flowRateLpm = roundf(drainLpm2 * 100.0f) / 100.0f;
+  out.levelRateCmPerSec = roundf(rateCmPerSec2 * 100.0f) / 100.0f;
   out.pumpActive = false;
   out.alertLevel = alert;
   return true;
@@ -260,7 +275,7 @@ bool loraReceiveTelemetry(NodeTelemetry& out) {
 
     snprintf(out.nodeId, sizeof(out.nodeId), "%s", tokNode);
     out.waterLevelCm = strtof(tokWater, nullptr);
-    out.flowRateLpm = strtof(tokFlow, nullptr);
+    out.levelRateCmPerSec = strtof(tokFlow, nullptr);
     out.pumpActive = (atoi(tokPump) != 0);
     out.alertLevel = alertLevelFromInt(atoi(tokAlert));
     return true;

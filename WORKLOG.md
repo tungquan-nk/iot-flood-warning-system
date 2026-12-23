@@ -27,16 +27,16 @@
 
 ### 1.3. Giao thức LoRa E32 (Transparent Mode, gói < 50 byte)
 - **Telemetry (`node_01`/`node_02` -> `gateway_01`):**
-  `$T,<node_id>,<water_level_cm>,<flow_rate_lpm>,<pump_0_1>,<alert_0_1_2>*<XX>\n`
+  `$T,<node_id>,<water_level_cm>,<level_rate_cm_s>,<pump_0_1>,<alert_0_1_2>*<XX>\n`
   *(Checksum `XX` = XOR 2 ký tự HEX viết hoa của phần chuỗi nằm giữa `$` và `*`).*
 - **Command (`gateway_01` -> `node_01`):**
   `$C,<node_id>,<A|M>,<0|1>*<XX>\n`
 - **Chống đụng độ:** `node_01` gửi mỗi `2500ms + jitter(0..150ms)`, `node_02` gửi mỗi `2800ms + jitter(0..250ms)`.
 
-### 1.4. Đo tốc độ thoát nước ($\Delta h / \Delta t$) & Logic điều khiển/bảo vệ Bơm (`node_01`, `node_02`)
-- **Đo tốc độ thoát nước (`flow_rate_lpm`):** Giữ nguyên tên trường trong `docs/data_contract.md`, nhưng cả `node_01` và `node_02` đều tính bằng **hồi quy tuyến tính cửa sổ trượt 5 giây** trên mực nước HC-SR04: `flow_rate_lpm = (-dh/dt [cm/phút]) * TANK_CROSS_SECTION_CM2 / 1000.0` (kèm deadband `0.5 cm/phút`). Giá trị **có dấu**: `> 0` là đang rút/thoát nước, `< 0` là nước đang dâng lên.
-- **`AUTO` & Bảo vệ chạy khô (YF-S401 đầu ra bơm):**
-  - Bật bơm khi `(water_level_cm >= PUMP_START_LEVEL_CM && drain_rate_lpm < MIN_DRAIN_FLOW_LPM)` **HOẶC** `water_level_cm >= LEVEL_DANGER_CM`. Tắt bơm khi `water_level_cm <= PUMP_STOP_LEVEL_CM`.
+### 1.4. Đo tốc độ thay đổi mực nước (`level_rate_cm_s`, `+dh/dt`) & Logic điều khiển/bảo vệ Bơm (`node_01`, `node_02`)
+- **Đo tốc độ thay đổi mực nước (`level_rate_cm_s`, đơn vị `cm/s`):** Thay thế hoàn toàn `flow_rate_lpm` trên MQTT/API/DB/UI (`docs/data_contract.md`). Cả `node_01` và `node_02` đều tính bằng **hồi quy tuyến tính cửa sổ trượt 5 giây** trên mực nước HC-SR04 (bỏ `TANK_CROSS_SECTION_CM2`), deadband `0.02 cm/s`. Quy ước dấu vật lý **`+dh/dt`**: `> 0` là mực nước đang **dâng lên**, `< 0` là mực nước đang **rút xuống**.
+- **`AUTO` & Bảo vệ chạy khô (YF-S401 đầu ra bơm, vẫn đo `L/min` nội bộ):**
+  - Bật bơm khi `(water_level_cm >= PUMP_START_LEVEL_CM && level_rate_cm_s > -MIN_DRAIN_RATE_CM_S)` **HOẶC** `water_level_cm >= LEVEL_DANGER_CM` (`MIN_DRAIN_RATE_CM_S = 0.05f`). Tắt bơm khi `water_level_cm <= PUMP_STOP_LEVEL_CM`.
   - Sau `5s` mồi nước (`PUMP_PRIMING_GRACE_MS`), nếu YF-S401 `< 0.30 L/phút` liên tục `3s` -> tự ngắt bơm, chờ `30s` thử lại tối đa `1` lần. Nếu vẫn lỗi -> **`FAULT_LOCKED`** (tắt cứng relay, LED Đỏ + Vàng nháy luân phiên 250ms; mở khóa khi nhận lệnh MQTT mới hoặc reset ESP32).
 - **`MANUAL`:** Ghi đè trực tiếp theo `pump_command` nhận từ MQTT → LoRa; **chủ động bỏ qua khóa lỗi YF-S401** (và xóa `FAULT_LOCKED`) để tiện mồi nước / test bơm thủ công khi demo.
 
@@ -59,11 +59,11 @@
 
 ### Dành cho Thành viên 4 (Frontend Dashboard & App)
 - [ ] Giao diện bản đồ cần hiển thị mượt **>= 10 marker** (`node_01`..`node_10`) với màu theo `alert_level` và trạng thái `online`/`offline`.
-- [ ] **Hỗ trợ `flow_rate_lpm` có dấu trên Chart.js & thẻ hiển thị:** `flow_rate_lpm > 0` là tốc độ thoát nước, `flow_rate_lpm < 0` là nước đang dâng lên (nhắc bảo đảm trục Y của biểu đồ Chart.js không ép `min: 0` gây cắt đường đồ thị khi nước dâng). Lưu ý `node_02` nay cũng có `flow_rate_lpm` thật từ HC-SR04 (chỉ `pump_active = false`).
+- [x] **Đã đồng bộ `level_rate_cm_s` (cm/s, `+dh/dt`) trên Dashboard:** Thẻ đổi thành *"Tốc độ thay đổi mực nước"* (`cm/s`, hiển thị dấu `+`/`-`), trục `y1` của Chart.js bỏ `beginAtZero: true` để vẽ mượt cả giá trị âm & dương. Lưu ý `node_02` cũng có `level_rate_cm_s` thật từ HC-SR04 (chỉ `pump_active = false`).
 
 ### Dành cho Thành viên 1 (Hiệu chỉnh phần cứng sau)
 - [ ] Gắn cầu phân áp 1kΩ / 2kΩ cho chân `ECHO` HC-SR04 (`GPIO34`) trên `node_01` & `node_02`, lắp cảm biến lưu lượng YF-S401 vào **đầu ra máy bơm** trên `node_01`, và gắn thêm 3 LED (Đỏ `GPIO5`, Vàng `GPIO18`, Xanh `GPIO19` qua trở 330Ω) cho `node_02` (kèm cập nhật sơ đồ `docs/circuit/node-2.ckt` & `node-2.png` nếu cần).
-- [ ] Đo đạc thực tế trên mô hình bể nước và hiệu chỉnh các hằng số `// TODO [CALIBRATE]` trong [firmware/include/config.h](firmware/include/config.h): `TANK_HEIGHT_CM`, `WATER_LEVEL_OFFSET_CM`, `TANK_CROSS_SECTION_CM2`, `DRAIN_RATE_DEADBAND_CM_PER_MIN`, `KALMAN_PROCESS_NOISE_Q`, `KALMAN_MEASUREMENT_NOISE_R`, `FLOW_CALIBRATION_FACTOR`, `PUMP_MIN_HEALTHY_FLOW_LPM`, `PUMP_PRIMING_GRACE_MS`, `PUMP_FAULT_CONFIRM_MS`, `PUMP_RETRY_COOLDOWN_MS`, `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `MIN_DRAIN_FLOW_LPM`, `RELAY_ACTIVE_LOW`.
+- [ ] Đo đạc thực tế trên mô hình bể nước và hiệu chỉnh các hằng số `// TODO [CALIBRATE]` trong [firmware/include/config.h](firmware/include/config.h): `TANK_HEIGHT_CM`, `WATER_LEVEL_OFFSET_CM`, `LEVEL_RATE_DEADBAND_CM_S`, `MIN_DRAIN_RATE_CM_S`, `KALMAN_PROCESS_NOISE_Q`, `KALMAN_MEASUREMENT_NOISE_R`, `FLOW_CALIBRATION_FACTOR`, `PUMP_MIN_HEALTHY_FLOW_LPM`, `PUMP_PRIMING_GRACE_MS`, `PUMP_FAULT_CONFIRM_MS`, `PUMP_RETRY_COOLDOWN_MS`, `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `RELAY_ACTIVE_LOW`.
 
 ---
 
@@ -398,3 +398,56 @@
 - **File thay đổi:** `WORKLOG.md`.
 - **Kiểm chứng đã chạy:** `git diff --check` không báo lỗi khoảng trắng; Git cảnh báo chuyển LF sang CRLF. Không chạy lại build trong phiên chuẩn bị commit; các kết quả build và tích hợp đã thực hiện được ghi ở các mục trước.
 - **Lưu ý / Bàn giao tiếp:** Cấu hình WiFi cục bộ và cache Python vẫn ở working tree, không commit; tiếp tục xử lý node_02 và thử phần cứng thật.
+
+### [2026-12-22 22:05] - [TV1 - Firmware Cảm biến Siêu âm HC-SR04]
+- **Mục tiêu:** Bổ sung log Serial chi tiết để theo dõi giá trị cảm biến siêu âm HC-SR04 phục vụ kiểm tra phần cứng và hiệu chỉnh.
+- **Đã thực hiện:**
+  - Thêm cờ `DEBUG_ULTRASONIC_LOG` (mặc định `1`) và `ULTRASONIC_LOG_INTERVAL_MS = 500UL` vào `firmware/include/config.h`.
+  - Bổ sung `sensorsGetMedianDistanceCm()` và `sensorsGetFilteredDistanceCm()` vào `firmware/include/sensors.h`.
+  - Cập nhật `firmware/src/sensors.cpp` in log định kỳ mỗi 500ms trên Serial `115200`: khoảng cách thô `raw`, sau trung vị `med5`, sau Kalman `kalman`, mực nước `level`, tốc độ thoát nước `drain`, trạng thái `alert`, và cảnh báo `TIMEOUT / out-of-range` kèm bộ đếm chuỗi timeout liên tiếp nếu HC-SR04 mất phản hồi.
+- **File thay đổi:** `firmware/include/config.h`, `firmware/include/sensors.h`, `firmware/src/sensors.cpp`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node1 -e node2` (tại `firmware/`): **2/2 môi trường build thành công** (`node1`, `node2` — exit code 0).
+- **Lưu ý / Bàn giao tiếp:** Khi hiệu chỉnh xong phần cứng muốn tắt bớt log mỗi 500ms, đổi `#define DEBUG_ULTRASONIC_LOG 0` trong `firmware/include/config.h`.
+
+### [2026-12-22 22:42] - [TV1 - Cấu hình Serial Monitor PlatformIO]
+- **Mục tiêu:** Tránh việc mở hoặc tắt Serial Monitor kéo chân `DTR`/`RTS` làm reset hoặc giữ đứng ESP32 DevKit V1.
+- **Đã thực hiện:** Thêm `monitor_rts = 0` và `monitor_dtr = 0` vào `[env]` trong `firmware/platformio.ini`.
+- **File thay đổi:** `firmware/platformio.ini`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run -e node1` (tại `firmware/`): **SUCCESS** (exit code 0).
+- **Lưu ý / Bàn giao tiếp:** Không ảnh hưởng chức năng nạp code (Upload vẫn tự reset nạp bình thường); áp dụng chung cho cả 4 env.
+
+### [2026-12-23 11:00] - [TV1 - Log dữ liệu gửi & trạng thái gửi LoRa/MQTT]
+- **Mục tiêu:** Bổ sung log Serial hiển thị rõ gói dữ liệu thực tế đã gửi đi và kết quả gửi thành công/thất bại trên cả 3 node (`node1`, `node2`, `node3`).
+- **Đã thực hiện:**
+  - Cập nhật `firmware/src/lora_comm.cpp` (`sendFramedPacket`, `loraSendTelemetry`, `loraSendCommand`): kiểm tra số byte `Serial2.write` thực tế so với độ dài khung và in `[LORA] TX (OK|FAIL, X/YB): $...*XX` (kèm báo lỗi nếu tràn buffer/cắt chuỗi).
+  - Cập nhật `firmware/src/main.cpp`:
+    - `node1` & `node2`: bắt kết quả trả về của `loraSendTelemetry(...)` và in `[NODE1] TX (OK|FAIL) ...` / `[NODE2] TX (OK|FAIL) ...`.
+    - `node3` (`gateway_01`): bắt kết quả trả về của `loraSendCommand(...)`, `mqttPublishNodeStatus(...)` (online/offline), và `mqttPublishTelemetry(...)` để in log `[GATEWAY] Forward MQTT command -> LoRa (OK|FAIL)...` và `[GATEWAY] MQTT PUB status/telemetry (SENT|FAILED)...`.
+- **File thay đổi:** `firmware/src/lora_comm.cpp`, `firmware/src/main.cpp`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock` — 0 lỗi).
+- **Lưu ý / Bàn giao tiếp:** Không sửa file thuộc quyền sở hữu TV2 (`firmware/src/mqtt_client.cpp`).
+
+### [2026-12-23 11:32] - [TV1 + Đồng bộ 4 phân hệ - Đổi chỉ số sang `level_rate_cm_s` (cm/s, `+dh/dt`)]
+- **Mục tiêu:** Chuyển hoàn toàn chỉ số *"Thoát nước (`flow_rate_lpm`, L/min)"* sang *"Tốc độ thay đổi mực nước (`level_rate_cm_s`, cm/s)"* theo đúng đạo hàm vật lý `+dh/dt` (dương = nước dâng, âm = nước rút), bỏ hẳn `TANK_CROSS_SECTION_CM2` và `flow_rate_lpm`.
+- **Đã thực hiện:**
+  - **Firmware (TV1 & TV2):**
+    - `firmware/include/config.h`: bỏ `TANK_CROSS_SECTION_CM2`, đổi sang `LEVEL_RATE_WINDOW_MS = 5000UL`, `LEVEL_RATE_MAX_SAMPLES = 20`, `LEVEL_RATE_DEADBAND_CM_S = 0.02f`, `MIN_DRAIN_RATE_CM_S = 0.05f` (giữ nguyên thông tin WiFi/MQTT cục bộ).
+    - `firmware/include/types.h`: đổi `NodeTelemetry::flowRateLpm` -> `levelRateCmPerSec`.
+    - `firmware/include/sensors.h` & `firmware/src/sensors.cpp`: đổi `sensorsGetDrainRateLpm()` -> `sensorsGetLevelRateCmPerSec()` trả trực tiếp `+dh/dt` (cm/s), giữ nguyên `sensorsGetPumpFlowLpm()` (L/min nội bộ đầu ra bơm YF-S401).
+    - `firmware/include/pump_led.h` & `firmware/src/pump_led.cpp`: đổi điều kiện bật bơm `AUTO` sang `waterLevelCm >= PUMP_START_LEVEL_CM && levelRateCmPerSec > -MIN_DRAIN_RATE_CM_S`.
+    - `firmware/src/lora_comm.cpp`, `firmware/src/mqtt_client.cpp`, `firmware/src/main.cpp`: cập nhật payload MQTT `"level_rate_cm_s"`, mock LoRa tính thẳng `+dh/dt` (cm/s) và cập nhật log `rate=%+.2fcm/s`.
+  - **Backend (TV3):**
+    - `backend/app/__init__.py`: thêm `_migrate_schema()` tự động `ALTER TABLE ... RENAME COLUMN flow_rate_lpm TO level_rate_cm_s` cho SQLite cũ khi khởi động.
+    - `backend/app/models.py`, `backend/schema.sql`, `backend/app/services/telemetry_service.py`, `backend/app/routes/nodes_api.py`: đổi hoàn toàn sang `level_rate_cm_s` (không fallback `flow_rate_lpm`), cập nhật thông báo bơm thành `tốc độ mực nước {level_rate:+.2f} cm/s`.
+    - `backend/scripts/mock_nodes_fleet.py` & `backend/scripts/mock_esp32.py`: phát `"level_rate_cm_s"` có dấu `+dh/dt`.
+  - **Frontend (TV4) & Tài liệu:**
+    - `frontend/templates/index.html` & `frontend/static/js/app.js`: đổi nhãn thành *"Tốc độ thay đổi mực nước"* (`cm/s`, hiển thị dấu `+`/`-`), bỏ `beginAtZero: true` trên trục `y1` của Chart.js.
+    - `docs/data_contract.md`, `firmware/README.md`, `WORKLOG.md`: đồng bộ đầy đủ chuẩn mới.
+- **File thay đổi:** `firmware/include/config.h`, `firmware/include/types.h`, `firmware/include/sensors.h`, `firmware/src/sensors.cpp`, `firmware/include/pump_led.h`, `firmware/src/pump_led.cpp`, `firmware/src/lora_comm.cpp`, `firmware/src/mqtt_client.cpp`, `firmware/src/main.cpp`, `firmware/README.md`, `backend/app/__init__.py`, `backend/app/models.py`, `backend/schema.sql`, `backend/app/services/telemetry_service.py`, `backend/app/routes/nodes_api.py`, `backend/scripts/mock_nodes_fleet.py`, `backend/scripts/mock_esp32.py`, `frontend/templates/index.html`, `frontend/static/js/app.js`, `docs/data_contract.md`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1`, `node2`, `node3`, `node3_mock`, exit code `0`).
+  - `python -m py_compile` trên cả 6 file Python Backend đã sửa: **exit code `0`**.
+  - `node --check frontend/static/js/app.js`: **exit code `0`**.
+  - Test migration SQLite in-memory (SQLite `3.50.4`): đổi tên cột `flow_rate_lpm` → `level_rate_cm_s` bảo toàn nguyên vẹn dữ liệu trên cả `nodes` và `telemetry_logs`.
+  - Quét `Select-String` toàn repo: chỉ còn `flow_rate_lpm` ở đúng 2 dòng migration trong `backend/app/__init__.py`, và `L/min`/`L/m` chỉ còn ở phần bảo vệ đầu ra bơm YF-S401 nội bộ.
+- **Lưu ý / Bàn giao tiếp:** Khi pull code mới, TV2/TV3/TV4 lưu ý nạp lại firmware cả 3 node và khởi động lại Backend để auto-migration nâng cấp DB SQLite cục bộ. Không commit thông tin WiFi cá nhân trong `config.h`.

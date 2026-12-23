@@ -47,18 +47,23 @@ float g_sampleBuffer[ULTRASONIC_SAMPLE_COUNT] = {0.0f};
 uint8_t g_sampleIndex = 0;
 uint8_t g_sampleFilled = 0;
 
-LevelSample g_levelHistory[DRAIN_RATE_MAX_SAMPLES] = {};
+LevelSample g_levelHistory[LEVEL_RATE_MAX_SAMPLES] = {};
 uint8_t g_historyHead = 0;
 uint8_t g_historyCount = 0;
 
 float g_rawDistanceCm = TANK_HEIGHT_CM;
+float g_medianDistanceCm = TANK_HEIGHT_CM;
+float g_filteredDistanceCm = TANK_HEIGHT_CM;
 float g_waterLevelCm = 0.0f;
-float g_drainRateLpm = 0.0f;
+float g_levelRateCmPerSec = 0.0f;
 float g_pumpFlowLpm = 0.0f;
 AlertLevel g_alertLevel = AlertLevel::NORMAL;
+bool g_lastPingValid = false;
+uint32_t g_ultrasonicTimeoutStreak = 0;
 
 unsigned long g_lastSensorReadMs = 0;
 unsigned long g_lastFlowCalcMs = 0;
+unsigned long g_lastUltrasonicLogMs = 0;
 
 #if defined(NODE_ROLE_FULL) && !USE_MOCK_SENSORS
 volatile uint32_t g_flowPulseCount = 0;
@@ -109,13 +114,13 @@ float computeMedianValid(const float* buf, uint8_t count) {
   return valid[validCount / 2];
 }
 
-float computeDrainRateLpm(unsigned long nowMs) {
+float computeLevelRateCmPerSec(unsigned long nowMs) {
   if (g_historyCount < 4) {
     return 0.0f;
   }
 
   const uint8_t startIdx =
-      (g_historyHead + DRAIN_RATE_MAX_SAMPLES - g_historyCount) % DRAIN_RATE_MAX_SAMPLES;
+      (g_historyHead + LEVEL_RATE_MAX_SAMPLES - g_historyCount) % LEVEL_RATE_MAX_SAMPLES;
 
   bool hasT0 = false;
   unsigned long t0Ms = 0;
@@ -127,9 +132,9 @@ float computeDrainRateLpm(unsigned long nowMs) {
   double sumTH = 0.0;
 
   for (uint8_t i = 0; i < g_historyCount; ++i) {
-    const uint8_t idx = (startIdx + i) % DRAIN_RATE_MAX_SAMPLES;
+    const uint8_t idx = (startIdx + i) % LEVEL_RATE_MAX_SAMPLES;
     const LevelSample& s = g_levelHistory[idx];
-    if (nowMs - s.tsMs > DRAIN_RATE_WINDOW_MS) {
+    if (nowMs - s.tsMs > LEVEL_RATE_WINDOW_MS) {
       continue;
     }
     if (!hasT0) {
@@ -157,23 +162,22 @@ float computeDrainRateLpm(unsigned long nowMs) {
     return 0.0f;
   }
 
-  const double slopeCmPerSec = (nd * sumTH - sumT * sumH) / denom;
-  const float dhPerMin = static_cast<float>(slopeCmPerSec * 60.0);
-  if (fabsf(dhPerMin) < DRAIN_RATE_DEADBAND_CM_PER_MIN) {
+  const float slopeCmPerSec = static_cast<float>((nd * sumTH - sumT * sumH) / denom);
+  if (fabsf(slopeCmPerSec) < LEVEL_RATE_DEADBAND_CM_S) {
     return 0.0f;
   }
 
-  // Positive = water draining (-dh/dt > 0), Negative = water rising (-dh/dt < 0)
-  return (-dhPerMin) * TANK_CROSS_SECTION_CM2 / 1000.0f;
+  // Positive = water level rising (+dh/dt > 0), Negative = water level falling/draining (-dh/dt < 0)
+  return slopeCmPerSec;
 }
 
 void recordLevelSample(unsigned long nowMs, float levelCm) {
   g_levelHistory[g_historyHead] = {nowMs, levelCm};
-  g_historyHead = (g_historyHead + 1) % DRAIN_RATE_MAX_SAMPLES;
-  if (g_historyCount < DRAIN_RATE_MAX_SAMPLES) {
+  g_historyHead = (g_historyHead + 1) % LEVEL_RATE_MAX_SAMPLES;
+  if (g_historyCount < LEVEL_RATE_MAX_SAMPLES) {
     g_historyCount++;
   }
-  g_drainRateLpm = computeDrainRateLpm(nowMs);
+  g_levelRateCmPerSec = computeLevelRateCmPerSec(nowMs);
 }
 
 float pingUltrasonicCm() {
@@ -210,6 +214,35 @@ void sensorsInit() {
 
   g_lastSensorReadMs = millis();
   g_lastFlowCalcMs = g_lastSensorReadMs;
+  g_lastUltrasonicLogMs = g_lastSensorReadMs;
+}
+
+static void logUltrasonicState(unsigned long nowMs) {
+#if DEBUG_ULTRASONIC_LOG
+  if (nowMs - g_lastUltrasonicLogMs < ULTRASONIC_LOG_INTERVAL_MS) {
+    return;
+  }
+  g_lastUltrasonicLogMs = nowMs;
+
+  if (!g_lastPingValid) {
+    Serial.printf("[%s][HC-SR04] TIMEOUT / out-of-range (streak=%lu) | lastLevel=%.2fcm\n",
+                  NODE_ID,
+                  static_cast<unsigned long>(g_ultrasonicTimeoutStreak),
+                  g_waterLevelCm);
+    return;
+  }
+
+  Serial.printf("[%s][HC-SR04] raw=%.2fcm | med5=%.2fcm | kalman=%.2fcm | level=%.2fcm | rate=%+.2fcm/s | alert=%s\n",
+                NODE_ID,
+                g_rawDistanceCm,
+                g_medianDistanceCm,
+                g_filteredDistanceCm,
+                g_waterLevelCm,
+                g_levelRateCmPerSec,
+                alertLevelToStr(g_alertLevel));
+#else
+  (void)nowMs;
+#endif
 }
 
 void sensorsUpdate(unsigned long nowMs) {
@@ -220,6 +253,10 @@ void sensorsUpdate(unsigned long nowMs) {
     const float level = 11.5f + 7.5f * sinf(phase);
     g_waterLevelCm = constrain(level, 0.0f, TANK_HEIGHT_CM);
     g_rawDistanceCm = TANK_HEIGHT_CM - g_waterLevelCm;
+    g_medianDistanceCm = g_rawDistanceCm;
+    g_filteredDistanceCm = g_rawDistanceCm;
+    g_lastPingValid = true;
+    g_ultrasonicTimeoutStreak = 0;
     g_alertLevel = evaluateAlertLevel(g_waterLevelCm);
     recordLevelSample(nowMs, g_waterLevelCm);
 
@@ -229,12 +266,15 @@ void sensorsUpdate(unsigned long nowMs) {
     g_pumpFlowLpm = 0.0f;
 #endif
   }
+  logUltrasonicState(nowMs);
 #else
   if (nowMs - g_lastSensorReadMs >= SENSOR_READ_INTERVAL_MS) {
     g_lastSensorReadMs = nowMs;
 
     const float dist = pingUltrasonicCm();
     if (dist > 0.0f && dist < 400.0f) {
+      g_lastPingValid = true;
+      g_ultrasonicTimeoutStreak = 0;
       g_rawDistanceCm = dist;
       g_sampleBuffer[g_sampleIndex] = dist;
       g_sampleIndex = (g_sampleIndex + 1) % ULTRASONIC_SAMPLE_COUNT;
@@ -244,14 +284,21 @@ void sensorsUpdate(unsigned long nowMs) {
 
       const float medianDist = computeMedianValid(g_sampleBuffer, g_sampleFilled);
       if (medianDist > 0.0f) {
+        g_medianDistanceCm = medianDist;
         const float filteredDist = g_distanceFilter.update(medianDist);
+        g_filteredDistanceCm = filteredDist;
         const float level = TANK_HEIGHT_CM - filteredDist + WATER_LEVEL_OFFSET_CM;
         g_waterLevelCm = constrain(level, 0.0f, TANK_HEIGHT_CM);
         g_alertLevel = evaluateAlertLevel(g_waterLevelCm);
         recordLevelSample(nowMs, g_waterLevelCm);
       }
+    } else {
+      g_lastPingValid = false;
+      g_ultrasonicTimeoutStreak++;
     }
   }
+
+  logUltrasonicState(nowMs);
 
 #if defined(NODE_ROLE_FULL)
   const unsigned long elapsedMs = nowMs - g_lastFlowCalcMs;
@@ -280,8 +327,16 @@ float sensorsGetRawDistanceCm() {
   return g_rawDistanceCm;
 }
 
-float sensorsGetDrainRateLpm() {
-  return g_drainRateLpm;
+float sensorsGetMedianDistanceCm() {
+  return g_medianDistanceCm;
+}
+
+float sensorsGetFilteredDistanceCm() {
+  return g_filteredDistanceCm;
+}
+
+float sensorsGetLevelRateCmPerSec() {
+  return g_levelRateCmPerSec;
 }
 
 float sensorsGetPumpFlowLpm() {

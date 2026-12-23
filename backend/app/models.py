@@ -62,7 +62,7 @@ class Node(db.Model):
     status = db.Column(db.String(16), nullable=False, default="offline")
     mode = db.Column(db.String(16), nullable=False, default="AUTO")
     water_level_cm = db.Column(db.Float, nullable=False, default=0.0)
-    flow_rate_lpm = db.Column(db.Float, nullable=False, default=0.0)
+    level_rate_cm_s = db.Column(db.Float, nullable=False, default=0.0)
     pump_active = db.Column(db.Boolean, nullable=False, default=False)
     alert_level = db.Column(db.String(16), nullable=False, default="NORMAL")
     last_seen = db.Column(db.DateTime(timezone=True), nullable=True)
@@ -90,7 +90,7 @@ class Node(db.Model):
             "status": self.status,
             "mode": self.mode,
             "water_level_cm": round(self.water_level_cm, 2),
-            "flow_rate_lpm": round(self.flow_rate_lpm, 2),
+            "level_rate_cm_s": round(self.level_rate_cm_s, 2),
             "pump_active": self.pump_active,
             "alert_level": self.alert_level,
             "is_subscribed": is_sub,
@@ -138,7 +138,7 @@ class TelemetryLog(db.Model):
         db.String(32), db.ForeignKey("nodes.node_id", ondelete="CASCADE"), nullable=False
     )
     water_level_cm = db.Column(db.Float, nullable=False)
-    flow_rate_lpm = db.Column(db.Float, nullable=False)
+    level_rate_cm_s = db.Column(db.Float, nullable=False)
     pump_active = db.Column(db.Boolean, nullable=False)
     alert_level = db.Column(db.String(16), nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now, index=True)
@@ -148,7 +148,7 @@ class TelemetryLog(db.Model):
             "id": self.id,
             "node_id": self.node_id,
             "water_level_cm": round(self.water_level_cm, 2),
-            "flow_rate_lpm": round(self.flow_rate_lpm, 2),
+            "level_rate_cm_s": round(self.level_rate_cm_s, 2),
             "pump_active": self.pump_active,
             "alert_level": self.alert_level,
             "timestamp": to_iso_utc(self.created_at),

@@ -62,8 +62,8 @@ pio run -e node3 -t upload
 
 Toàn bộ hằng số cần hiệu chỉnh đều gom tại mục `4` trong `firmware/include/config.h` kèm thẻ `// TODO [CALIBRATE]`:
 - `TANK_HEIGHT_CM` & `WATER_LEVEL_OFFSET_CM`: đo chiều cao gắn cảm biến HC-SR04 so với đáy bể.
-- `TANK_CROSS_SECTION_CM2` & `DRAIN_RATE_DEADBAND_CM_PER_MIN`: đo tiết diện mặt thoáng bể ($\text{cm}^2$) để quy đổi $-\Delta h/\Delta t$ ra `flow_rate_lpm` có dấu (`> 0` thoát nước, `< 0` nước dâng) trên cả `node_01` & `node_02`.
+- `LEVEL_RATE_DEADBAND_CM_S` & `MIN_DRAIN_RATE_CM_S`: tinh chỉnh ngưỡng lọc gợn sóng (`0.02 cm/s`) và tốc độ rút tối thiểu (`0.05 cm/s`) để quyết định bật bơm `AUTO`; chỉ số `level_rate_cm_s` tính theo `+dh/dt` (`> 0` nước dâng, `< 0` nước rút) trên cả `node_01` & `node_02`.
 - `KALMAN_PROCESS_NOISE_Q` & `KALMAN_MEASUREMENT_NOISE_R`: tinh chỉnh độ mượt khi mặt nước gợn sóng.
 - `FLOW_CALIBRATION_FACTOR`: cân chỉnh hệ số xung YF-S401 (`F = 98 * Q` mặc định) tại đầu ra máy bơm.
 - `PUMP_MIN_HEALTHY_FLOW_LPM`, `PUMP_PRIMING_GRACE_MS`, `PUMP_FAULT_CONFIRM_MS`, `PUMP_RETRY_COOLDOWN_MS`: tinh chỉnh thời gian mồi nước và ngưỡng ngắt bảo vệ chạy khô trong chế độ `AUTO`.
-- `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `MIN_DRAIN_FLOW_LPM`, `RELAY_ACTIVE_LOW`.
+- `LEVEL_WARNING_CM`, `LEVEL_DANGER_CM`, `PUMP_START_LEVEL_CM`, `PUMP_STOP_LEVEL_CM`, `RELAY_ACTIVE_LOW`.

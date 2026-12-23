@@ -18,7 +18,7 @@ enum class ControlMode : uint8_t {
 struct NodeTelemetry {
   char nodeId[16];
   float waterLevelCm;
-  float flowRateLpm;
+  float levelRateCmPerSec;
   bool pumpActive;
   AlertLevel alertLevel;
 };

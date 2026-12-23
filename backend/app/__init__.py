@@ -3,6 +3,7 @@ from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO, join_room, leave_room
 from flask_cors import CORS
+from sqlalchemy import inspect, text
 from app.config import Config
 
 db = SQLAlchemy()
@@ -21,6 +22,23 @@ def handle_leave_node(data):
     node_id = (data or {}).get("node_id")
     if node_id:
         leave_room(f"node:{node_id}")
+
+
+def _migrate_schema():
+    inspector = inspect(db.engine)
+    existing_tables = set(inspector.get_table_names())
+    for table_name in ("nodes", "telemetry_logs"):
+        if table_name not in existing_tables:
+            continue
+        columns = {col["name"] for col in inspector.get_columns(table_name)}
+        if "flow_rate_lpm" in columns and "level_rate_cm_s" not in columns:
+            with db.engine.begin() as conn:
+                conn.execute(
+                    text(
+                        f"ALTER TABLE {table_name} "
+                        "RENAME COLUMN flow_rate_lpm TO level_rate_cm_s"
+                    )
+                )
 
 
 def _seed_initial_nodes():
@@ -96,6 +114,7 @@ def create_app(config_class=Config, start_mqtt=True):
     app.register_blueprint(alerts_bp)
 
     with app.app_context():
+        _migrate_schema()
         db.create_all()
         _seed_initial_nodes()
 
