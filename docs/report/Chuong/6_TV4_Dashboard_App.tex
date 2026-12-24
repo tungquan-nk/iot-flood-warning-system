@@ -1,0 +1,109 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ==============================================================================
+% CHƯƠNG 6: PHÂN HỆ DASHBOARD GIÁM SÁT VÀ ỨNG DỤNG CẢNH BÁO
+% Phụ trách độc lập: Thành viên 4 (TV4)
+% Cập nhật đồng bộ theo WORKLOG.md & docs/data_contract.md (24/12/2026)
+% File code liên quan trong repo iot-flood-warning-system:
+%   - frontend/README.md
+%   - frontend/templates/index.html
+%   - frontend/static/css/
+%   - frontend/static/js/app.js
+%   - frontend/notifications/
+% ==============================================================================
+
+\section{Phạm vi công việc và đóng góp cá nhân}
+\label{sec:tv4_contribution}
+% TODO [TV4][Cốt lõi]: Viết 1 đoạn ngắn tóm tắt phần việc cá nhân TV4 đã trực tiếp thực hiện:
+% - Thiết kế bộ nhận diện, wireframe và giao diện responsive (desktop & mobile) cho Web Dashboard.
+% - Tích hợp bản đồ số hiển thị >= 10 marker (node_01..node_10), biểu đồ Chart.js trục kép (water_level_cm 1 chữ số thập phân & level_rate_cm_s có dấu +dh/dt).
+% - Kết nối REST API + Socket.IO real-time, giao diện đăng nhập/theo dõi nút, điều khiển bơm AUTO/MANUAL và tích hợp Push Notification FCM.
+
+\section{Công nghệ giao diện và thư viện sử dụng}
+\label{sec:tv4_tech}
+% TODO [TV4][Cốt lõi]:
+% - HTML5, CSS3, JavaScript (ES6+), thiết kế responsive cho điện thoại và máy tính.
+% - Thư viện bản đồ (Leaflet.js / OpenStreetMap) ghim marker theo tọa độ latitude/longitude.
+% - Chart.js vẽ đồ thị mực nước và tốc độ thay đổi mực nước theo thời gian thực.
+% - Socket.IO Client nhận cập nhật thời gian thực từ Flask-SocketIO.
+% - Firebase SDK (Cloud Messaging) phục vụ đăng ký token và nhận thông báo đẩy khẩn cấp.
+
+\section{Thiết kế giao diện người dùng (UI/UX)}
+\label{sec:tv4_design}
+
+\subsection{Bộ nhận diện, bảng màu, font chữ và bố cục responsive}
+\label{subsec:tv4_theme}
+% TODO [TV4][Cốt lõi]:
+% - Nêu bảng màu chủ đạo, font chữ và bố cục trên màn hình mobile/desktop.
+% - Quy ước mã màu trạng thái trên bản đồ & thẻ chi tiết (đồng bộ với 3 LED đơn của TV1 trên sa bàn): Xanh (NORMAL), Vàng/Cam (WARNING), Đỏ (DANGER), Xám (offline).
+
+\subsection{Wireframe các màn hình chức năng chính}
+\label{subsec:tv4_wireframe}
+% TODO [TV4][Cốt lõi]: Chèn wireframe/mockup cho các màn hình phục vụ 8 Use Case trong docs/data_contract.md:
+% 1) Màn hình Bản đồ các nút (hiển thị mượt >= 10 marker, trạng thái online/offline, bộ lọc và nút theo dõi).
+% 2) Màn hình Chi tiết một nút (mực nước water_level_cm, thẻ "Tốc độ thay đổi mực nước" level_rate_cm_s có dấu +/-, biểu đồ 30 điểm, nút điều khiển bơm AUTO/MANUAL, danh sách recent_alerts).
+% 3) Màn hình Đăng ký / Đăng nhập & Quản lý nút đang theo dõi.
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.85\textwidth]{Hinhve/tv4_wireframe.png}
+%    \caption{Thiết kế wireframe các màn hình chính của Dashboard}
+%    \label{fig:tv4_wireframe}
+%\end{figure}
+
+\section{Triển khai kết nối thời gian thực và thông báo khẩn cấp}
+\label{sec:tv4_impl}
+
+\subsection{Tích hợp REST API, bản đồ $\ge 10$ nút và Chart.js qua Socket.IO}
+\label{subsec:tv4_realtime_charts}
+% TODO [TV4][Cốt lõi]:
+% - Trình bày luồng gọi GET /api/nodes để vẽ >= 10 marker (node_01..node_10) và GET /api/nodes/<node_id>?limit=30 khi mở chi tiết nút.
+% - Mô tả đồng bộ định dạng 24/12 trong frontend/static/js/app.js:
+%   + Hiển thị water_level_cm với .toFixed(1) (1 chữ số thập phân) trên tooltip bản đồ, danh sách nút, thẻ detailLevel và tooltip Chart.js.
+%   + Hiển thị level_rate_cm_s (cm/s, +dh/dt) kèm dấu +/- và 2 chữ số thập phân; trục y1 của Chart.js bỏ beginAtZero: true để vẽ mượt cả giá trị âm (nước rút) và dương (nước dâng).
+% - Mô tả lắng nghe sự kiện Socket.IO: map_node_update, join_node / leave_node, telemetry_update, pump_status_update, new_alert, node_status và command_ack khi gửi POST /api/nodes/<node_id>/command.
+
+\subsection{Tích hợp thông báo đẩy khẩn cấp (Firebase Cloud Messaging)}
+\label{subsec:tv4_fcm}
+% TODO [TV4][Mở rộng / Sau khi cấu hình Firebase]:
+% - Mô tả luồng xin quyền thông báo, lấy FCM token gửi qua POST /api/devices/fcm-token (kèm Bearer Token nếu đã đăng nhập).
+% - Xử lý Service Worker (frontend/notifications/) hiển thị thông báo phân biệt category="alert" (cảnh báo ngập) và category="pump" (bật/tắt máy bơm).
+
+\section{Kiểm thử phân hệ và hình ảnh sản phẩm}
+\label{sec:tv4_testing}
+% TODO [TV4][Cốt lõi]:
+% - Chụp ảnh màn hình Dashboard thực tế trên Desktop và Mobile khi kết nối tới Docker Backend (http://localhost:5000/) chạy kèm mock_nodes_fleet.py (>= 10 marker) và/hoặc 2 node thật.
+% - Kiểm chứng cú pháp JS (node --check frontend/static/js/app.js) và độ mượt biểu đồ âm/dương Chart.js.
+% - Copy ảnh vào Hinhve/ rồi bỏ comment dưới đây:
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.92\textwidth]{Hinhve/tv4_dashboard_desktop.png}
+%    \caption{Giao diện Dashboard giám sát $\ge 10$ điểm ngập và biểu đồ +dh/dt trên máy tính}
+%    \label{fig:tv4_dashboard_desktop}
+%\end{figure}
+%
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.45\textwidth]{Hinhve/tv4_dashboard_mobile.png}
+%    \caption{Giao diện Dashboard responsive và thông báo đẩy FCM trên thiết bị di động}
+%    \label{fig:tv4_dashboard_mobile}
+%\end{figure}
+
+\section{Ứng dụng công cụ AI trong phân hệ}
+\label{sec:tv4_ai}
+% TODO [TV4][Cốt lõi]: Điền tên công cụ AI thực tế TV4 đã dùng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{3.4cm}|p{2.3cm}|p{4.3cm}|p{4.4cm}|}
+\hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV4 tự thực hiện \& kiểm chứng} \\ \hline
+Thiết kế UI Dashboard, bản đồ Leaflet \& Chart.js +dh/dt & [Điền công cụ AI] & [Hỗ trợ layout responsive, cấu hình Chart.js trục âm/dương và Socket.IO client] & [Kiểm thử hiển thị 10 marker, đối chiếu giá trị với API và kiểm tra trên mobile] \\ \hline
+Tích hợp Push Notification FCM & [Điền công cụ AI] & [Hỗ trợ cấu trúc Service Worker và gọi API đăng ký token] & [Đăng ký dự án Firebase và kiểm thử nhận thông báo trên thiết bị thật] \\ \hline
+\end{tabular}%
+}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV4}
+\label{tab:tv4_ai_usage}
+\end{table}
+
+\end{document}

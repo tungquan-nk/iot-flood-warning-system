@@ -1,0 +1,125 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ==============================================================================
+% CHƯƠNG 2: KIẾN TRÚC TỔNG THỂ VÀ HỢP ĐỒNG DỮ LIỆU (DATA CONTRACT)
+% Phụ trách: Cả nhóm (Chủ trì: Nhóm trưởng phối hợp TV1, TV2 & TV3)
+% Vai trò: "Xương sống" liên kết 4 phân hệ. Các chương TV1-TV4 tham chiếu về
+%          chương này để tránh lặp lại kiến trúc chung hoặc sai lệch định dạng.
+% Nguồn đối chiếu trong repo: docs/architecture.md, docs/data_contract.md, WORKLOG.md (24/12/2026)
+% ==============================================================================
+
+\section{Kiến trúc tổng thể hệ thống 4 lớp}
+\label{sec:arch_overview}
+% TODO [Chung][Cốt lõi]:
+% 1. Vẽ sơ đồ kiến trúc 4 lớp (lưu vào Hinhve/chung_kien_truc_4lop.png) dựa trên docs/architecture.md và giải thích vai trò từng lớp:
+%    - Lớp Thiết bị (Perception/Edge): node_01 (HC-SR04, YF-S401 đầu ra bơm, Relay 5V, 3 LED đơn, LoRa E32) và node_02 (HC-SR04, 3 LED đơn, LoRa E32) dùng vi điều khiển ESP32 DOIT DevKit V1.
+%    - Lớp Mạng & Gateway: Liên kết LoRa E32-TTL-100 Transparent Mode (UART2 9600-8N1) -> gateway_01 (ESP32 node3) -> WiFi/MQTT qua Eclipse Mosquitto 2.0 (TCP 1883). Đội node giả lập node_03..node_10 kết nối trực tiếp MQTT Broker.
+%    - Lớp Xử lý & Lưu trữ (Backend): Python Flask 3.0.3, Flask-SQLAlchemy (SQLite), Flask-SocketIO 5.3.6, paho-mqtt 2.1.0, firebase-admin 6.5.0 đóng gói qua Docker Compose.
+%    - Lớp Ứng dụng (Application): Mobile Web Dashboard (Leaflet + Chart.js + Socket.IO Client) và Push Notification qua FCM.
+% 2. Lưu ý: Giới thiệu ngắn gọn vi điều khiển ESP32 DOIT DevKit V1 tại đây để TV1 và TV2 không viết trùng lặp ở Chương 3 và Chương 4.
+
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.92\textwidth]{Hinhve/chung_kien_truc_4lop.png}
+%    \caption{Kiến trúc tổng thể 4 lớp của hệ thống IoT Giám sát và Cảnh báo ngập lụt}
+%    \label{fig:arch_4layer}
+%\end{figure}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|p{5.5cm}|l|}
+\hline
+\textbf{Định danh nút} & \textbf{Loại / Env} & \textbf{Thành phần \& vai trò chính} & \textbf{Kênh truyền} \\ \hline
+node\_01 & Vật lý (node1) & Hầm chui: HC-SR04, YF-S401 (đầu ra bơm), Relay 5V/Bơm, 3 LED đơn, LoRa E32 & LoRa $\leftrightarrow$ gateway\_01 \\ \hline
+node\_02 & Vật lý (node2) & Đường trên: HC-SR04, 3 LED đơn, LoRa E32 (pump\_active=false) & LoRa $\leftrightarrow$ gateway\_01 \\ \hline
+gateway\_01 & Vật lý (node3 / node3\_mock) & Gateway trung gian LoRa E32 $\leftrightarrow$ WiFi/MQTT & LoRa \& MQTT \\ \hline
+node\_03..node\_10 & Giả lập (mock\_nodes\_fleet.py) & Mở rộng bản đồ lên $\ge 10$ điểm ngập độc lập tại Hà Nội & MQTT trực tiếp \\ \hline
+\end{tabular}%
+}
+\caption{Vai trò các nút vật lý và đội nút giả lập trong hệ thống}
+\label{tab:node_roles}
+\end{table}
+
+\section{Luồng dữ liệu End-to-End}
+\label{sec:arch_dataflow}
+% TODO [Chung][Cốt lõi]: Vẽ Sequence Diagram hoặc lưu đồ và giải thích 2 luồng chính theo docs/architecture.md:
+% 1. Luồng Telemetry: node_01/node_02 đo mực nước & +dh/dt -> đóng gói $T qua LoRa -> gateway_01 -> MQTT /telemetry -> Mosquitto -> Flask telemetry_service -> cập nhật Node, ghi TelemetryLog & AlertLog -> emit Socket.IO -> gửi Push FCM.
+% 2. Luồng Điều khiển bơm: Dashboard -> POST /api/nodes/<node_id>/command -> Flask publish MQTT /command (QoS 1) & emit command_ack -> gateway_01 parse JSON -> đóng gói $C qua LoRa -> node_01 áp dụng AUTO/MANUAL (MANUAL xóa khóa FAULT_LOCKED).
+
+\section{Hợp đồng dữ liệu (Data Contract)}
+\label{sec:arch_contract}
+% TODO [Chung][Cốt lõi]: Toàn bộ mục này bám sát docs/data_contract.md và WORKLOG.md để đảm bảo 4 thành viên thống nhất tuyệt đối về giao tiếp.
+
+\subsection{Giao thức truyền thông LoRa E32 giữa Node cảm biến và Gateway}
+\label{subsec:contract_lora}
+% TODO [TV1 + TV2][Cốt lõi]: Giải thích chế độ Transparent Mode (M0=LOW, M1=LOW, UART2 9600-8N1), thuật toán checksum XOR 2 ký tự HEX viết hoa nằm giữa '$' và '*', và cơ chế gửi lệch pha + jitter để chống đụng độ trên kênh chung.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{7.2cm}|p{4.8cm}|}
+\hline
+\textbf{Chiều truyền} & \textbf{Khung bản tin ASCII (< 50 byte)} & \textbf{Chu kỳ / Ghi chú} \\ \hline
+Telemetry (node\_01/02 $\rightarrow$ gateway\_01) & \$T,<node\_id>,<water\_level\_cm>,<level\_rate\_cm\_s>,<pump\_0\_1>,<alert\_0\_1\_2>*<XX> & node\_01: 2500\,ms + jitter(0..150\,ms); node\_02: 2800\,ms + jitter(0..250\,ms) \\ \hline
+Command (gateway\_01 $\rightarrow$ node\_01) & \$C,<node\_id>,<A|M>,<0|1>*<XX> & Gửi theo sự kiện khi Backend publish lệnh MQTT \\ \hline
+\end{tabular}%
+}
+\caption{Đặc tả khung bản tin LoRa E32 (Transparent Mode, checksum XOR)}
+\label{tab:lora_frames}
+\end{table}
+
+\subsection{Giao tiếp Gateway (ESP32) -- MQTT Broker -- Backend}
+\label{subsec:contract_mqtt}
+% TODO [TV2 + TV3][Cốt lõi]: Đính kèm mẫu JSON payload chuẩn bằng môi trường lstlisting (ngôn ngữ JSON/JavaScript) theo docs/data_contract.md mục 2; lưu ý chuẩn hóa water_level_cm làm tròn 1 chữ số thập phân và level_rate_cm_s có dấu (+dh/dt, 2 chữ số thập phân).
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{5.2cm}|c|p{5.5cm}|}
+\hline
+\textbf{Luồng dữ liệu} & \textbf{MQTT Topic} & \textbf{QoS / Retain} & \textbf{Trường dữ liệu chính} \\ \hline
+Telemetry & flood\_system/nodes/\{node\_id\}/telemetry & QoS 0 / False & node\_id, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level \\ \hline
+Node Status (LWT) & flood\_system/nodes/\{node\_id\}/status & QoS 1 / True & status (online / offline) \\ \hline
+Command & flood\_system/nodes/\{node\_id\}/command & QoS 1 / False & mode (AUTO/MANUAL), pump\_command \\ \hline
+Gateway Status (LWT) & flood\_system/gateways/gateway\_01/status & QoS 1 / True & status (online / offline) \\ \hline
+\end{tabular}%
+}
+\caption{Đặc tả các MQTT Topic giữa Gateway/Fleet và Backend}
+\label{tab:mqtt_topics}
+\end{table}
+
+\subsection{Giao tiếp REST API (Backend -- Dashboard)}
+\label{subsec:contract_rest}
+% TODO [TV3 + TV4][Cốt lõi]: Trình bày tóm tắt 3 nhóm Blueprints (auth_api.py, nodes_api.py, alerts_api.py) và bảng ánh xạ 8 Use Case <-> Endpoint <-> Socket.IO (chi tiết 14 endpoint đặt ở Chương~\ref{chap:tv3}). Lưu ý quy tắc dữ liệu: alert_level thuộc {NORMAL, WARNING, DANGER}; mode thuộc {AUTO, MANUAL}; status thuộc {online, offline}; timestamp chuẩn ISO 8601 hậu tố Z.
+
+\subsection{Sự kiện thời gian thực Socket.IO và Push FCM}
+\label{subsec:contract_realtime}
+% TODO [TV3 + TV4][Cốt lõi]:
+% - Client -> Server: join_node, leave_node (quản lý room node:<node_id>).
+% - Server -> Client: map_node_update, telemetry_update, pump_status_update, new_alert, node_status, command_ack.
+% - Phân loại Push Notification FCM theo 2 cờ đăng ký: notify_alert (category="alert") và notify_pump (category="pump").
+
+\section{Tổng hợp công nghệ và công cụ dùng chung}
+\label{sec:arch_tools}
+% TODO [Chung][Cốt lõi]: Rà soát phiên bản chính xác của các công cụ dùng chung trong toàn dự án.
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|p{6cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ / Công cụ} & \textbf{Vai trò trong dự án} \\ \hline
+IDE \& Build Firmware & PlatformIO (espressif32 / Arduino) & Biên dịch 4 env (node1, node2, node3, node3\_mock) \\ \hline
+Thư viện Firmware Gateway & ArduinoJson v7.2.0, 256dpi/MQTT 2.5.2 & Parse/serialize JSON và hỗ trợ MQTT QoS 1 \\ \hline
+MQTT Broker & Eclipse Mosquitto 2.0 (TCP 1883) & Trung gian truyền nhận bản tin MQTT \\ \hline
+Backend Framework & Python Flask 3.0.3, SQLAlchemy 3.1.1, Socket.IO 5.3.6 & REST API, xử lý Telemetry, lưu SQLite và real-time \\ \hline
+Đóng gói triển khai & Docker \& Docker Compose & Chạy đồng bộ flood\_mosquitto và flood\_backend \\ \hline
+Phối hợp \& Quản lý mã & Git/GitHub, AGENTS.md, WORKLOG.md & Quản lý phiên bản và phối hợp đa AI Agent giữa 4 thành viên \\ \hline
+\end{tabular}%
+}
+\caption{Danh mục công nghệ và công cụ dùng chung của toàn hệ thống}
+\label{tab:shared_tools}
+\end{table}
+
+\end{document}

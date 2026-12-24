@@ -1,0 +1,57 @@
+name: Build LaTeX Report (DoAn.pdf)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'docs/report/**'
+      - '.github/workflows/build-report.yml'
+  pull_request:
+    paths:
+      - 'docs/report/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile LaTeX report (DoAn.tex)
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: DoAn.tex
+          working_directory: docs/report
+          compiler: latexmk
+          args: -pdf -interaction=nonstopmode -file-line-error
+
+      - name: Upload DoAn.pdf artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoAn-PDF
+          path: docs/report/DoAn.pdf
+          retention-days: 30
+
+      - name: Publish latest DoAn.pdf to fixed release (report-latest)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          NOTES="Bản PDF biên dịch tự động mới nhất từ commit \`${SHORT_SHA}\` bởi \`${GITHUB_ACTOR}\`."
+          if gh release view report-latest >/dev/null 2>&1; then
+            gh release upload report-latest docs/report/DoAn.pdf --clobber
+            gh release edit report-latest --notes "${NOTES}"
+          else
+            gh release create report-latest docs/report/DoAn.pdf \
+              --title "Báo cáo mới nhất (DoAn.pdf)" \
+              --notes "${NOTES}" \
+              --prerelease
+          fi

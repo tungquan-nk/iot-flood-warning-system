@@ -1,0 +1,34 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% TODO [Chung]: Nếu nội dung chính ở Chương 1 chưa đủ chỗ đặc tả chi tiết các Use Case đã chốt trong docs/data_contract.md, nhóm bổ sung bảng đặc tả cho từng Use Case tại đây.
+
+\section{Đặc tả Use Case ``Xem bản đồ các nút và chi tiết nút''}
+% TODO [TV4 + TV3]: Mô tả actor (Người dùng), tiền điều kiện, luồng sự kiện chính (GET /api/nodes, GET /api/nodes/<node_id>?limit=30, Socket.IO room node:<node_id>, hiển thị water_level_cm 1 chữ số thập phân & level_rate_cm_s có dấu +dh/dt, node_status online/offline) và luồng ngoại lệ.
+%\begin{table}[H]
+%\centering
+%\begin{tabular}{|l|p{10cm}|}
+%\hline
+%\textbf{Tên Use Case} & Xem bản đồ các nút và chi tiết nút \\ \hline
+%\textbf{Tác nhân (Actor)} & [Người dùng] \\ \hline
+%\textbf{Tiền điều kiện} & [...] \\ \hline
+%\textbf{Luồng chính} & [...] \\ \hline
+%\textbf{Luồng ngoại lệ} & [...] \\ \hline
+%\textbf{Hậu điều kiện} & [...] \\ \hline
+%\end{tabular}
+%\caption{Đặc tả Use Case Xem bản đồ các nút và chi tiết nút}
+%\label{tab:uc_map_detail}
+%\end{table}
+
+\section{Đặc tả Use Case ``Đăng ký tài khoản và theo dõi nút''}
+% TODO [TV3 + TV4]: Đặc tả luồng POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, POST/DELETE /api/nodes/<node_id>/subscribe, GET /api/subscriptions.
+
+\section{Đặc tả Use Case ``Nhận thông báo cảnh báo ngập và trạng thái máy bơm''}
+% TODO [TV3 + TV4]: Đặc tả luồng chuyển mức NORMAL/WARNING/DANGER (LEVEL_WARNING, LEVEL_DANGER, LEVEL_NORMAL), PUMP_ON/PUMP_OFF, phát Socket.IO (new_alert, pump_status_update) và Push Notification FCM theo notify_alert / notify_pump.
+
+\section{Đặc tả Use Case ``Điều khiển máy bơm chế độ AUTO/MANUAL''}
+% TODO [TV1 + TV2 + TV3 + TV4]: Đặc tả luồng đầy đủ:
+% - Chế độ AUTO: node_01 tự bật/tắt bơm theo water_level_cm & level_rate_cm_s kèm bảo vệ chạy khô YF-S401 (OK -> RETRY_WAIT -> FAULT_LOCKED).
+% - Chế độ MANUAL: Dashboard -> POST /api/nodes/<node_id>/command -> Backend publish MQTT /command (QoS 1) & emit command_ack -> gateway_01 -> LoRa $C -> node_01 (ghi đè bơm và chủ động xóa trạng thái FAULT_LOCKED).
+
+\end{document}

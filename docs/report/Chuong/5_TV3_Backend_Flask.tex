@@ -1,0 +1,132 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ==============================================================================
+% CHƯƠNG 5: PHÂN HỆ BACKEND FLASK, MOSQUITTO VÀ CƠ SỞ DỮ LIỆU
+% Phụ trách độc lập: Thành viên 3 (TV3)
+% Cập nhật đồng bộ theo WORKLOG.md & docs/data_contract.md (24/12/2026)
+% File code liên quan trong repo iot-flood-warning-system:
+%   - backend/requirements.txt, Dockerfile, docker-compose.yml, .env.example, schema.sql
+%   - backend/mosquitto/config/mosquitto.conf
+%   - backend/app/{__init__.py, config.py, models.py, mqtt_client.py}
+%   - backend/app/routes/{auth_api.py, nodes_api.py, alerts_api.py}
+%   - backend/app/services/{auth_service.py, telemetry_service.py, fcm_service.py}
+%   - backend/scripts/{mock_esp32.py, mock_nodes_fleet.py}
+% ==============================================================================
+
+\section{Phạm vi công việc và đóng góp cá nhân}
+\label{sec:tv3_contribution}
+% TODO [TV3][Cốt lõi]: Viết 1 đoạn ngắn tóm tắt phần việc cá nhân TV3 đã trực tiếp thực hiện:
+% - Dựng Backend Flask 3.0.3 (Blueprints), MQTT Broker Eclipse Mosquitto 2.0 (Docker Compose) và CSDL SQLite 6 bảng.
+% - Xây dựng dịch vụ xử lý Telemetry, cảnh báo ngưỡng, sự kiện bơm, Auth Bearer Token và Push FCM.
+% - Đồng bộ kiến trúc 24/12: chuyển hoàn toàn sang level_rate_cm_s (+dh/dt) kèm auto-migration DB, đổi node_02 thành node thật (is_virtual=false), thêm cờ MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false và script đội giả lập mock_nodes_fleet.py (node_03..node_10).
+
+\section{Công nghệ và kiến trúc Backend}
+\label{sec:tv3_tech}
+% TODO [TV3][Cốt lõi]:
+% - Trình bày kiến trúc phân tầng Routes/Blueprints -> Services -> Models/SQLAlchemy trong backend/app/.
+% - Liệt kê phiên bản thư viện từ backend/requirements.txt: Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Flask-SocketIO 5.3.6, Flask-CORS 4.0.1, paho-mqtt 2.1.0, firebase-admin 6.5.0, python-dotenv 1.0.1, simple-websocket 1.0.0.
+% - Mô tả vai trò của Docker Compose (flood_mosquitto cổng 1883, flood_backend cổng 5000, mount volume ../frontend:/frontend để phục vụ trực tiếp HTML Dashboard).
+
+\section{Thiết kế cơ sở dữ liệu và xử lý nghiệp vụ}
+\label{sec:tv3_design}
+
+\subsection{Sơ đồ thực thể liên kết (ERD) và cấu trúc 6 bảng SQLite}
+\label{subsec:tv3_database}
+% TODO [TV3][Cốt lõi]:
+% - Vẽ sơ đồ ERD (lưu vào Hinhve/tv3_erd.png) dựa trên backend/schema.sql và app/models.py.
+% - Giải thích cơ chế tự động nâng cấp lược đồ (_migrate_schema() trong app/__init__.py) đổi tên cột cũ sang level_rate_cm_s mà vẫn bảo toàn dữ liệu hiện có, và các index tối ưu truy vấn chuỗi thời gian.
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{5.8cm}|p{5.2cm}|}
+\hline
+\textbf{Tên bảng} & \textbf{Các cột chính} & \textbf{Mục đích lưu trữ} \\ \hline
+users & id, username, email, password\_hash, full\_name & Quản lý tài khoản người dùng \\ \hline
+nodes & node\_id, name, latitude, longitude, is\_virtual, status, mode, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level & Trạng thái hiện tại của nút thật và nút giả lập \\ \hline
+node\_subscriptions & user\_id, node\_id, notify\_alert, notify\_pump & Đăng ký theo dõi nút cá nhân hóa \\ \hline
+telemetry\_logs & node\_id, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level, created\_at & Lịch sử chuỗi thời gian vẽ biểu đồ (retention 24h) \\ \hline
+alert\_logs & node\_id, event\_type, message, water\_level\_cm, pump\_active, created\_at & Nhật ký chuyển mức ngập, bật/tắt bơm, online/offline \\ \hline
+fcm\_tokens & user\_id, token, device\_name & Lưu token thiết bị nhận Push FCM \\ \hline
+\end{tabular}%
+}
+\caption{Cấu trúc 6 bảng cơ sở dữ liệu SQLite trong backend/schema.sql}
+\label{tab:tv3_db_tables}
+\end{table}
+
+\subsection{Luồng tiếp nhận MQTT, chuẩn hóa dữ liệu và dịch vụ Telemetry}
+\label{subsec:tv3_telemetry}
+% TODO [TV3][Cốt lõi]: Mô tả logic trong mqtt_client.py và telemetry_service.py:
+% - Làm tròn water_level_cm 1 chữ số thập phân (round(..., 1)); chuẩn hóa alert_level thuộc {NORMAL, WARNING, DANGER}.
+% - Ghi LEVEL_WARNING / LEVEL_DANGER khi vượt ngưỡng, LEVEL_NORMAL khi rút từ WARNING/DANGER về an toàn, PUMP_ON / PUMP_OFF khi bơm đổi trạng thái, NODE_ONLINE / NODE_OFFLINE khi nhận LWT.
+% - Dọn dẹp bản ghi telemetry_logs quá retention_hours (mặc định 24 giờ).
+
+\subsection{Đồng bộ node\_02 thật và đội node giả lập (mock\_nodes\_fleet.py)}
+\label{subsec:tv3_fleet}
+% TODO [TV3][Cốt lõi]:
+% - Giải thích lý do cập nhật node_02 sang is_virtual=False (vì node_02 có ESP32 + HC-SR04 + LoRa thật).
+% - Giải thích biến cấu hình MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false mặc định để tắt cơ chế nhân bản legacy, tránh ghi đè dữ liệu khi chạy độc lập đội node_03..node_10 qua MQTT bằng scripts/mock_nodes_fleet.py.
+
+\subsection{Xác thực người dùng và gửi Push Notification qua FCM}
+\label{subsec:tv3_auth_fcm}
+% TODO [TV3][Cốt lõi]: Trình bày xác thực Bearer Token (auth_service.py) và logic gửi Push Notification (fcm_service.py) lọc theo đúng cờ notify_alert và notify_pump trong bảng node_subscriptions.
+
+\section{Triển khai RESTful API, Socket.IO và đóng gói Docker}
+\label{sec:tv3_impl}
+% TODO [TV3][Cốt lõi]: Giải thích chi tiết cách triển khai 3 Blueprints (auth_api.py, nodes_api.py, alerts_api.py), cơ chế room Socket.IO (join_node/leave_node, telemetry_update, map_node_update, pump_status_update, new_alert, node_status, command_ack), và cấu hình backend/docker-compose.yml (kèm hạn chế endpoint POST /api/nodes và /command hiện chưa bắt buộc auth).
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|l|c|p{5.5cm}|}
+\hline
+\textbf{Method} & \textbf{Endpoint} & \textbf{Auth} & \textbf{Mục đích theo data\_contract.md} \\ \hline
+GET & /api/health & Không & Trả trạng thái Backend và mqtt\_connected \\ \hline
+GET & /api/nodes & Bearer tùy chọn & Danh sách nút cho bản đồ (is\_subscribed) \\ \hline
+POST & /api/nodes & Chưa bắt buộc & Tạo metadata nút mới (seed fleet) \\ \hline
+GET & /api/nodes/<node\_id> & Bearer tùy chọn & Chi tiết nút, telemetry gần nhất \& alerts \\ \hline
+GET & /api/nodes/<node\_id>/telemetry & Không & Chuỗi lịch sử (limit mặc định 30, tối đa 500) \\ \hline
+POST/DELETE & /api/nodes/<node\_id>/subscribe & Bearer bắt buộc & Đăng ký / hủy theo dõi một nút \\ \hline
+GET & /api/subscriptions & Bearer bắt buộc & Danh sách nút người dùng đang theo dõi \\ \hline
+POST & /api/nodes/<node\_id>/command & Chưa bắt buộc & Gửi lệnh AUTO/MANUAL \& phát command\_ack \\ \hline
+POST & /api/devices/fcm-token & Bearer tùy chọn & Đăng ký token thiết bị nhận Push FCM \\ \hline
+GET & /api/alerts & Bearer tùy chọn & Lịch sử sự kiện cảnh báo / máy bơm (tối đa 200) \\ \hline
+POST & /api/auth/register, /login & Không & Tạo tài khoản và cấp Bearer Token \\ \hline
+GET & /api/auth/me & Bearer bắt buộc & Thông tin người dùng hiện tại \\ \hline
+\end{tabular}%
+}
+\caption{Danh sách REST API đang triển khai trong Backend Flask}
+\label{tab:tv3_rest_endpoints}
+\end{table}
+
+\section{Kiểm thử phân hệ và hình ảnh sản phẩm}
+\label{sec:tv3_testing}
+% TODO [TV3][Cốt lõi]:
+% - Nêu kết quả kiểm chứng cú pháp Python (py_compile), test migration SQLite (bảo toàn dữ liệu khi đổi tên cột sang level_rate_cm_s), và test docker compose (GET / trả 200 OK, /api/health trả mqtt_connected=true).
+% - Bổ sung kết quả chạy đội node giả lập: python backend/scripts/mock_nodes_fleet.py --seed-api http://localhost:5000.
+% - Chèn ảnh chụp Postman/curl, Docker Desktop và bảng SQLite thực tế (flood_system.db) vào Hinhve/ rồi bỏ comment dưới đây:
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.88\textwidth]{Hinhve/tv3_test_api_db.png}
+%    \caption{Minh chứng kiểm thử REST API, Docker Backend và dữ liệu lưu trong SQLite}
+%    \label{fig:tv3_api_test}
+%\end{figure}
+
+\section{Ứng dụng công cụ AI trong phân hệ}
+\label{sec:tv3_ai}
+% TODO [TV3][Cốt lõi]: Rà soát và cập nhật chính xác công cụ AI TV3 đã dùng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{3.4cm}|p{2.3cm}|p{4.3cm}|p{4.4cm}|}
+\hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV3 tự thực hiện \& kiểm chứng} \\ \hline
+Backend Flask, migration DB \& tài liệu kiến trúc & Codex / [Cập nhật] & [Hỗ trợ rà soát data\_contract.md, thêm cờ tắt mirror ảo, viết \_migrate\_schema() \& README] & [Khởi chạy Docker/Mosquitto, kiểm thử API/SQLite, xác nhận node\_02 và fleet 10 node độc lập] \\ \hline
+Script giả lập đội node (mock\_nodes\_fleet.py) & Antigravity / [Cập nhật] & [Hỗ trợ sinh script mô phỏng 8 trạm MQTT độc lập kèm LWT và command] & [Chạy seed 10 node và kiểm tra bản tin thực tế qua Broker \& API] \\ \hline
+\end{tabular}%
+}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV3}
+\label{tab:tv3_ai_usage}
+\end{table}
+
+\end{document}

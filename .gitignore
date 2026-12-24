@@ -3,3 +3,25 @@ backend/.env
 backend/instance/*.db
 __pycache__/
 *.py[cod]
+
+# LaTeX build artifacts (docs/report)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.glo
+*.gls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+docs/report/*.pdf
+docs/report/Chuong/*.pdf

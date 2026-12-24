@@ -545,3 +545,33 @@
 - **File thay đổi:** `firmware/platformio.ini`, `firmware/include/config.h`, `firmware/include/types.h`, `firmware/include/sensors.h`, `firmware/include/pump_led.h`, `firmware/include/lora_comm.h`, `firmware/include/mqtt_client.h`, `firmware/src/sensors.cpp`, `firmware/src/pump_led.cpp`, `firmware/src/lora_comm.cpp`, `firmware/src/mqtt_client.cpp`, `firmware/src/main.cpp`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:** `pio run` (tại `firmware/`): **4/4 môi trường build thành công**, dung lượng RAM/Flash **khớp từng byte** so với trước khi sửa (`node1`: `22484`/`278701`, `node2`: `21860`/`273661`, `node3`: `45568`/`770233`, `node3_mock`: `45480`/`765609`, exit code `0`).
 - **Lưu ý / Bàn giao tiếp:** Chỉ thay đổi comment, không cần nạp lại board nếu đã nạp bản hiệu chỉnh PA 1 trước đó.
+
+
+### [2026-12-24 18:55] - [Chung - Cập nhật khung báo cáo LaTeX]
+- **Mục tiêu:** Đồng bộ bộ khung báo cáo LaTeX tại `IoT_He_thong_canh_bao_ngap_lut` theo kiến trúc thật ngày 24/12 và bổ sung đủ 3 yêu cầu mới của giảng viên (mô tả công việc từng thành viên, mô tả sử dụng công cụ AI, hình ảnh sản phẩm).
+- **Đã thực hiện:**
+  - Copy 3 ảnh sơ đồ mạch thật (`docs/circuit/node-1.png`, `node-2.png`, `node-3.png`) sang `Hinhve/` (`tv1_mach_node1.png`, `tv1_mach_node2.png`, `tv2_mach_node3_gateway.png`) và bật hiển thị trực tiếp trong Chương 3 & Chương 4.
+  - Cập nhật `DoAn.tex`, `Bia.tex`, `0_1_De_tai_TN.tex`, `0_3_Tom_tat_noi_dung.tex`, `Phu_luc_B.tex` và `HUONG_DAN_NHOM_5.md` theo kiến trúc 3 ESP32 + LoRa E32, sa bàn 100% Fomex 5mm, `level_rate_cm_s` (`+dh/dt`), YF-S401 bảo vệ chạy khô, 3 LED đơn, đội node giả lập `>= 10` điểm ngập.
+  - Mở rộng bảng mô tả công việc chi tiết (Deliverables, mốc hoàn thành, % đóng góp) ở Chương 1 và thêm mục mở đầu `Phạm vi công việc và đóng góp cá nhân` ở mỗi Chương 3–6.
+  - Thêm mục `Ứng dụng công cụ AI trong quá trình phát triển hệ thống` (bảng 4 cột + quy ước `AGENTS.md`/`WORKLOG.md`) ở Chương 7 và bảng 4 cột rút gọn ở cuối mỗi Chương 3–6.
+  - Thêm mục `Hình ảnh sản phẩm hoàn chỉnh` ở Chương 7 (khung comment sẵn chờ ảnh chụp sa bàn, khoang mạch 3 node, cụm bơm/YF-S401, trạng thái LED, Dashboard 10 node).
+  - Điền sẵn các bảng khung thông số kỹ thuật đã chốt (GPIO 3 node, khung LoRa `$T`/`$C` & MQTT topics, PA 1, 6 bảng SQLite, REST endpoints); giữ nguyên nguyên tắc không bịa văn xuôi hay số liệu kiểm thử chưa chạy.
+- **File thay đổi:** `WORKLOG.md` và toàn bộ file active tại `e:\HUST\20261_IoT\IoT_He_thong_canh_bao_ngap_lut\` (`DoAn.tex`, `Bia.tex`, `HUONG_DAN_NHOM_5.md`, `Chuong/0_1..0_3`, `1_..7_`, `Phu_luc_B.tex`, `Hinhve/tv1_mach_node1.png`, `tv1_mach_node2.png`, `tv2_mach_node3_gateway.png`).
+- **Kiểm chứng đã chạy:** Chạy script kiểm tra tĩnh `validate_latex.py` trên 14 file `.tex` đang kích hoạt (13 subfiles): **0 lỗi** (ngoặc `{}`, `\begin`/`\end`, escape `_`/`#`/`&`/`$`, ký tự Unicode toán học, `\label`/`\ref` 96/7 hợp lệ, 3/3 ảnh đang bật tồn tại, 0 tàn dư `WS2812`/`flow_rate_lpm`/ĐATN cũ). Chưa biên dịch PDF cục bộ do máy không cài `pdflatex`/`xelatex`.
+- **Lưu ý / Bàn giao tiếp:** Từng thành viên mở file `.tex` của mình hoàn thiện văn xuôi theo `% TODO [TVx]`, điền tên công cụ AI thực tế đã dùng, chụp ảnh sản phẩm thật đưa vào `Hinhve/` rồi mở comment ở Chương 7 và biên dịch trên Overleaf (`pdfLaTeX`).
+
+
+### [2026-12-24 19:25] - [Chung - Di chuyển báo cáo LaTeX vào `docs/report/` & CI Auto-Build PDF]
+- **Mục tiêu:** Đưa bộ khung báo cáo LaTeX sạch vào `docs/report/` trong Git repo để cả 4 thành viên viết offline cùng AI Agent; đổi tên đề tài chuẩn, gỡ toàn bộ `\texttt{...}` tránh tràn lề và thiết lập GitHub Actions tự động biên dịch `DoAn.pdf`.
+- **Đã thực hiện:**
+  - Copy đúng 14 file `.tex` đang dùng, `Danh_sach_tai_lieu_tham_khao.bib`, `Tu_viet_tat.tex` và 3 sơ đồ mạch (`docs/circuit/node-1/2/3.png` → `docs/report/Hinhve/tv1_mach_node1.png`, `tv1_mach_node2.png`, `tv2_mach_node3_gateway.png`) vào `docs/report/` (gỡ `docs/report/.gitkeep`; giữ thư mục cũ ngoài repo làm backup).
+  - Đổi tên đề tài thống nhất thành **"Hệ thống IoT Giám sát và Cảnh báo ngập lụt"** tại `Bia.tex`, `DoAn.tex`, `Chuong/0_1_De_tai_TN.tex`.
+  - Gỡ bỏ toàn bộ `\texttt{...}` khỏi tất cả 14 file `.tex` và bổ sung `\emergencystretch=3em` cùng `\renewcommand{\_}{\texorpdfstring{\oldunderscore\allowbreak}{\_}}` trong `docs/report/DoAn.tex` để ngắt dòng mượt, chống tràn lề trong bảng/văn bản.
+  - Tạo `.github/workflows/build-report.yml` (`xu-cheng/latex-action@v3`, `latexmk -pdf`) tự biên dịch `docs/report/DoAn.tex`, upload artifact `DoAn-PDF` và tự cập nhật fixed pre-release `report-latest` khi push lên `main`/`master`.
+  - Cập nhật `.gitignore` (chặn file rác LaTeX & `docs/report/*.pdf`), `AGENTS.md` (phân quyền sở hữu từng file trong `docs/report/` + quy tắc LaTeX) và `docs/report/HUONG_DAN_NHOM_5.md`.
+- **File thay đổi:** `docs/report/**`, `.github/workflows/build-report.yml`, `.gitignore`, `AGENTS.md`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - `python validate_latex.py` trên `docs/report/`: **14/14 file `.tex` (13 subfiles) pass 0 lỗi** (0 `\texttt`, tên đề tài khớp, cân bằng ngoặc/môi trường, escape `_`/`#`/`&`/`$`, 0 ký tự Unicode toán học, 96 `\label` duy nhất, 7 `\ref` hợp lệ, 3/3 ảnh đang bật tồn tại).
+  - `PyYAML` kiểm tra `.github/workflows/build-report.yml`: **hợp lệ YAML**.
+  - Chưa chạy `pdflatex`/`latexmk` cục bộ do máy không cài sẵn TeX; bản biên dịch PDF thật sẽ tự chạy trên GitHub Actions ngay khi push.
+- **Lưu ý / Bàn giao tiếp:** Khi commit/push, chỉ `git add` các file `docs/report/`, `.github/workflows/build-report.yml`, `.gitignore`, `AGENTS.md`, `WORKLOG.md` (không commit `firmware/include/config.h` chứa WiFi cục bộ hay `.github/modernize/`). Sau khi push lên `main`, tải PDF mới nhất tại Release `report-latest`.

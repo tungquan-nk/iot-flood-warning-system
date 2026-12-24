@@ -1,0 +1,49 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+	\begin{center}
+		\Large{\textbf{THÔNG TIN ĐỀ TÀI VÀ PHÂN CÔNG NHÓM}}
+	\end{center}
+	\vspace{0.8cm}
+
+	% TODO [Nhóm trưởng]: Cập nhật thông tin hành chính của đề tài và danh sách thành viên.
+	\noindent\textbf{Tên đề tài:} Hệ thống IoT Giám sát và Cảnh báo ngập lụt.\\
+	\textbf{Học phần:} [Tên học phần -- Mã học phần].\\
+	\textbf{Nhóm thực hiện:} Nhóm 5 (4 thành viên).\\
+	\textbf{Giảng viên hướng dẫn:} [Học hàm/Học vị. Họ và tên GVHD].
+
+	\vspace{0.5cm}
+	\noindent\textbf{Mục tiêu và yêu cầu chính của đề tài:}
+	% TODO [Chung]: Tóm tắt 3-5 gạch đầu dòng về mục tiêu hệ thống (3 node ESP32 + LoRa E32 trên sa bàn Fomex 5mm, đo mực nước HC-SR04 & tốc độ thay đổi mực nước +dh/dt, bảo vệ bơm chạy khô YF-S401, Gateway LoRa-WiFi/MQTT, Backend Flask/SQLite mở rộng >= 10 điểm ngập, Dashboard real-time & Push FCM).
+	\begin{itemize}
+		\item {[Mục tiêu 1: Xây dựng mạng 3 node ESP32 + LoRa E32 trên sa bàn Fomex 5mm, mở rộng $\ge 10$ điểm ngập qua đội node giả lập MQTT]}
+		\item {[Mục tiêu 2: Đo mực nước (HC-SR04), tốc độ biến thiên mực nước (level\_rate\_cm\_s), điều khiển bơm AUTO/MANUAL kèm bảo vệ chạy khô YF-S401 và 3 LED cảnh báo]}
+		\item {[Mục tiêu 3: Đồng bộ dữ liệu real-time lên Backend Flask/SQLite, Dashboard bản đồ Leaflet/Chart.js và Push Notification FCM]}
+	\end{itemize}
+
+	\vspace{0.4cm}
+	\noindent\textbf{Bảng phân công file báo cáo song song (Phương án Sở hữu Dọc):}
+	\begin{table}[H]
+	\centering
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{|c|l|l|l|}
+	\hline
+	\textbf{Vai trò} & \textbf{Thành viên} & \textbf{Phân hệ phụ trách} & \textbf{File LaTeX phụ trách} \\ \hline
+	Chung & Cả nhóm / Nhóm trưởng & Mở đầu, Kiến trúc, Ảnh sản phẩm, Ứng dụng AI, Kết luận & 1\_..., 2\_..., 7\_..., Phu\_luc\_B.tex \\ \hline
+	TV1 & [Họ tên TV1] & Phần cứng, Sa bàn \& Firmware Cảm biến/Bơm/LoRa & Chuong/3\_TV1\_CamBien\_Bom.tex \\ \hline
+	TV2 & [Họ tên TV2] & Gateway Node 3 (LoRa -- WiFi \& MQTT) & Chuong/4\_TV2\_Mang\_MQTT.tex \\ \hline
+	TV3 & [Họ tên TV3] & Backend Flask, Mosquitto \& CSDL & Chuong/5\_TV3\_Backend\_Flask.tex \\ \hline
+	TV4 & [Họ tên TV4] & Dashboard Giám sát \& Thông báo đẩy FCM & Chuong/6\_TV4\_Dashboard\_App.tex \\ \hline
+	\end{tabular}%
+	}
+	\caption{Phân công phụ trách các phần trong báo cáo của Nhóm 5}
+	\label{tab:phan_cong_file}
+	\end{table}
+
+	\vspace{0.8cm}
+	\begin{flushright}
+		Giảng viên hướng dẫn\\
+		\begin{tabular}{@{}c@{}}
+			\textit{(Ký và ghi rõ họ tên)}
+		\end{tabular}
+	\end{flushright}
+\end{document}

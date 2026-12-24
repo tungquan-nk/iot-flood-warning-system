@@ -1,0 +1,112 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ==============================================================================
+% CHƯƠNG 4: PHÂN HỆ GATEWAY LORA -- WIFI VÀ TRUYỀN THÔNG MQTT
+% Phụ trách độc lập: Thành viên 2 (TV2)
+% Cập nhật đồng bộ theo WORKLOG.md (24/12/2026)
+% File code & tài liệu liên quan trong repo iot-flood-warning-system:
+%   - firmware/platformio.ini (env: node3, node3_mock)
+%   - firmware/include/config.h (mục 5: TODO [TV2] WiFi/MQTT)
+%   - firmware/include/mqtt_client.h & firmware/src/mqtt_client.cpp
+%   - firmware/src/lora_comm.cpp (phần Gateway nhận $T và phát $C) & main.cpp
+%   - docs/circuit/{node-3.ckt, node-3.png}
+% Lưu ý: Cảnh báo 3 LED đơn nằm trên node_01 & node_02 (TV1), KHÔNG có trên Gateway.
+% ==============================================================================
+
+\section{Phạm vi công việc và đóng góp cá nhân}
+\label{sec:tv2_contribution}
+% TODO [TV2][Cốt lõi]: Viết 1 đoạn ngắn tóm tắt phần việc cá nhân TV2 đã trực tiếp thực hiện:
+% - Lắp đặt phần cứng Gateway Node 3 (ESP32 DevKit V1 + LoRa E32-TTL-100).
+% - Xây dựng cầu nối WiFi/MQTT trên env node3 và node3_mock (USE_MOCK_LORA=1) dùng thư viện 256dpi/MQTT (hỗ trợ QoS 1) và ArduinoJson v7.
+% - Triển khai cơ chế auto-reconnect non-blocking, LWT riêng cho gateway, chuyển đổi hai chiều LoRa <-> MQTT và chẩn đoán kết nối TCP/WFP với Docker Mosquitto.
+
+\section{Công nghệ truyền thông và phần cứng Gateway}
+\label{sec:tv2_tech}
+% TODO [TV2][Cốt lõi]:
+% - Giải thích ngắn gọn giao thức MQTT (mô hình Publish/Subscribe, QoS 0 vs QoS 1, cờ Retain, cơ chế Last Will and Testament - LWT).
+% - Giải thích lý do chọn thư viện 256dpi/MQTT@2.5.2 (hỗ trợ publish QoS 1 cho status/command) thay vì chỉ dùng stub ban đầu, kết hợp ArduinoJson@^7.2.0 để serialize/parse JSON (xem platformio.ini).
+% - Trình bày lưu ý kỹ thuật đã gặp khi đổi macro bảo vệ header trong mqtt_client.h (tránh trùng với lớp MQTTClient của thư viện 256dpi/MQTT).
+
+\section{Thiết kế mạch Gateway và cầu nối LoRa -- MQTT}
+\label{sec:tv2_design}
+
+\subsection{Sơ đồ đấu nối gateway\_01 (node3)}
+\label{subsec:tv2_schematic}
+% TODO [TV2][Cốt lõi]: Giải thích ngắn gọn sơ đồ kết nối ESP32 với module LoRa E32-TTL-100 ở Hình~\ref{fig:tv2_mach_node3} và Bảng~\ref{tab:tv2_pinout}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{Hinhve/tv2_mach_node3_gateway.png}
+    \caption{Sơ đồ đấu nối phần cứng gateway\_01 (ESP32 DevKit V1 + LoRa E32)}
+    \label{fig:tv2_mach_node3}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|l|p{5cm}|}
+\hline
+\textbf{Chức năng / Chân LoRa E32} & \textbf{GPIO ESP32} & \textbf{Chế độ} & \textbf{Ghi chú kết nối} \\ \hline
+M0 / M1 & GPIO22 / GPIO21 & OUTPUT (LOW) & Transparent Mode (AUX không nối) \\ \hline
+TXD / RXD & GPIO16 / GPIO17 & UART2 (9600-8N1) & Giao tiếp với node\_01 và node\_02 \\ \hline
+\end{tabular}
+\caption{Bảng phân chân GPIO trên gateway\_01 (node3)}
+\label{tab:tv2_pinout}
+\end{table}
+
+\subsection{Kết nối WiFi/MQTT Auto-reconnect và cơ chế LWT}
+\label{subsec:tv2_nonblocking}
+% TODO [TV2][Cốt lõi]:
+% - Mô tả cơ chế kết nối lại WiFi STA và MQTT Broker không chặn (non-blocking) theo chu kỳ định thời millis(), kết hợp lưu hàng đợi/thử gửi lại trạng thái node khi mất kết nối tạm thời.
+% - Giải thích việc tách LWT riêng cho gateway tại topic flood_system/gateways/gateway_01/status (QoS 1, retain=true) để tránh tạo marker ảo gateway_01 trên bản đồ Backend, và nêu rõ giới hạn hiện tại (Backend cần subscribe topic này để suy ra trạng thái node con khi gateway mất nguồn).
+
+\subsection{Chuyển đổi hai chiều khung LoRa (\$T, \$C) và bản tin MQTT JSON}
+\label{subsec:tv2_bridge}
+% TODO [TV2][Cốt lõi]: Tham chiếu đặc tả tại Bảng~\ref{tab:lora_frames} và Bảng~\ref{tab:mqtt_topics} (Chương~\ref{chap:architecture}); mô tả quy trình:
+% 1) Telemetry (LoRa -> MQTT): nhận khung $T -> kiểm tra checksum XOR -> làm tròn water_level_cm 1 chữ số thập phân & giữ level_rate_cm_s 2 chữ số -> publish QoS 0.
+% 2) Command (MQTT -> LoRa): subscribe flood_system/nodes/+/command (QoS 1) -> tách node_id -> parse JSON mode & pump_command (kiểm tra kiểu boolean nghiêm ngặt) -> đóng khung $C gửi xuống node_01.
+% 3) Theo dõi timeout online/offline của từng node con tại Gateway và publish retained status QoS 1.
+
+\section{Triển khai mã nguồn và chế độ giả lập node3\_mock}
+\label{sec:tv2_impl}
+% TODO [TV2][Cốt lõi]:
+% - Mô tả các hàm trong firmware/include/mqtt_client.h, firmware/src/mqtt_client.cpp (mqttInit, mqttLoop, mqttIsConnected, mqttPublishTelemetry, mqttPublishNodeStatus) và vòng lặp điều phối tại main.cpp.
+% - Nêu cách dùng env node3_mock (USE_MOCK_LORA=1) để phát triển, nạp và kiểm thử độc lập toàn bộ luồng WiFi/MQTT mà không cần cảm biến hay LoRa thật (nhớ lưu ý bảo mật không commit SSID/mật khẩu WiFi trong config.h).
+% - Trích đoạn code tiêu biểu (hàm publish JSON hoặc callback parse command) bằng môi trường lstlisting.
+
+\section{Kiểm thử phân hệ và hình ảnh sản phẩm}
+\label{sec:tv2_testing}
+% TODO [TV2][Cốt lõi]: Tổng hợp kết quả kiểm thử đã thực hiện trong WORKLOG.md (ngày 22/12) và bổ sung phần còn mở:
+% - Build 4 env PlatformIO (node1, node2, node3, node3_mock).
+% - Kiểm thử node3_mock <-> Mosquitto <-> Backend (/api/health mqtt_connected=true, đối chiếu payload telemetry node_01, kiểm thử command MANUAL true/false, bỏ qua chuỗi sai kiểu "true", gửi lệnh AUTO).
+% - Trình bày kinh nghiệm chẩn đoán thực tế lỗi TCP error=-3 (LWMQTT_NETWORK_FAILED_CONNECT) bằng pktmon và Windows Filtering Platform (sự kiện WFP 5157): rule Block của Docker Desktop trên profile Public chặn inbound TCP 1883 -> xử lý bằng chuyển mạng hotspot sang profile Private (giữ firewall bật).
+% - TODO [TV2][Hoàn thiện với LoRa thật]: Kiểm thử bắt sóng LoRa thật từ node_01/node_02 -> gateway_01 -> Backend, test mất broker / LWT / tự reconnect và gateway reboot.
+
+% TODO [TV2][Khi xong ảnh]: Copy ảnh thực tế vào Hinhve/ và bỏ comment:
+%   - Hinhve/tv2_log_mqtt_serial.png (ảnh log Serial COM8 & mosquitto_sub nhận telemetry/command)
+%   - Hinhve/tv2_mach_thuc_te.jpg (ảnh mạch Gateway ESP32 + LoRa E32 thật)
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[width=0.88\textwidth]{Hinhve/tv2_log_mqtt_serial.png}
+%    \caption{Minh chứng log Serial Gateway và bản tin MQTT trên Mosquitto Broker}
+%    \label{fig:tv2_mqtt_log}
+%\end{figure}
+
+\section{Ứng dụng công cụ AI trong phân hệ}
+\label{sec:tv2_ai}
+% TODO [TV2][Cốt lõi]: Rà soát và cập nhật chính xác công cụ AI TV2 đã sử dụng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{3.4cm}|p{2.3cm}|p{4.3cm}|p{4.4cm}|}
+\hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV2 tự thực hiện \& kiểm chứng} \\ \hline
+Cầu nối WiFi/MQTT (node3/node3\_mock) & Codex / Antigravity & [Hỗ trợ viết logic reconnect, LWT gateway, JSON/command parser và sửa trùng macro] & [Điền WiFi/IP cục bộ, cài driver CP210x, nạp qua COM8, test MQTT/API thực tế] \\ \hline
+Chẩn đoán lỗi TCP/WFP Docker Desktop & Codex & [Hướng dẫn phân tích mã lỗi -3, sự kiện WFP 5157 và phạm vi rule Block Public] & [Chạy pktmon/WFP bằng quyền Admin, chuyển profile mạng Private và xác minh thông cổng 1883] \\ \hline
+\end{tabular}%
+}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV2}
+\label{tab:tv2_ai_usage}
+\end{table}
+
+\end{document}
