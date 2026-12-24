@@ -73,7 +73,9 @@
 \renewcommand\appendixtocname{PHỤ LỤC} % Việt hóa tên chương phụ lục trong mục lục.
 
 % =================== GÓI CHO NỘI DUNG CHUYÊN DỤNG (CODE, GLOSSARY,...) ===================
-\usepackage{xcolor} % Hỗ trợ tô màu cho cú pháp mã nguồn trong listings.
+\usepackage{xcolor} % Hỗ trợ tô màu cho cú pháp mã nguồn trong listings và sơ đồ TikZ.
+\usepackage{tikz} % Vẽ sơ đồ khối kiến trúc và máy trạng thái dạng vector.
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds}
 \usepackage{listings} % Dùng để chèn các đoạn mã nguồn (source code) vào tài liệu.
 \lstset{
 	basicstyle=\ttfamily\small,

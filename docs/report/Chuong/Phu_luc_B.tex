@@ -1,34 +1,86 @@
 \documentclass[../DoAn.tex]{subfiles}
 \begin{document}
 
-% TODO [Chung]: Nếu nội dung chính ở Chương 1 chưa đủ chỗ đặc tả chi tiết các Use Case đã chốt trong docs/data_contract.md, nhóm bổ sung bảng đặc tả cho từng Use Case tại đây.
+Phụ lục này đặc tả chi tiết 4 cụm Use Case cốt lõi của hệ thống, bám sát hợp đồng dữ liệu tại docs/data\_contract.md.
 
 \section{Đặc tả Use Case ``Xem bản đồ các nút và chi tiết nút''}
-% TODO [TV4 + TV3]: Mô tả actor (Người dùng), tiền điều kiện, luồng sự kiện chính (GET /api/nodes, GET /api/nodes/<node_id>?limit=30, Socket.IO room node:<node_id>, hiển thị water_level_cm 1 chữ số thập phân & level_rate_cm_s có dấu +dh/dt, node_status online/offline) và luồng ngoại lệ.
-%\begin{table}[H]
-%\centering
-%\begin{tabular}{|l|p{10cm}|}
-%\hline
-%\textbf{Tên Use Case} & Xem bản đồ các nút và chi tiết nút \\ \hline
-%\textbf{Tác nhân (Actor)} & [Người dùng] \\ \hline
-%\textbf{Tiền điều kiện} & [...] \\ \hline
-%\textbf{Luồng chính} & [...] \\ \hline
-%\textbf{Luồng ngoại lệ} & [...] \\ \hline
-%\textbf{Hậu điều kiện} & [...] \\ \hline
-%\end{tabular}
-%\caption{Đặc tả Use Case Xem bản đồ các nút và chi tiết nút}
-%\label{tab:uc_map_detail}
-%\end{table}
+\label{sec:uc_map_detail}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{10.5cm}|}
+\hline
+\textbf{Tên Use Case} & Xem bản đồ các nút và chi tiết nút \\ \hline
+\textbf{Tác nhân (Actor)} & Người dùng (chưa hoặc đã đăng nhập) \\ \hline
+\textbf{Tiền điều kiện} & Backend Flask và MQTT Broker đang hoạt động; trình duyệt mở trang Dashboard. \\ \hline
+\textbf{Luồng chính} & 1. Trình duyệt gọi GET /api/nodes (kèm Bearer Token nếu đã đăng nhập) để tải danh sách nút và ghim marker lên bản đồ Leaflet.\newline 2. Khi có gói mới, Server phát map\_node\_update và node\_status để cập nhật màu cảnh báo và trạng thái online/offline.\newline 3. Người dùng chọn một marker; trình duyệt gửi Socket.IO join\_node và gọi GET /api/nodes/<node\_id>?limit=30 để hiển thị mực nước (cm, 1 chữ số thập phân), tốc độ biến thiên level\_rate\_cm\_s ($+dh/dt$), máy bơm, biểu đồ Chart.js và 10 sự kiện gần nhất.\newline 4. Khi quay về bản đồ, client gửi leave\_node. \\ \hline
+\textbf{Luồng ngoại lệ} & Nếu nút mất kết nối mạng, Broker kích hoạt LWT offline và giao diện chuyển marker sang trạng thái ngoại tuyến. Nếu không có phản hồi API, giao diện hiển thị thông báo lỗi tải dữ liệu. \\ \hline
+\textbf{Hậu điều kiện} & Người dùng nắm được trạng thái trực quan toàn mạng lưới ($\ge 10$ nút) và lịch sử chi tiết của nút đã chọn. \\ \hline
+\end{tabular}%
+}
+\caption{Đặc tả Use Case ``Xem bản đồ các nút và chi tiết nút''}
+\label{tab:uc_map_detail}
+\end{table}
 
 \section{Đặc tả Use Case ``Đăng ký tài khoản và theo dõi nút''}
-% TODO [TV3 + TV4]: Đặc tả luồng POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, POST/DELETE /api/nodes/<node_id>/subscribe, GET /api/subscriptions.
+\label{sec:uc_auth_sub}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{10.5cm}|}
+\hline
+\textbf{Tên Use Case} & Đăng ký tài khoản và theo dõi nút \\ \hline
+\textbf{Tác nhân (Actor)} & Người dùng \\ \hline
+\textbf{Tiền điều kiện} & Kết nối được tới các endpoint xác thực và đăng ký của Backend Flask. \\ \hline
+\textbf{Luồng chính} & 1. Người dùng gửi POST /api/auth/register (username, email, password, full\_name) hoặc POST /api/auth/login để nhận Bearer Token.\newline 2. Trình duyệt gọi GET /api/auth/me để lấy thông tin tài khoản và danh sách nút đang theo dõi.\newline 3. Người dùng chọn đăng ký theo dõi một nút qua POST /api/nodes/<node\_id>/subscribe với hai cờ notify\_alert và notify\_pump.\newline 4. Người dùng có thể xem lại qua GET /api/subscriptions hoặc hủy theo dõi bằng DELETE /api/nodes/<node\_id>/subscribe. \\ \hline
+\textbf{Luồng ngoại lệ} & Trùng username/email trả về lỗi xung đột; thiếu hoặc sai Bearer Token khi gọi endpoint bảo vệ sẽ bị từ chối truy cập. \\ \hline
+\textbf{Hậu điều kiện} & Bản ghi liên kết trong bảng node\_subscriptions được tạo, cập nhật hoặc xóa đúng theo yêu cầu người dùng. \\ \hline
+\end{tabular}%
+}
+\caption{Đặc tả Use Case ``Đăng ký tài khoản và theo dõi nút''}
+\label{tab:uc_auth_sub}
+\end{table}
 
 \section{Đặc tả Use Case ``Nhận thông báo cảnh báo ngập và trạng thái máy bơm''}
-% TODO [TV3 + TV4]: Đặc tả luồng chuyển mức NORMAL/WARNING/DANGER (LEVEL_WARNING, LEVEL_DANGER, LEVEL_NORMAL), PUMP_ON/PUMP_OFF, phát Socket.IO (new_alert, pump_status_update) và Push Notification FCM theo notify_alert / notify_pump.
+\label{sec:uc_alerts}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{10.5cm}|}
+\hline
+\textbf{Tên Use Case} & Nhận thông báo cảnh báo ngập và trạng thái máy bơm \\ \hline
+\textbf{Tác nhân (Actor)} & Người dùng đã đăng ký theo dõi nút; Thiết bị đo gửi Telemetry \\ \hline
+\textbf{Tiền điều kiện} & Người dùng đã cấp quyền thông báo và đăng ký token qua POST /api/devices/fcm-token (nếu nhận Push FCM). \\ \hline
+\textbf{Luồng chính} & 1. Backend xử lý gói Telemetry mới trong telemetry\_service.py.\newline 2. Khi alert\_level đổi sang WARNING, DANGER hoặc rút về NORMAL từ WARNING/DANGER, Backend ghi alert\_logs (LEVEL\_WARNING, LEVEL\_DANGER, LEVEL\_NORMAL), phát new\_alert qua Socket.IO và gửi FCM (category=alert) tới user có notify\_alert=true.\newline 3. Khi pump\_active đổi trạng thái ON/OFF, Backend ghi PUMP\_ON hoặc PUMP\_OFF, phát pump\_status\_update tới room nút và gửi FCM (category=pump) tới user có notify\_pump=true.\newline 4. Người dùng có thể tra cứu lịch sử qua GET /api/alerts với các bộ lọc node\_id, category và only\_subscribed. \\ \hline
+\textbf{Luồng ngoại lệ} & Nếu chưa cấu hình thông tin xác thực Firebase, Backend vẫn lưu log SQLite và phát sự kiện Socket.IO bình thường mà không dừng luồng xử lý Telemetry. \\ \hline
+\textbf{Hậu điều kiện} & Mọi chuyển trạng thái quan trọng được lưu vết đầy đủ trong CSDL và truyền kịp thời tới người dùng liên quan. \\ \hline
+\end{tabular}%
+}
+\caption{Đặc tả Use Case ``Nhận thông báo cảnh báo ngập và trạng thái máy bơm''}
+\label{tab:uc_alerts}
+\end{table}
 
 \section{Đặc tả Use Case ``Điều khiển máy bơm chế độ AUTO/MANUAL''}
-% TODO [TV1 + TV2 + TV3 + TV4]: Đặc tả luồng đầy đủ:
-% - Chế độ AUTO: node_01 tự bật/tắt bơm theo water_level_cm & level_rate_cm_s kèm bảo vệ chạy khô YF-S401 (OK -> RETRY_WAIT -> FAULT_LOCKED).
-% - Chế độ MANUAL: Dashboard -> POST /api/nodes/<node_id>/command -> Backend publish MQTT /command (QoS 1) & emit command_ack -> gateway_01 -> LoRa $C -> node_01 (ghi đè bơm và chủ động xóa trạng thái FAULT_LOCKED).
+\label{sec:uc_pump_control}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{10.5cm}|}
+\hline
+\textbf{Tên Use Case} & Điều khiển máy bơm chế độ AUTO/MANUAL \\ \hline
+\textbf{Tác nhân (Actor)} & Người dùng (chế độ MANUAL); Nút đo node\_01 (chế độ AUTO) \\ \hline
+\textbf{Tiền điều kiện} & node\_01 và gateway\_01 đang hoạt động; MQTT Broker thông suốt (cho điều khiển từ xa). \\ \hline
+\textbf{Luồng chính} & 1. Ở chế độ AUTO, node\_01 tự bật bơm khi mực nước vượt ngưỡng PUMP\_START\_LEVEL\_CM kèm thoát chậm hoặc đạt mức DANGER, tắt khi rút về PUMP\_STOP\_LEVEL\_CM và giám sát chạy khô bằng YF-S401.\newline 2. Ở chế độ MANUAL, người dùng gửi POST /api/nodes/node\_01/command với JSON \{mode, pump\_command\}.\newline 3. Backend publish MQTT /command (QoS 1) và phát command\_ack về room node:node\_01.\newline 4. gateway\_01 chuyển JSON sang khung LoRa \$C gửi xuống node\_01; node\_01 đóng/ngắt Relay theo lệnh và cập nhật trạng thái mới trong gói Telemetry kế tiếp. \\ \hline
+\textbf{Luồng ngoại lệ} & Nếu mất lưu lượng đầu ra YF-S401 ở chế độ AUTO, node\_01 tự ngắt bơm, thử lại tối đa 1 lần rồi khóa cứng FAULT\_LOCKED (LED Đỏ và Vàng nháy luân phiên 250\,ms). Gửi lệnh MANUAL mới sẽ chủ động xóa khóa lỗi để mồi nước kiểm thử. \\ \hline
+\textbf{Hậu điều kiện} & Trạng thái máy bơm và chế độ điều khiển được thực thi tại phần cứng và phản ánh lại trên Dashboard. \\ \hline
+\end{tabular}%
+}
+\caption{Đặc tả Use Case ``Điều khiển máy bơm chế độ AUTO/MANUAL''}
+\label{tab:uc_pump_control}
+\end{table}
 
 \end{document}

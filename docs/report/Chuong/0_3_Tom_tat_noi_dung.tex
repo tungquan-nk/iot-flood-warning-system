@@ -6,11 +6,9 @@
 \end{center}
 \vspace{1cm}
 
-% TODO [Chung - Viết sau khi hoàn thành các chương]: Viết 1-2 đoạn văn (khoảng 200-350 từ, không gạch đầu dòng) tóm tắt:
-% (1) Bài toán ngập lụt cục bộ và lý do cần hệ thống cảnh báo IoT;
-% (2) Kiến trúc giải pháp của Nhóm 5 (3 node ESP32 + LoRa E32 trên sa bàn 100% Fomex 5mm, HC-SR04 đo mực nước & level_rate_cm_s (+dh/dt), YF-S401 bảo vệ bơm chạy khô, Gateway Node 3 đẩy MQTT lên Backend Flask/SQLite, đội node giả lập >= 10 điểm ngập, Dashboard Leaflet/Chart.js real-time & Push FCM);
-% (3) Kết quả đạt được trên mô hình sa bàn, minh bạch việc ứng dụng công cụ AI và hướng phát triển.
-[Nội dung tóm tắt đồ án bằng tiếng Việt...]
+Ngập lụt cục bộ tại các hầm chui và tuyến đường trũng trong đô thị gây cản trở giao thông và tiềm ẩn nhiều rủi ro an toàn khi thiếu công cụ quan trắc liên tục và cảnh báo sớm. Xuất phát từ thực tế đó, Nhóm 5 thiết kế và xây dựng hệ thống IoT giám sát và cảnh báo ngập lụt cục bộ theo kiến trúc bốn lớp, kết hợp truyền thông tầm xa LoRa và giao thức MQTT nhằm giảm phụ thuộc kết nối WiFi trực tiếp tại từng điểm đo ngoài hiện trường.
+
+Hệ thống gồm ba nút phần cứng dùng vi điều khiển ESP32 DevKit V1 và module LoRa E32-433T20D: node\_01 (hầm chui) trang bị cảm biến siêu âm HC-SR04, cảm biến lưu lượng YF-S401 gắn đầu ra máy bơm để phát hiện chạy khô, module Relay 5\,V điều khiển bơm mini và ba LED đơn cảnh báo; node\_02 (đường trên) trang bị HC-SR04 và ba LED đơn; gateway\_01 làm cầu nối hai chiều LoRa và WiFi/MQTT. Hai nút cảm biến được lắp đặt trên mô hình sa bàn 100\% Fomex 5\,mm (kích thước $500 \times 240 \times 120$\,mm), tích hợp bộ lọc nhiễu Median-5 kết hợp Kalman 1D và hồi quy tuyến tính cửa sổ trượt 5 giây để tính tốc độ thay đổi mực nước có dấu ($+dh/dt$, cm/s). Dữ liệu được gửi về Eclipse Mosquitto, xử lý bởi Backend Python Flask/SQLAlchemy (CSDL SQLite), mở rộng lên 10 điểm ngập độc lập bằng đội nút giả lập qua MQTT, và hiển thị thời gian thực trên Web Dashboard (Leaflet, Chart.js, Socket.IO) kèm thông báo đẩy Firebase Cloud Messaging. Kết quả bước đầu cho thấy mô hình phần cứng hoạt động ổn định, đồng bộ thành công với Dashboard, đồng thời toàn bộ quy trình phát triển và sử dụng công cụ AI được quản lý minh bạch qua tài liệu phối hợp chung.
 
 \vspace{1cm}
 \begin{flushright}

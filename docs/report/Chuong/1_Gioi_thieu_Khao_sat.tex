@@ -3,78 +3,82 @@
 
 % ==============================================================================
 % CHƯƠNG 1: GIỚI THIỆU ĐỀ TÀI, KHẢO SÁT YÊU CẦU VÀ PHÂN CÔNG NHÓM
-% Phụ trách: Cả nhóm / Nhóm trưởng (Phần chung)
-% Cập nhật đồng bộ theo WORKLOG.md & docs/data_contract.md (24/12/2026)
-% Lưu ý: Chỉ sửa nội dung trong file này; phần kỹ thuật chuyên sâu từng phân hệ
-%       viết tại các file 3_TV1..., 4_TV2..., 5_TV3..., 6_TV4...
+% Phụ trách: Nhóm trưởng / Cả nhóm
 % ==============================================================================
 
 \section{Đặt vấn đề và tính cấp thiết}
 \label{sec:intro_problem}
-% TODO [Chung][Cốt lõi]: Nêu bối cảnh ngập lụt cục bộ tại đô thị (ví dụ các điểm úng ngập cục bộ tại Hà Nội như hầm chui Kim Liên...), hạn chế của việc theo dõi thủ công hoặc thiếu cảnh báo sớm theo thời gian thực.
+
+Tại các đô thị lớn như Hà Nội, mưa lớn cục bộ thường xuyên gây úng ngập nhanh tại những vị trí trũng như hầm chui giao thông hoặc nút giao thoát nước chậm. Ở nhiều khu vực, việc theo dõi mức ngập vẫn dựa vào quan sát trực tiếp của người dân hoặc thông báo thủ công, dẫn đến độ trễ cao và khó đánh giá nước đang tiếp tục dâng hay đã bắt đầu rút.
+
+Bên cạnh bài toán cảnh báo sớm theo mực nước, việc kích hoạt máy bơm thoát nước cục bộ cũng đòi hỏi cơ chế giám sát an toàn để tránh tình trạng bơm chạy khô gây hỏng động cơ hoặc không có lưu lượng khi kẹt đường ống. Vì vậy, xây dựng một hệ thống IoT có khả năng đo mực nước ổn định, ước lượng tốc độ biến thiên mực nước ($+dh/dt$), tự động điều khiển bơm kèm bảo vệ chạy khô và đồng bộ cảnh báo đa kênh theo thời gian thực là yêu cầu thực tiễn và phù hợp với phạm vi đồ án môn học.
 
 \section{Mục tiêu và phạm vi đề tài}
 \label{sec:intro_scope}
-% TODO [Chung][Cốt lõi]:
-% - Mục tiêu: Giám sát mực nước (cm, 1 chữ số thập phân) và tốc độ thay đổi mực nước có dấu (+dh/dt, cm/s); cảnh báo đa kênh (3 LED đơn tại mỗi node + trạng thái khóa lỗi FAULT_LOCKED, Dashboard, Push FCM); điều khiển máy bơm thoát nước (AUTO/MANUAL) kèm bảo vệ chạy khô bằng cảm biến lưu lượng YF-S401 gắn đầu ra bơm.
-% - Phạm vi triển khai (cập nhật 24/12): 03 node phần cứng ESP32 DevKit V1 + LoRa E32-TTL-100 (node_01 hầm chui, node_02 đường trên, gateway_01) lắp trên sa bàn 100% Fomex 5mm (500 x 240 x 120 mm, Phương án A1), kết hợp đội node giả lập MQTT (node_03..node_10) để hiển thị >= 10 điểm ngập độc lập trên bản đồ.
+
+Đề tài hướng tới thiết kế và triển khai hoàn chỉnh một mô hình nguyên mẫu hệ thống IoT giám sát và cảnh báo ngập lụt cục bộ với các mục tiêu trọng tâm sau:
+\begin{itemize}
+    \item Đo đạc ổn định mực nước (đơn vị cm, làm tròn 1 chữ số thập phân) và tốc độ thay đổi mực nước có dấu ($+dh/dt$, đơn vị cm/s) bằng cảm biến siêu âm HC-SR04 kết hợp lọc nhiễu hai tầng tại nút biên \cite{hcsr04_datasheet, kalman1960}.
+    \item Tự động cảnh báo tại chỗ bằng 3 LED đơn (Xanh, Vàng, Đỏ) trên mỗi nút cảm biến và điều khiển máy bơm thoát nước theo hai chế độ AUTO/MANUAL, tích hợp cảm biến lưu lượng YF-S401 ở đầu ra bơm để phát hiện và khóa lỗi khi bơm chạy khô.
+    \item Truyền dữ liệu không dây qua mạng LoRa E32-433T20D về một Gateway duy nhất (ESP32), sau đó chuyển tiếp qua WiFi/MQTT lên Backend Flask và cơ sở dữ liệu SQLite \cite{espressif_esp32, ebyte_e32, oasis_mqtt}.
+    \item Mở rộng bản đồ giám sát lên tối thiểu 10 điểm ngập độc lập thông qua đội nút giả lập kết nối song song tới cùng MQTT Broker, phục vụ hiển thị thời gian thực trên Web Dashboard và gửi thông báo đẩy qua Firebase Cloud Messaging (FCM) \cite{fcm_docs}.
+\end{itemize}
+
+Về phạm vi triển khai, nhóm xây dựng 03 nút phần cứng ESP32 thật gồm node\_01 (hầm chui), node\_02 (đường trên) và gateway\_01 (cầu nối LoRa--WiFi/MQTT) trên mô hình sa bàn 100\% Fomex 5\,mm kích thước $500 \times 240 \times 120$\,mm. Các điểm ngập mở rộng từ node\_03 đến node\_10 được mô phỏng bằng phần mềm kết nối trực tiếp MQTT Broker.
 
 \section{Khảo sát hiện trạng và các giải pháp liên quan}
 \label{sec:intro_survey}
-% TODO [Chung][Cốt lõi]: Khảo sát 2-3 hệ thống/bài toán cảnh báo ngập hoặc trạm quan trắc hiện có, chỉ ra điểm mạnh/hạn chế và điểm khác biệt của giải pháp Nhóm 5 (truyền LoRa tiết kiệm kết nối về 1 Gateway WiFi/MQTT, phát hiện bơm chạy khô/hỏng, mở rộng dễ dàng bằng fleet MQTT).
-% Gợi ý bảng so sánh các giải pháp:
-%\begin{table}[H]
-%\centering
-%\begin{tabular}{|l|p{4cm}|p{4cm}|p{3cm}|}
-%\hline
-%\textbf{Giải pháp} & \textbf{Ưu điểm} & \textbf{Hạn chế} & \textbf{Ghi chú} \\ \hline
-%[Giải pháp 1] & [...] & [...] & [...] \\ \hline
-%\textbf{Nhóm 5 (Đề xuất)} & [...] & [...] & [...] \\ \hline
-%\end{tabular}
-%\caption{So sánh với các giải pháp hiện có}
-%\label{tab:survey_compare}
-%\end{table}
+
+Trên thực tế, bài toán giám sát ngập lụt cục bộ thường được tiếp cận theo hai hướng phổ biến là quan trắc thủ công tại chỗ và sử dụng các trạm cảm biến đơn lẻ kết nối trực tiếp qua WiFi. Bảng~\ref{tab:survey_compare} so sánh đặc điểm chính giữa các hướng tiếp cận đó với giải pháp mà Nhóm 5 lựa chọn.
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{3.4cm}|p{4.1cm}|p{4.3cm}|p{3.4cm}|}
+\hline
+\textbf{Giải pháp} & \textbf{Ưu điểm} & \textbf{Hạn chế} & \textbf{Phù hợp đồ án} \\ \hline
+Quan trắc thủ công (cọc thủy chí, báo tin) & Chi phí lắp đặt ban đầu thấp, không cần hạ tầng mạng & Phụ thuộc con người, độ trễ cao, không lưu lịch sử và không tự bật bơm & Không đáp ứng cảnh báo sớm \\ \hline
+Trạm cảm biến WiFi đơn lẻ gửi thẳng lên Cloud & Dễ lập trình trên từng mạch ESP32, ít thành phần trung gian & Tốn kết nối WiFi ở mọi điểm ngập, khó gom nhóm tại vị trí xa bộ phát WiFi & Phù hợp mô hình 1 điểm đo nhỏ \\ \hline
+Giải pháp đề xuất (Nhóm 5: LoRa + Gateway + MQTT) & Các nút đo giao tiếp LoRa về 1 Gateway WiFi duy nhất; tích hợp $+dh/dt$ và bảo vệ bơm chạy khô; dễ mở rộng bằng đội nút MQTT & Cần thêm chi phí module LoRa và thiết kế giao thức chống đụng độ giữa các nút & Phù hợp mô hình đa điểm cục bộ và sa bàn demo \\ \hline
+\end{tabular}%
+}
+\caption{So sánh các hướng tiếp cận giám sát ngập lụt cục bộ}
+\label{tab:survey_compare}
+\end{table}
 
 \section{Phân tích yêu cầu hệ thống}
 \label{sec:intro_requirements}
 
 \subsection{Yêu cầu chức năng}
 \label{subsec:req_functional}
-% TODO [Chung][Cốt lõi]: Trình bày 8 Use Case đã chốt trong docs/data_contract.md và bổ sung chức năng điều khiển bơm từ xa:
-% 1. Xem bản đồ các nút (>= 10 marker, trạng thái online/offline, màu alert_level)
-% 2. Xem chi tiết một nút (mực nước, tốc độ thay đổi mực nước +dh/dt, máy bơm, cảnh báo gần nhất)
-% 3. Xem mực nước hiện tại & biểu đồ lịch sử 30 điểm (water_level_cm, 1 chữ số thập phân)
-% 4. Xem tốc độ thay đổi mực nước hiện tại (level_rate_cm_s, cm/s, có dấu +dh/dt)
-% 5. Nhận thông báo cảnh báo ngập (Dashboard + Push FCM, category="alert")
-% 6. Nhận thông tin máy bơm (ON/OFF, category="pump") & điều khiển AUTO/MANUAL
-% 7. Tạo tài khoản & đăng nhập (Bearer Token)
-% 8. Đăng ký theo dõi một nút (notify_alert, notify_pump)
+
+Hệ thống được thiết kế xoay quanh 8 Use Case người dùng đã thống nhất trong hợp đồng dữ liệu và chức năng điều khiển bơm hai chế độ (chi tiết đặc tả trình bày tại Phụ lục~\ref{app:usecase}):
+\begin{enumerate}
+    \item Xem bản đồ các nút đo (tối thiểu 10 marker) với màu sắc thể hiện mức cảnh báo và trạng thái online/offline.
+    \item Xem chi tiết một nút gồm mực nước hiện tại, tốc độ thay đổi mực nước ($+dh/dt$), trạng thái máy bơm và danh sách cảnh báo gần nhất.
+    \item Theo dõi biểu đồ lịch sử mực nước (30 điểm gần nhất mặc định, cập nhật thời gian thực).
+    \item Theo dõi biểu đồ lịch sử tốc độ thay đổi mực nước có dấu ($+dh/dt$, cm/s) để phân biệt pha nước dâng và nước rút.
+    \item Nhận thông báo cảnh báo ngập (trên Dashboard và qua FCM) khi mức cảnh báo chuyển trạng thái.
+    \item Nhận thông tin bật/tắt máy bơm (ON/OFF) và gửi lệnh điều khiển từ xa theo chế độ AUTO hoặc MANUAL.
+    \item Đăng ký tài khoản và đăng nhập xác thực bằng Bearer Token.
+    \item Đăng ký hoặc hủy theo dõi từng nút đo riêng biệt với hai tùy chọn thông báo ngập (notify\_alert) và máy bơm (notify\_pump).
+\end{enumerate}
 
 \subsection{Yêu cầu phi chức năng}
 \label{subsec:req_nonfunctional}
-% TODO [Chung][Cốt lõi]: Nêu các chỉ tiêu kỹ thuật mục tiêu:
-% - Chống đụng độ truyền LoRa (gửi lệch chu kỳ 2500ms + jitter vs 2800ms + jitter) & kiểm tra toàn vẹn checksum XOR
-% - Bảo vệ an toàn máy bơm chạy khô/hỏng bằng YF-S401 (tự ngắt, thử lại tối đa 1 lần, khóa FAULT_LOCKED)
-% - Tự động kết nối lại WiFi/MQTT (Auto-reconnect) và xử lý non-blocking trên cả 3 ESP32
-% - Sai số hiệu chuẩn cảm biến siêu âm sau lọc Median-5 + Kalman 1D (ghi rõ kết quả đo thực tế tại Chương 3)
-% - Độ trễ truyền nhận cảnh báo End-to-End và lưu trữ log telemetry 24 giờ (retention_hours)
 
-\subsection{Biểu đồ Use Case tổng quan}
-\label{subsec:req_usecase}
-% TODO [Chung][Cốt lõi]: Chèn biểu đồ Use Case tổng quan vào thư mục Hinhve/ và mở comment đoạn figure dưới đây.
-% Đặc tả chi tiết từng Use Case đặt tại Phụ lục~\ref{app:usecase}.
-%\begin{figure}[H]
-%    \centering
-%    \includegraphics[width=0.85\textwidth]{Hinhve/usecase_tong_quan.png}
-%    \caption{Biểu đồ Use Case tổng quan của hệ thống}
-%    \label{fig:usecase_overview}
-%\end{figure}
+\begin{itemize}
+    \item \textbf{Độ tin cậy tín hiệu và truyền thông:} Dữ liệu HC-SR04 được lọc nhiễu hai tầng (Median-5 và Kalman 1D) trước khi tính mực nước. Các gói tin LoRa gửi lệch chu kỳ kèm ngẫu nhiên (jitter) để giảm đụng độ và được kiểm tra toàn vẹn bằng checksum XOR.
+    \item \textbf{An toàn vận hành thiết bị chấp hành:} Chế độ AUTO phải ngắt cứng máy bơm và khóa lỗi FAULT\_LOCKED nếu không phát hiện lưu lượng đầu ra trên YF-S401 sau thời gian mồi và một lần thử lại; chế độ MANUAL cho phép bỏ qua khóa lỗi để mồi nước và kiểm thử.
+    \item \textbf{Tính liên tục và không chặn (non-blocking):} Firmware trên cả ba vi điều khiển không dùng hàm trễ dài gây treo việc đọc cảm biến hoặc xử lý mạng, đồng thời hỗ trợ tự động kết nối lại WiFi/MQTT khi mất kết nối tạm thời.
+    \item \textbf{Tính nhất quán dữ liệu và khả năng lưu trữ:} Mực nước hiển thị thống nhất 1 chữ số thập phân (cm), tốc độ biến thiên hiển thị 2 chữ số thập phân có dấu (cm/s); dữ liệu chuỗi thời gian được lưu trong SQLite với thời gian lưu giữ mặc định 24 giờ.
+    \item \textbf{Bảo mật cấu hình:} Thông tin WiFi và địa chỉ broker cục bộ được tách riêng vào tệp firmware/include/secrets.h (loại trừ khỏi Git) để tránh rò rỉ thông tin nhạy cảm khi cộng tác nhóm.
+\end{itemize}
 
 \section{Mô tả công việc và phân công thành viên}
 \label{sec:intro_team}
-% TODO [Chung][Cốt lõi]: Điền họ tên chính xác, mốc thời gian hoàn thành và tỷ lệ đóng góp (%) sau khi cả nhóm thống nhất.
-% Chi tiết công việc từng cá nhân được mô tả riêng ở mục đầu của các Chương~\ref{chap:tv1}--\ref{chap:tv4};
-% phần minh bạch sử dụng công cụ AI được tổng hợp tại Mục~\ref{sec:ai_usage} (Chương~\ref{chap:integration}).
+
+Nhóm 5 áp dụng mô hình phân chia theo chiều dọc (mỗi thành viên phụ trách trọn vẹn một phân hệ từ thiết kế, cài đặt mã nguồn đến kiểm thử và viết chương báo cáo riêng) nhằm làm việc song song và hạn chế xung đột trên Git. Bảng~\ref{tab:team_allocation} tổng hợp đầu việc, sản phẩm bàn giao và trạng thái đóng góp; chi tiết từng cá nhân được trình bày ở đầu các Chương~\ref{chap:tv1}--\ref{chap:tv4}, còn phần sử dụng công cụ AI được tổng hợp tại Mục~\ref{sec:ai_usage} (Chương~\ref{chap:integration}).
 
 \begin{table}[H]
 \centering
@@ -82,7 +86,7 @@
 \begin{tabular}{|c|p{2.6cm}|p{4.3cm}|p{4.2cm}|c|c|}
 \hline
 \textbf{Vai trò} & \textbf{Họ tên \& MSSV} & \textbf{Hạng mục công việc chính} & \textbf{Sản phẩm bàn giao (Deliverables)} & \textbf{Mốc xong} & \textbf{Đóng góp} \\ \hline
-TV1 & [Họ tên TV1] \newline [MSSV] & Thiết kế mạch \& lắp đặt sa bàn 100\% Fomex 5mm; firmware node\_01 \& node\_02 (HC-SR04, Median-5/Kalman, +dh/dt, YF-S401, Relay bơm, 3 LED đơn, LoRa E32); hiệu chuẩn ngưỡng PA 1. & Sơ đồ mạch node-1/2, sa bàn Fomex 5mm, tài liệu 3D/LEGO, code sensors, pump\_led, lora\_comm, Chương~\ref{chap:tv1}. & [Ngày/Tháng] & [...\%] \\ \hline
+TV1 & [Họ tên TV1] \newline [MSSV] & Thiết kế mạch \& lắp đặt sa bàn 100\% Fomex 5\,mm; firmware node\_01 \& node\_02 (HC-SR04, Median-5/Kalman, +dh/dt, YF-S401, Relay bơm, 3 LED đơn, LoRa E32); hiệu chuẩn ngưỡng PA 1; chuẩn hóa repo, tách secrets.h \& CI. & Sơ đồ mạch node-1/2, sa bàn Fomex 5\,mm, tài liệu 3D/LEGO, code sensors, pump\_led, lora\_comm, Chương~\ref{chap:tv1}. & [Ngày/Tháng] & [...\%] \\ \hline
 TV2 & [Họ tên TV2] \newline [MSSV] & Xây dựng Gateway node3 / node3\_mock; kết nối WiFi/MQTT (256dpi/MQTT), cơ chế reconnect, LWT gateway; chuyển đổi hai chiều LoRa $\leftrightarrow$ MQTT JSON; chẩn đoán mạng Docker/WFP. & Sơ đồ mạch node-3, code mqtt\_client, kiểm thử node3\_mock $\leftrightarrow$ Broker $\leftrightarrow$ Backend, Chương~\ref{chap:tv2}. & [Ngày/Tháng] & [...\%] \\ \hline
 TV3 & [Họ tên TV3] \newline [MSSV] & Dựng Backend Flask, MQTT Broker Mosquitto (Docker), thiết kế CSDL SQLite 6 bảng + auto-migration level\_rate\_cm\_s; REST API, Socket.IO, FCM, đồng bộ node\_02 thật \& cờ MIRROR\_TELEMETRY\_TO\_VIRTUAL\_NODES; script fleet 10 node. & Source backend/, schema.sql, docker-compose.yml, mock\_nodes\_fleet.py, tài liệu data\_contract.md, Chương~\ref{chap:tv3}. & [Ngày/Tháng] & [...\%] \\ \hline
 TV4 & [Họ tên TV4] \newline [MSSV] & Thiết kế UI/UX responsive; xây dựng Dashboard bản đồ Leaflet ($\ge 10$ marker), biểu đồ Chart.js trục kép (cm \& cm/s có dấu), kết nối Socket.IO, điều khiển bơm MANUAL/AUTO, tích hợp Push FCM. & Source frontend/, giao diện desktop/mobile, ảnh kiểm thử Dashboard \& FCM, Chương~\ref{chap:tv4}. & [Ngày/Tháng] & [...\%] \\ \hline
