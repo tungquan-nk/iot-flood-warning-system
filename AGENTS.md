@@ -15,7 +15,7 @@ Trước khi lên kế hoạch hoặc chỉnh sửa bất kỳ file nào, agent 
   - `firmware/src/sensors.cpp`, `pump_led.cpp`, `lora_comm.cpp`, `main.cpp`
 - **TV2 (Firmware Mạng WiFi & MQTT trên Gateway Node 3):**
   - `docs/report/Chuong/4_TV2_Mang_MQTT.tex` & ảnh `docs/report/Hinhve/tv2_*`
-  - `firmware/include/config.h` (chỉ mục 5: `TODO [TV2]` WiFi/MQTT)
+  - `firmware/include/config.h` (chỉ mục 5: `TODO [TV2]` WiFi/MQTT) & `firmware/include/secrets.example.h` (`secrets.h` đã `.gitignore`)
   - `firmware/include/mqtt_client.h` & `firmware/src/mqtt_client.cpp`
   - Dùng env `node3_mock` (`USE_MOCK_LORA=1`) để phát triển độc lập không cần cảm biến/LoRa thật.
 - **TV3 (Backend Python/Flask & Mosquitto):**
@@ -31,7 +31,7 @@ Trước khi lên kế hoạch hoặc chỉnh sửa bất kỳ file nào, agent 
 
 ## 3. Quy tắc bảo toàn cấu hình & Hợp đồng dữ liệu
 1. **Không tự ý đổi chuẩn `docs/data_contract.md`** (tên topic MQTT, trường JSON, enum `"NORMAL" | "WARNING" | "DANGER"`, `"AUTO" | "MANUAL"`) nếu không cập nhật đồng bộ cả tài liệu và `WORKLOG.md`.
-2. **Không xóa hoặc thay đổi ngầm các hằng số đánh dấu `// TODO [CALIBRATE]`** trong `firmware/include/config.h`; nếu có hiệu chỉnh thực nghiệm mới, phải ghi lại giá trị cũ/mới và lý do trong `WORKLOG.md`.
+2. **Không xóa hoặc thay đổi ngầm các hằng số đánh dấu `// TODO [CALIBRATE]`** trong `firmware/include/config.h` và **không commit thông tin WiFi/MQTT thật** (điền vào `firmware/include/secrets.h` đã được `.gitignore`). Nếu có hiệu chỉnh thực nghiệm mới, phải ghi lại giá trị cũ/mới và lý do trong `WORKLOG.md`.
 3. **Không bịa kết quả test/biên dịch:** Chỉ báo cáo pass khi đã thực sự chạy lệnh kiểm chứng sau lần sửa cuối cùng.
 4. **Quy tắc soạn báo cáo LaTeX trong `docs/report/`:**
    - **Không dùng `\texttt{...}`** trong nội dung/bảng để tránh tràn lề; dùng chữ thường bình thường và thoát đúng ký tự đặc biệt (`\_`, `\$`, `\%`, `\&`, `\{`, `\}`).

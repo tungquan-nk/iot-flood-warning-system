@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from sqlalchemy import false
 from app.models import AlertLog
 from app.services.auth_service import get_optional_current_user
 
@@ -26,7 +27,7 @@ def list_alerts():
         user = get_optional_current_user()
         if user is not None:
             sub_ids = [s.node_id for s in user.subscriptions.all()]
-            query = query.filter(AlertLog.node_id.in_(sub_ids)) if sub_ids else query.filter(False)
+            query = query.filter(AlertLog.node_id.in_(sub_ids)) if sub_ids else query.filter(false())
 
     if category == "alert":
         query = query.filter(AlertLog.event_type.in_(["LEVEL_WARNING", "LEVEL_DANGER", "LEVEL_NORMAL"]))

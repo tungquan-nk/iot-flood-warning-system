@@ -6,15 +6,15 @@ Tài liệu này mô tả kiến trúc mức cao của hệ thống giám sát v
 
 ```text
 +----------------------+      LoRa E32      +----------------------+
-| node_01             | <=================> |                      |
-| Cảm biến + bơm + LED |                    | gateway_01           |
-| TV1                 |                    | LoRa + WiFi + MQTT   |
-+----------------------+                    | TV2                  |
+| node_01              | <================> |                      |
+| HC-SR04 + YF-S401    |                    | gateway_01           |
+| + bơm + 3 LED (TV1)  |                    | LoRa + WiFi + MQTT   |
++----------------------+                    | (TV2)                |
                                             +----------+-----------+
-+----------------------+      LoRa E32                  |
-| node_02             | <=================>              |
-| Cảm biến + LED       |                               | MQTT
-| TV1                 |                               v
++----------------------+      LoRa E32                 |
+| node_02              | <================>            |
+| HC-SR04 + 3 LED      |                               | MQTT
+| (TV1)                |                               v
 +----------------------+                 +----------------------+
                                          | Eclipse Mosquitto    |
                                          | TCP 1883             |
@@ -37,57 +37,54 @@ Tài liệu này mô tả kiến trúc mức cao của hệ thống giám sát v
                      | Node/Telemetry  |                         | Realtime/push  |
                      | Alert/User      |                         +-------+--------+
                      +-----------------+                                 |
-                                                                        v
-                                                              +----------------+
-                                                              | Browser        |
-                                                              | Leaflet/Chart  |
-                                                              | TV4            |
-                                                              +----------------+
+                                                                         v
+                                                               +----------------+
+                                                               | Browser        |
+                                                               | Leaflet/Chart  |
+                                                               | (TV4)          |
+                                                               +----------------+
 ```
 
 ## 2. Vai trò node
 
 | Thành phần | Vai trò chính | Truyền dữ liệu |
 |---|---|---|
-| `node_01` | Đo mực nước/lưu lượng, điều khiển bơm, LED cảnh báo | LoRa tới gateway |
-| `node_02` | Đo mực nước/lưu lượng, LED cảnh báo | LoRa tới gateway |
-| `gateway_01` | Chuyển telemetry LoRa sang MQTT và command MQTT xuống LoRa | MQTT tới broker |
-| `node_03..node_10` | Node giả lập cho demo >=10 marker | MQTT trực tiếp |
+| `node_01` | Đo mực nước (`water_level_cm`, 1 chữ số thập phân), tốc độ biến thiên (`level_rate_cm_s`, `+dh/dt`), YF-S401 đầu ra bơm chống chạy khô, điều khiển relay bơm & 3 LED | LoRa tới gateway (`2.5s + jitter`) |
+| `node_02` | Đo mực nước (`water_level_cm`), tốc độ biến thiên (`level_rate_cm_s`), 3 LED cảnh báo | LoRa tới gateway (`2.8s + jitter`) |
+| `gateway_01` | Chuyển telemetry LoRa sang MQTT và command MQTT xuống LoRa (`node_01`) | MQTT tới broker |
+| `node_03..node_10` | Node giả lập cho demo >= 10 marker | MQTT trực tiếp |
 
-Node hiện vật trong backend được đánh dấu `is_virtual=false`. Node mô phỏng phải được seed đúng metadata và gửi telemetry/status theo cùng topic với thiết bị thật.
+Node vật lý trong backend được đánh dấu `is_virtual=false`. Node mô phỏng bằng `mock_nodes_fleet.py` nên được seed đúng metadata và gửi telemetry/status theo cùng topic với thiết bị thật.
 
 ## 3. Luồng telemetry
 
 ```text
 ESP32 node
-  -> đo mực nước, flow và pump state
-  -> đóng gói LoRa
-  -> gateway nhận
-  -> publish flood_system/nodes/<node_id>/telemetry
+  -> đo HC-SR04 (250ms, lọc Trung vị 5 mẫu + Kalman 1D) & hồi quy trượt 5s (+dh/dt)
+  -> riêng node_01: đọc YF-S401 đầu ra bơm (1s, ngắt ngoài) để bảo vệ chạy khô AUTO
+  -> đóng gói LoRa ASCII có checksum XOR ($T,...*XX)
+  -> gateway nhận & kiểm tra XOR
+  -> publish flood_system/nodes/<node_id>/telemetry (QoS 0)
   -> Mosquitto
   -> Flask MqttManager._on_message
   -> telemetry_service.process_telemetry
-  -> cập nhật Node
-  -> ghi TelemetryLog
-  -> ghi AlertLog nếu có chuyển trạng thái
-  -> emit Socket.IO
-  -> gửi FCM cho subscription phù hợp
+  -> cập nhật Node, ghi TelemetryLog, ghi AlertLog nếu chuyển trạng thái
+  -> emit Socket.IO & gửi FCM cho subscription phù hợp
 ```
 
-Telemetry được publish mỗi khoảng 2 giây với QoS 0. Trạng thái online/offline dùng QoS 1 và retained message.
+Trạng thái `online`/`offline` của từng node dùng QoS 1 và retained message. Gateway có LWT riêng tại `flood_system/gateways/gateway_01/status` để backend không tạo nhầm marker trên bản đồ.
 
 ## 4. Luồng điều khiển bơm
 
 ```text
-Dashboard
+Dashboard / API client
   -> POST /api/nodes/<node_id>/command
   -> Flask kiểm tra mode AUTO/MANUAL
   -> publish MQTT /command QoS 1
-  -> gateway nhận
-  -> parse JSON
-  -> đóng gói LoRa
-  -> node_01 nhận và điều khiển pump
-  -> node phản hồi telemetry mới
+  -> gateway nhận & lọc chỉ chuyển tiếp lệnh cho node_01
+  -> đóng gói LoRa ($C,node_01,A|M,0|1*XX)
+  -> node_01 nhận, xóa khóa lỗi (nếu có) và cập nhật relay bơm
+  -> node_01 gửi telemetry mới phản ánh trạng thái bơm
 ```
 
 Payload command:
@@ -106,8 +103,6 @@ Payload command:
 - FCM gửi theo `NodeSubscription`; điều kiện alert/pump tách bằng `notify_alert` và `notify_pump`.
 
 ## 6. Luồng dữ liệu database
-
-Các nhóm model chính:
 
 ```text
 User
@@ -131,27 +126,21 @@ SQLite lưu:
 
 ## 7. Node thật, node giả lập và nhân bản
 
-Trước đây backend có thể tự nhân bản telemetry từ một node thật sang mọi node có `is_virtual=true`. Cơ chế này đang không còn chạy mặc định:
-
 - `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false` là giá trị mặc định.
 - Khi chạy đội node riêng `node_03..node_10`, mỗi node publish telemetry/status bằng MQTT của chính nó.
-- Khi legacy demo được bật bằng biến môi trường `true`, backend mới nhân bản telemetry sang node ảo.
-
-Quy tắc này tránh node ảo đè telemetry của node thật hoặc các node giả lập khác.
+- Chỉ khi chủ động bật biến môi trường này thành `true`, backend mới nhân bản telemetry sang các node `is_virtual=true` (chế độ demo cũ).
 
 ## 8. Thứ tự khởi chạy
 
-1. Mosquitto khởi động và lắng nghe cổng 1883.
-2. Flask tạo bảng, seed node và kết nối MQTT.
-3. Device hoặc simulator publish retained online status.
+1. Mosquitto khởi động và lắng nghe cổng `1883`.
+2. Flask thực hiện migration schema (nếu DB cũ), tạo bảng, seed node và kết nối MQTT.
+3. Thiết bị hoặc simulator publish retained online status.
 4. Backend nhận telemetry và cập nhật SQLite.
-5. Frontend tải REST rồi mở Socket.IO.
-6. Frontend join room khi chọn node.
+5. Frontend tải REST rồi mở Socket.IO và join room khi chọn node.
 
-## 9. Điểm hiện chưa hoàn tất
+## 9. Hạn chế hiện tại & hướng cải thiện
 
-- Firmware gateway MQTT trong [mqtt_client.cpp](../firmware/src/mqtt_client.cpp) vẫn là TODO TV2.
-- Mosquitto demo đang cho phép kết nối anonymous.
-- Một số endpoint tạo node và command chưa yêu cầu auth trong implementation hiện tại.
-- Frontend đang hỗ trợ trục lưu lượng, nhưng chưa ép trục đủ rõ cho giá trị âm.
-- FCM chỉ hoạt động khi có credential Firebase hợp lệ.
+- Mosquitto demo đang bật `allow_anonymous true`; cần cấu hình tài khoản/ACL nếu triển khai ngoài mạng thử nghiệm.
+- Các endpoint `POST /api/nodes` và `POST /api/nodes/<node_id>/command` hiện chưa bắt buộc Bearer auth.
+- Backend chưa subscribe `flood_system/gateways/gateway_01/status` để tự đánh dấu node offline khi gateway mất nguồn.
+- FCM chỉ gửi thông báo thật khi cấu hình `FIREBASE_CRED_PATH` hợp lệ (mặc định chạy mock log).

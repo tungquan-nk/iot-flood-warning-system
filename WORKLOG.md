@@ -546,6 +546,23 @@
 - **Kiểm chứng đã chạy:** `pio run` (tại `firmware/`): **4/4 môi trường build thành công**, dung lượng RAM/Flash **khớp từng byte** so với trước khi sửa (`node1`: `22484`/`278701`, `node2`: `21860`/`273661`, `node3`: `45568`/`770233`, `node3_mock`: `45480`/`765609`, exit code `0`).
 - **Lưu ý / Bàn giao tiếp:** Chỉ thay đổi comment, không cần nạp lại board nếu đã nạp bản hiệu chỉnh PA 1 trước đó.
 
+### [2026-12-25 02:46] - [TV1/Nhóm 5 - Chuẩn hóa toàn bộ repository theo chuẩn GitHub]
+- **Mục tiêu:** Dọn file rác/cache khỏi Git, tách thông tin WiFi/MQTT cục bộ khỏi code theo dõi, bổ sung file chuẩn dự án GitHub (license, CI, editorconfig, gitattributes), sửa lỗi hygiene Backend/Docker, thêm smoke test và đồng bộ toàn bộ tài liệu.
+- **Đã thực hiện:**
+  - **Dọn Git & file thừa:** `git rm --cached` toàn bộ `__pycache__/*.pyc` (12 file) và `backend/instance/flood_system.db` (vẫn giữ file DB cục bộ trên máy). Xóa `.gitkeep` ở các thư mục đã có file (`docs/circuit/`, `frontend/static/css/`, `frontend/static/js/`), 3 file README mẫu rỗng của PlatformIO (`firmware/include|lib|test/README`) và thư mục `tasks/`.
+  - **Cấu hình chuẩn GitHub & CI:** Cập nhật `.gitignore` và `firmware/.gitignore` (thêm `secrets.h`, `.pio/`, `venv/`, `*.sqlite*`, `backend/mosquitto/data/`, OS junk). Thêm `LICENSE` (MIT), `.editorconfig`, `.gitattributes`, và `.github/workflows/ci.yml` (kiểm tra Backend `py_compile` + `unittest`, Frontend `node --check`, Firmware `pio run`).
+  - **Tách secrets Firmware:** Tạo `firmware/include/secrets.example.h` (template tracked) và `firmware/include/secrets.h` (gitignored, giữ nguyên cấu hình WiFi/MQTT cục bộ hiện tại); sửa mục 5 `firmware/include/config.h` dùng `#if __has_include("secrets.h")` kèm fallback placeholder để CI vẫn build được cả 4 env. Sửa lỗi ký tự `` ` `` thừa ở dòng 1 `firmware/platformio.ini`.
+  - **Backend & Docker:** Thay `query.filter(False)` bằng `sqlalchemy.false()` trong `backend/app/routes/alerts_api.py` (tránh lỗi SQLAlchemy 2.0 khi user chưa theo dõi node nào lọc `only_subscribed=true`); thêm `logging.basicConfig` vào `backend/run.py`; thêm `PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1` vào `backend/Dockerfile`; bỏ `version: "3.9"` cũ trong `backend/docker-compose.yml`; thêm `backend/tests/test_smoke.py` (`unittest` + SQLite in-memory).
+  - **Đồng bộ tài liệu:** Viết lại `README.md` gốc theo chuẩn GitHub (badges CI/Report/License, cây thư mục, hướng dẫn nhanh, bảng pinout, phân công); cập nhật `docs/architecture.md`, `firmware/README.md`, `frontend/README.md`, `backend/README.md` và `AGENTS.md` khớp trạng thái `level_rate_cm_s` (`+dh/dt`), PA 1 và `secrets.h`.
+- **File thay đổi:** `.gitignore`, `.editorconfig`, `.gitattributes`, `.github/workflows/ci.yml`, `LICENSE`, `README.md`, `AGENTS.md`, `docs/architecture.md`, `firmware/.gitignore`, `firmware/README.md`, `firmware/platformio.ini`, `firmware/include/config.h`, `firmware/include/secrets.example.h`, `backend/Dockerfile`, `backend/docker-compose.yml`, `backend/run.py`, `backend/README.md`, `backend/app/routes/alerts_api.py`, `backend/tests/test_smoke.py`, `frontend/README.md`, `WORKLOG.md` (cùng xóa 3 `.gitkeep`, 3 README rỗng PlatformIO, `tasks/`, và gỡ tracked 12 `.pyc` + `flood_system.db`).
+- **Kiểm chứng đã chạy:**
+  - `git check-ignore -v firmware/include/secrets.h`: xác nhận bị ignore bởi `firmware/.gitignore:2`; `Test-Path backend/instance/flood_system.db` → `True` (file DB local còn nguyên).
+  - `pio run` (tại `firmware/`): **4/4 môi trường build thành công** (`node1` 48.56s, `node2` 39.32s, `node3` 46.72s / RAM `45568` / Flash `770233`, `node3_mock` 59.04s / RAM `45480` / Flash `765609` — exit code `0`).
+  - `python -m py_compile` (16/16 file Python trong `backend/` gồm `test_smoke.py`): **exit code `0`**.
+  - `node --check frontend/static/js/app.js`: **exit code `0`**.
+  - `python -m unittest discover -s backend/tests -v`: **chưa chạy pass trên máy cục bộ** do Python hệ thống chưa cài `flask_sqlalchemy` (và Docker daemon hiện chưa bật). CI GitHub Actions sẽ cài `backend/requirements.txt` và chạy test này tự động khi push.
+- **Lưu ý / Bàn giao tiếp:** Chưa commit/push. Các thành viên khi pull về cần chạy `Copy-Item firmware/include/secrets.example.h firmware/include/secrets.h` trước khi nạp `node3`/`node3_mock`. Kiểm tra `git status` rồi commit khi sẵn sàng.
+
 
 ### [2026-12-24 18:55] - [Chung - Cập nhật khung báo cáo LaTeX]
 - **Mục tiêu:** Đồng bộ bộ khung báo cáo LaTeX tại `IoT_He_thong_canh_bao_ngap_lut` theo kiến trúc thật ngày 24/12 và bổ sung đủ 3 yêu cầu mới của giảng viên (mô tả công việc từng thành viên, mô tả sử dụng công cụ AI, hình ảnh sản phẩm).

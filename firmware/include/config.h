@@ -57,9 +57,8 @@ constexpr uint8_t PIN_LORA_RX = 16;  // RX2 của ESP32 nối TXD của E32
 constexpr uint8_t PIN_LORA_TX = 17;  // TX2 của ESP32 nối RXD của E32
 constexpr unsigned long LORA_BAUD_RATE = 9600UL;
 
-// --- 4. Hiệu chỉnh cảm biến, bộ lọc & ngưỡng điều khiển (TODO [CALIBRATE]) ---
+// --- 4. Hiệu chỉnh cảm biến, bộ lọc & ngưỡng điều khiển ---
 // Công thức mực nước: water_level_cm = TANK_HEIGHT_CM - filtered_distance_cm + WATER_LEVEL_OFFSET_CM
-// TODO [CALIBRATE]: Đo lại khoảng cách từ đầu cảm biến xuống đáy khô khi xê dịch giá đỡ
 #if defined(NODE_ROLE_FULL)
 constexpr float TANK_HEIGHT_CM = 15.6f;
 constexpr float WATER_LEVEL_OFFSET_CM = 0.02f;
@@ -82,24 +81,20 @@ constexpr unsigned long SENSOR_READ_INTERVAL_MS = 250UL;
 constexpr unsigned long ULTRASONIC_LOG_INTERVAL_MS = 500UL;
 
 // Kalman 1D cho khoảng cách siêu âm: R càng lớn thì càng mượt khi mặt nước gợn sóng bơm
-// TODO [CALIBRATE]: Tinh chỉnh Q và R nếu đổi kiểu mặt nước/vỏ hộp
 constexpr float KALMAN_PROCESS_NOISE_Q = 0.10f;
 constexpr float KALMAN_MEASUREMENT_NOISE_R = 0.80f;
 
 // YF-S401 đầu ra bơm: theo datasheet F(Hz) ≈ 98 * Q(L/phút)
-// TODO [CALIBRATE]: Đo lại hệ số bằng cốc đong thể tích thật & đồng hồ bấm giờ
 constexpr float FLOW_CALIBRATION_FACTOR = 98.0f;
 constexpr unsigned long FLOW_CALC_INTERVAL_MS = 1000UL;
 
 // Tốc độ thay đổi mực nước (+dh/dt, cm/s) tính bằng hồi quy trượt 5s
 // Dương: nước đang dâng | Âm: nước đang rút
-// TODO [CALIBRATE]: Tăng deadband nếu sóng nước làm rate nhảy dấu +/- liên tục
 constexpr unsigned long LEVEL_RATE_WINDOW_MS = 5000UL;
 constexpr uint8_t LEVEL_RATE_MAX_SAMPLES = 20;
 constexpr float LEVEL_RATE_DEADBAND_CM_S = 0.08f;
 
 // Ngưỡng cảnh báo ngập theo cm (Node 2 đặt cao hơn đáy hầm ~6 cm)
-// TODO [CALIBRATE]: Chỉnh lại khi thay đổi kích thước sa bàn hoặc kịch bản demo
 #if defined(NODE_ROLE_FULL)
 constexpr float LEVEL_WARNING_CM = 3.5f;
 constexpr float LEVEL_DANGER_CM = 7.5f;
@@ -112,7 +107,6 @@ constexpr float LEVEL_DANGER_CM = 8.0f;
 #endif
 
 // Ngưỡng bật/tắt bơm AUTO có độ trễ (hysteresis) tránh đóng ngắt relay liên tục
-// TODO [CALIBRATE]: Chỉnh theo công suất bơm thực tế và chiều cao ngập mong muốn
 constexpr float PUMP_START_LEVEL_CM = 7.5f;
 constexpr float PUMP_STOP_LEVEL_CM = 3.0f;
 // Chỉ tự bật bơm nếu nước đang không rút nhanh hơn tốc độ này (cm/s)
@@ -130,14 +124,37 @@ constexpr unsigned long LED_DANGER_BLINK_MS = 400UL;
 constexpr unsigned long LED_FAULT_BLINK_MS = 250UL;
 
 // --- 5. Cấu hình WiFi & MQTT cho Gateway Node 3 (TODO [TV2]) ---
-// TODO [TV2]: Điền WiFi 2.4GHz và IP LAN của máy chạy Mosquitto (không commit mật khẩu thật)
-constexpr const char* WIFI_SSID = "Tquan";
-constexpr const char* WIFI_PASSWORD = "xinnamtram";
+// Sao chép secrets.example.h -> secrets.h để điền thông tin WiFi/MQTT cục bộ (đã được .gitignore).
+#if __has_include("secrets.h")
+#include "secrets.h"
+#endif
 
-constexpr const char* MQTT_BROKER_HOST = "172.20.10.3";
-constexpr uint16_t MQTT_BROKER_PORT = 1883;
-constexpr const char* MQTT_USERNAME = "";
-constexpr const char* MQTT_PASSWORD = "";
+#ifndef SECRET_WIFI_SSID
+#define SECRET_WIFI_SSID "YOUR_WIFI_SSID"
+#endif
+#ifndef SECRET_WIFI_PASSWORD
+#define SECRET_WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#endif
+#ifndef SECRET_MQTT_BROKER_HOST
+#define SECRET_MQTT_BROKER_HOST "192.168.1.100"
+#endif
+#ifndef SECRET_MQTT_BROKER_PORT
+#define SECRET_MQTT_BROKER_PORT 1883
+#endif
+#ifndef SECRET_MQTT_USERNAME
+#define SECRET_MQTT_USERNAME ""
+#endif
+#ifndef SECRET_MQTT_PASSWORD
+#define SECRET_MQTT_PASSWORD ""
+#endif
+
+constexpr const char* WIFI_SSID = SECRET_WIFI_SSID;
+constexpr const char* WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
+
+constexpr const char* MQTT_BROKER_HOST = SECRET_MQTT_BROKER_HOST;
+constexpr uint16_t MQTT_BROKER_PORT = SECRET_MQTT_BROKER_PORT;
+constexpr const char* MQTT_USERNAME = SECRET_MQTT_USERNAME;
+constexpr const char* MQTT_PASSWORD = SECRET_MQTT_PASSWORD;
 constexpr const char* MQTT_TOPIC_PREFIX = "flood_system/nodes";
 // Tách topic sống/chết của gateway khỏi /nodes/ để backend không tạo nhầm marker ảo trên bản đồ
 constexpr const char* MQTT_GATEWAY_STATUS_TOPIC = "flood_system/gateways/gateway_01/status";

@@ -10,43 +10,46 @@ Backend Flask nhận MQTT từ Mosquitto, lưu SQLite, cung cấp REST/Socket.IO
 
 ## Cấu trúc thư mục
 
-- `app/__init__.py`: khởi tạo Flask app, DB, Socket.IO và Blueprint.
+- `app/__init__.py`: khởi tạo Flask app, migration schema, DB, Socket.IO và Blueprint.
 - `app/config.py`: đọc biến môi trường.
-- `app/models.py`: model SQLAlchemy và serialization.
+- `app/models.py`: model SQLAlchemy và serialization (`water_level_cm` 1 chữ số, `level_rate_cm_s` 2 chữ số).
 - `app/mqtt_client.py`: subscribe/publish MQTT.
 - `app/services/telemetry_service.py`: xử lý telemetry, trạng thái, event và realtime.
 - `app/services/auth_service.py`: tạo/xác minh Bearer token.
-- `app/services/fcm_service.py`: gửi Firebase Cloud Messaging.
+- `app/services/fcm_service.py`: gửi Firebase Cloud Messaging (mặc định mock nếu thiếu credential).
 - `app/routes/`: REST API auth, node và alert.
 - `mosquitto/config/mosquitto.conf`: cấu hình broker demo.
-- `scripts/`: simulator ESP32 đơn lẻ và đội node.
-
-## APIs chính
-
-- `GET /api/nodes`: danh sách node cho bản đồ.
-- `GET /api/nodes/<node_id>`: chi tiết node, telemetry và alert gần nhất.
-- `GET /api/nodes/<node_id>/telemetry`: chuỗi telemetry.
-- `POST /api/nodes/<node_id>/subscribe` và `DELETE`: đăng ký theo dõi.
-- `POST /api/nodes/<node_id>/command`: gửi mode/pump command qua MQTT.
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`: tài khoản.
-- `GET /api/alerts`: lịch sử cảnh báo/bơm.
-
-Chi tiết request/response/event xem [docs/data_contract.md](../docs/data_contract.md).
+- `scripts/`: simulator ESP32 đơn lẻ và đội node `node_03..node_10`.
+- `tests/`: smoke test sử dụng `unittest` và SQLite in-memory.
 
 ## Khởi chạy nhanh
-```bash
-cp .env.example .env
+
+```powershell
+Copy-Item .env.example .env
 pip install -r requirements.txt
 python run.py
 ```
 
-Chạy giả lập ESP32 trong terminal thứ 2:
-```bash
-python scripts/mock_esp32.py
+Hoặc chạy cùng Mosquitto bằng Docker Compose:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
 ```
 
-Chạy mô phỏng 8 node bổ sung:
-```bash
+## Chạy smoke test
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+## Chạy simulator
+
+```powershell
+# Simulator 1 node (node_01)
+python scripts/mock_esp32.py
+
+# Mô phỏng 8 node bổ sung (node_03..node_10)
 python scripts/mock_nodes_fleet.py --seed-api http://localhost:5000
 ```
 
@@ -55,6 +58,4 @@ python scripts/mock_nodes_fleet.py --seed-api http://localhost:5000
 - `MQTT_BROKER_HOST` mặc định `localhost`; với Docker Compose backend dùng `mosquitto`.
 - `DATABASE_URL` mặc định SQLite `sqlite:///flood_system.db`.
 - `FIREBASE_CRED_PATH` để trống sẽ chạy ở chế độ mock FCM.
-- `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false` là mặc định. Bật `true` chỉ khi cần duy trì demo nhân bản cũ.
-
-Khi chạy đội node riêng `node_03..node_10`, mỗi node nên có `is_virtual=false` hoặc metadata seed đúng, đồng thời giữ flag nhân bản ở mức false để tránh telemetry node bị ghi đè.
+- `MIRROR_TELEMETRY_TO_VIRTUAL_NODES=false` là mặc định để các node giả lập giữ telemetry độc lập.

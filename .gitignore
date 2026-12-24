@@ -1,8 +1,29 @@
+# Environment & secrets
 .env
 backend/.env
-backend/instance/*.db
+firmware/include/secrets.h
+
+# Python & virtual environments
 __pycache__/
 *.py[cod]
+venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local databases & MQTT runtime data
+backend/instance/*.db
+*.sqlite
+*.sqlite3
+backend/mosquitto/data/
+backend/mosquitto/log/
+
+# PlatformIO build artifacts
+.pio/
+
+# OS files
+.DS_Store
+Thumbs.db
 
 # LaTeX build artifacts (docs/report)
 *.aux
