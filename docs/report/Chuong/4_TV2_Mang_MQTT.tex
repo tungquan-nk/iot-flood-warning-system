@@ -42,16 +42,17 @@
     \label{fig:tv2_mach_node3}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\begin{tabular}{|l|c|l|p{5cm}|}
+\caption{Bảng phân chân GPIO trên gateway\_01 (node3)}
+\label{tab:tv2_pinout}
+\small
+\begin{tabularx}{\textwidth}{|P{3.3cm}|P{2.8cm}|P{2.8cm}|L|}
 \hline
 \textbf{Chức năng / Chân LoRa E32} & \textbf{GPIO ESP32} & \textbf{Chế độ} & \textbf{Ghi chú kết nối} \\ \hline
 M0 / M1 & GPIO22 / GPIO21 & OUTPUT (LOW) & Transparent Mode (AUX không nối) \\ \hline
 TXD / RXD & GPIO16 / GPIO17 & UART2 (9600-8N1) & Giao tiếp với node\_01 và node\_02 \\ \hline
-\end{tabular}
-\caption{Bảng phân chân GPIO trên gateway\_01 (node3)}
-\label{tab:tv2_pinout}
+\end{tabularx}
 \end{table}
 
 \subsection{Kết nối WiFi/MQTT Auto-reconnect và cơ chế LWT}
@@ -95,18 +96,17 @@ TXD / RXD & GPIO16 / GPIO17 & UART2 (9600-8N1) & Giao tiếp với node\_01 và 
 \section{Ứng dụng công cụ AI trong phân hệ}
 \label{sec:tv2_ai}
 % TODO [TV2][Cốt lõi]: Rà soát và cập nhật chính xác công cụ AI TV2 đã sử dụng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|p{3.4cm}|p{2.3cm}|p{4.3cm}|p{4.4cm}|}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV2}
+\label{tab:tv2_ai_usage}
+\small
+\begin{tabularx}{\textwidth}{|P{3.0cm}|P{2.2cm}|L|L|}
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV2 tự thực hiện \& kiểm chứng} \\ \hline
 Cầu nối WiFi/MQTT (node3/node3\_mock) & Codex / Antigravity & [Hỗ trợ viết logic reconnect, LWT gateway, JSON/command parser và sửa trùng macro] & [Điền WiFi/IP cục bộ, cài driver CP210x, nạp qua COM8, test MQTT/API thực tế] \\ \hline
 Chẩn đoán lỗi TCP/WFP Docker Desktop & Codex & [Hướng dẫn phân tích mã lỗi -3, sự kiện WFP 5157 và phạm vi rule Block Public] & [Chạy pktmon/WFP bằng quyền Admin, chuyển profile mạng Private và xác minh thông cổng 1883] \\ \hline
-\end{tabular}%
-}
-\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV2}
-\label{tab:tv2_ai_usage}
+\end{tabularx}
 \end{table}
 
 \end{document}

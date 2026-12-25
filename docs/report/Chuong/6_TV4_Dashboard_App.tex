@@ -54,7 +54,7 @@
 \section{Triển khai kết nối thời gian thực và thông báo khẩn cấp}
 \label{sec:tv4_impl}
 
-\subsection{Tích hợp REST API, bản đồ $\ge 10$ nút và Chart.js qua Socket.IO}
+\subsection{Tích hợp REST API, bản đồ \texorpdfstring{$\ge 10$}{>= 10} nút và Chart.js qua Socket.IO}
 \label{subsec:tv4_realtime_charts}
 % TODO [TV4][Cốt lõi]:
 % - Trình bày luồng gọi GET /api/nodes để vẽ >= 10 marker (node_01..node_10) và GET /api/nodes/<node_id>?limit=30 khi mở chi tiết nút.
@@ -92,18 +92,17 @@
 \section{Ứng dụng công cụ AI trong phân hệ}
 \label{sec:tv4_ai}
 % TODO [TV4][Cốt lõi]: Điền tên công cụ AI thực tế TV4 đã dùng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|p{3.4cm}|p{2.3cm}|p{4.3cm}|p{4.4cm}|}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV4}
+\label{tab:tv4_ai_usage}
+\small
+\begin{tabularx}{\textwidth}{|P{3.0cm}|P{2.2cm}|L|L|}
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV4 tự thực hiện \& kiểm chứng} \\ \hline
 Thiết kế UI Dashboard, bản đồ Leaflet \& Chart.js +dh/dt & [Điền công cụ AI] & [Hỗ trợ layout responsive, cấu hình Chart.js trục âm/dương và Socket.IO client] & [Kiểm thử hiển thị 10 marker, đối chiếu giá trị với API và kiểm tra trên mobile] \\ \hline
 Tích hợp Push Notification FCM & [Điền công cụ AI] & [Hỗ trợ cấu trúc Service Worker và gọi API đăng ký token] & [Đăng ký dự án Firebase và kiểm thử nhận thông báo trên thiết bị thật] \\ \hline
-\end{tabular}%
-}
-\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV4}
-\label{tab:tv4_ai_usage}
+\end{tabularx}
 \end{table}
 
 \end{document}

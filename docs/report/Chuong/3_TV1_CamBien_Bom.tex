@@ -32,7 +32,7 @@ Các linh kiện tại lớp thiết bị được lựa chọn phù hợp với
     \item \textbf{Module LoRa EBYTE E32-433T20D:} Sử dụng chip SX1278 (433\,MHz, công suất 100\,mW), giao tiếp UART2 (9600-8N1) ở chế độ Transparent Mode giúp truyền khung dữ liệu nhỏ gọn từ hai nút về gateway\_01 \cite{ebyte_e32}.
 \end{itemize}
 
-\subsection{Thiết kế cơ khí sa bàn 100\% Fomex 5\,mm (Phương án A1)}
+\subsection{Thiết kế cơ khí sa bàn 100\% Fomex 5 mm (Phương án A1)}
 \label{subsec:tv1_saban}
 
 Sa bàn được thiết kế theo Phương án A1 với vật liệu 100\% Fomex 5\,mm (cắt từ 4 tấm khổ $400 \times 600$\,mm, miết keo Silicon Apollo A500 tại các đường ghép tiếp xúc nước). Khung chính có kích thước bao $500 \times 240 \times 120$\,mm với hai khoang tách biệt:
@@ -44,16 +44,16 @@ Sa bàn được thiết kế theo Phương án A1 với vật liệu 100\% Fome
 
 Hình~\ref{fig:tv1_hcsr04_hamchui} ghi lại thực tế lắp đặt cảm biến siêu âm HC-SR04 trên tay vươn chữ L và khu vực hầm chui node\_01 sau khi đi keo chống thấm.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Hinhve/tv1_can_canh_hcsr04.jpg}
         \caption{Cận cảnh cảm biến HC-SR04 trên tay vươn}
         \label{fig:tv1_hcsr04_close}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Hinhve/tv1_ham_chui_ong_hut.jpg}
         \caption{Hầm chui node\_01, keo silicon và ống hút đáy}
@@ -68,52 +68,55 @@ Hình~\ref{fig:tv1_hcsr04_hamchui} ghi lại thực tế lắp đặt cảm bi�
 
 Sơ đồ đấu nối chi tiết của node\_01 và node\_02 được thể hiện tại Hình~\ref{fig:tv1_mach_node1} và Hình~\ref{fig:tv1_mach_node2}. Hai nút dùng chung sơ đồ chân cho HC-SR04, 3 LED đơn và module LoRa E32 nhằm đơn giản hóa việc bảo trì và đồng bộ phần mềm; riêng node\_01 lắp thêm cảm biến YF-S401 (GPIO26) và Relay 5\,V (GPIO33).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.92\textwidth]{Hinhve/tv1_mach_node1.png}
+    \includegraphics[width=0.9\textwidth, height=0.38\textheight, keepaspectratio]{Hinhve/tv1_mach_node1.png}
     \caption{Sơ đồ đấu nối phần cứng node\_01 (hầm chui: cảm biến, bơm, 3 LED và LoRa E32)}
     \label{fig:tv1_mach_node1}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.88\textwidth]{Hinhve/tv1_mach_node2.png}
+    \includegraphics[width=0.86\textwidth, height=0.38\textheight, keepaspectratio]{Hinhve/tv1_mach_node2.png}
     \caption{Sơ đồ đấu nối phần cứng node\_02 (đường trên: HC-SR04, 3 LED và LoRa E32)}
     \label{fig:tv1_mach_node2}
 \end{figure}
 
 Bảng~\ref{tab:tv1_pinout} tổng hợp ánh xạ chân GPIO thực tế đã đối chiếu giữa sơ đồ mạch và firmware/include/config.h. Lưu ý chân GPIO34 trên ESP32 là chân chỉ đọc (input-only), không hỗ trợ điện trở kéo lên nội nên không gọi INPUT\_PULLUP.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|c|c|p{4.8cm}|}
+{\small
+\begin{longtable}{|P{3.3cm}|P{2.8cm}|P{2.4cm}|P{\dimexpr\textwidth-3.3cm-2.8cm-2.4cm-8\tabcolsep-5\arrayrulewidth\relax}|}
+\caption{Bảng phân chân GPIO thực tế trên node\_01 và node\_02}\label{tab:tv1_pinout} \\
 \hline
 \textbf{Chức năng / Linh kiện} & \textbf{GPIO ESP32} & \textbf{Áp dụng} & \textbf{Lưu ý kỹ thuật} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Chức năng / Linh kiện} & \textbf{GPIO ESP32} & \textbf{Áp dụng} & \textbf{Lưu ý kỹ thuật} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 HC-SR04 TRIG / ECHO & GPIO32 / GPIO34 & node1, node2 & GPIO34 input-only; gắn cầu phân áp 1\,k$\Omega$/2\,k$\Omega$ (5\,V $\rightarrow$ 3.3\,V) \\ \hline
 YF-S401 Signal & GPIO26 & node1 & Ngắt ngoài RISING, INPUT\_PULLUP; gắn đầu ra máy bơm \\ \hline
 Relay 5\,V bơm IN & GPIO33 & node1 & Mặc định RELAY\_ACTIVE\_LOW = 0 trong config.h \\ \hline
 3 LED Đỏ / Vàng / Xanh & GPIO5 / 18 / 19 & node1, node2 & Nối qua trở hạn dòng 330\,$\Omega$, dùng chung chân giữa 2 node \\ \hline
 LoRa E32 M0 / M1 & GPIO22 / GPIO21 & node1, node2 & Kéo LOW/LOW chạy Transparent Mode (AUX không nối) \\ \hline
 LoRa E32 TXD / RXD & GPIO16 / GPIO17 & node1, node2 & Giao tiếp UART2 (RX2/TX2) tốc độ 9600-8N1 \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Bảng phân chân GPIO thực tế trên node\_01 và node\_02}
-\label{tab:tv1_pinout}
-\end{table}
 
 Hình~\ref{fig:tv1_mach_va_bom} thể hiện cụm mạch thực tế sau khi lắp ráp: khoang mạch khô chứa hai bo ESP32 DevKit V1, hai module LoRa E32-433T20D kèm anten và hai cụm 3 LED sáng xanh (mức NORMAL), cùng cụm bơm 365--YF-S401--Relay 5\,V bố trí riêng bên hông phải.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Hinhve/tv1_khoang_mach_2node.jpg}
         \caption{Khoang mạch khô: 2 ESP32, 2 LoRa E32 và 3 LED}
         \label{fig:tv1_board_photo}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Hinhve/tv1_cum_bom_yfs401.jpg}
         \caption{Bơm 365, YF-S401 đầu ra và Relay 5\,V hông phải}
@@ -141,11 +144,11 @@ Tín hiệu siêu âm trên mặt nước thực tế dễ xuất hiện xung ga
     \item \textbf{Bộ lọc Kalman 1 chiều (Kalman 1D) \cite{kalman1960}:} Với trạng thái khoảng cách ít biến đổi đột ngột giữa hai chu kỳ 250\,ms, phương trình dự đoán và cập nhật được đơn giản hóa với nhiễu quá trình $Q$ và nhiễu đo $R$:
 \end{enumerate}
 \begin{equation}
-    P_k^- = P_{k-1} + Q, \qquad
-    K_k = \frac{P_k^-}{P_k^- + R}, \qquad
-    \hat{x}_k = \hat{x}_{k-1} + K_k (z_k - \hat{x}_{k-1}), \qquad
-    P_k = (1 - K_k) P_k^-
-    \label{eq:kalman_1d}
+\begin{aligned}
+    P_k^- &= P_{k-1} + Q, & \qquad K_k &= \frac{P_k^-}{P_k^- + R}, \\[4pt]
+    \hat{x}_k &= \hat{x}_{k-1} + K_k (z_k - \hat{x}_{k-1}), & \qquad P_k &= (1 - K_k) P_k^-
+\end{aligned}
+\label{eq:kalman_1d}
 \end{equation}
 
 Sau lọc, khoảng cách $\hat{x}_k$ được quy đổi thành mực nước $h$ (cm) dựa trên chiều cao đáy khô $H_{\text{tank}}$ và hệ số bù điểm 0 $h_{\text{offset}}$:
@@ -155,7 +158,7 @@ Sau lọc, khoảng cách $\hat{x}_k$ được quy đổi thành mực nước $
 \end{equation}
 Khi truyền qua LoRa và MQTT, $h$ được làm tròn 1 chữ số thập phân để hiển thị ổn định trên Dashboard.
 
-\subsection{Tính tốc độ thay đổi mực nước (level\_rate\_cm\_s, $+dh/dt$)}
+\subsection{Tính tốc độ thay đổi mực nước (level\_rate\_cm\_s, \texorpdfstring{$+dh/dt$}{+dh/dt})}
 \label{subsec:tv1_dhdt}
 
 Thay vì quy đổi lưu lượng theo tiết diện bể cố định (dễ sai lệch do cấu trúc dốc hầm chui và phụ thuộc hình học từng điểm ngập), nhóm chuyển sang đo trực tiếp tốc độ biến thiên mực nước có dấu $v = +dh/dt$ (cm/s) trên cả node\_01 lẫn node\_02. Firmware lưu lịch sử mẫu $(t_i, h_i)$ trong bộ đệm vòng cửa sổ trượt 5 giây (tối đa 20 mẫu, yêu cầu tối thiểu $n \ge 4$ và trải dài tối thiểu 1.5\,s) rồi tính độ dốc bằng hồi quy tuyến tính bình phương tối thiểu:
@@ -176,25 +179,24 @@ Thay vì quy đổi lưu lượng theo tiết diện bể cố định (dễ sai
 
 Lưu lượng đầu ra bơm $Q_{\text{pump}}$ (L/phút) được đo nội bộ mỗi 1 giây từ số xung ngắt ngoài của YF-S401 (hàm ISR gắn IRAM\_ATTR và đồng bộ bằng portMUX\_TYPE tránh tranh chấp với vòng lặp chính). Sau thời gian mồi nước 5 giây, nếu $Q_{\text{pump}} < 0.30$\,L/phút liên tục trong 3 giây, máy trạng thái bảo vệ chạy khô (Hình~\ref{fig:tv1_pump_fsm}) sẽ ngắt bơm, chờ 30 giây rồi thử lại tối đa 1 lần; nếu vẫn không có nước thoát, hệ thống khóa cứng ở trạng thái FAULT\_LOCKED. Chế độ \textbf{MANUAL} từ MQTT/LoRa chủ động bỏ qua và xóa trạng thái FAULT\_LOCKED để người vận hành mồi nước hoặc kiểm thử bơm.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\resizebox{0.92\textwidth}{!}{%
+\resizebox{0.94\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=2.6cm,
-    state/.style={draw, rounded corners=5pt, align=center, minimum width=3.1cm, minimum height=1.2cm, line width=0.8pt, font=\small},
+    state/.style={draw, rounded corners=5pt, align=center, minimum width=3.3cm, minimum height=1.3cm, line width=0.8pt, font=\small},
     ok/.style={state, fill=green!10, draw=green!55!black},
     retry/.style={state, fill=yellow!18, draw=orange!70!black},
     fault/.style={state, fill=red!12, draw=red!65!black},
-    arr/.style={-{Stealth[length=2.4mm]}, thick}
+    arr/.style={-{Stealth[length=2.6mm]}, line width=0.85pt}
 ]
     \node[ok] (ok) {\textbf{OK}\\Bơm hoạt động AUTO\\theo ngưỡng \& $+dh/dt$};
-    \node[retry, right=2.8cm of ok] (retry) {\textbf{RETRY\_WAIT}\\Ngắt Relay, chờ 30\,s\\(đã thử lại 1/1)};
-    \node[fault, right=2.8cm of retry] (fault) {\textbf{FAULT\_LOCKED}\\Khóa cứng Relay\\LED Đỏ+Vàng 250\,ms};
+    \node[retry, right=3.2cm of ok] (retry) {\textbf{RETRY\_WAIT}\\Ngắt Relay, chờ 30\,s\\(đã thử lại 1/1)};
+    \node[fault, right=3.0cm of retry] (fault) {\textbf{FAULT\_LOCKED}\\Khóa cứng Relay\\LED Đỏ+Vàng 250\,ms};
 
-    \draw[arr] (ok.15) -- node[above, align=center, font=\scriptsize] {Sau 5\,s mồi:\\ $Q_{\text{pump}} < 0.30$\,L/m\\liên tục 3\,s} (retry.165);
-    \draw[arr] (retry.195) -- node[below, align=center, font=\scriptsize] {Hết 30\,s chờ\\hoặc $h \le 3.0$\,cm} (ok.345);
-    \draw[arr] (retry.east) -- node[above, align=center, font=\scriptsize] {Lặp lại lỗi\\($\ge$ số lần thử)} (fault.west);
-    \draw[arr, rounded corners=6pt] (fault.south) -- ++(0,-0.85) -| node[pos=0.25, below, font=\scriptsize] {Nhận lệnh MQTT mới (AUTO/MANUAL) hoặc reset ESP32} (ok.south);
+    \draw[arr] (ok.20) -- node[above=2pt, align=center, font=\scriptsize] {Sau 5\,s mồi:\\ $Q_{\text{pump}} < 0.30$\,L/m\\liên tục 3\,s} (retry.160);
+    \draw[arr] (retry.200) -- node[below=2pt, align=center, font=\scriptsize] {Hết 30\,s chờ\\hoặc $h \le 3.0$\,cm} (ok.340);
+    \draw[arr] (retry.east) -- node[above=2pt, align=center, font=\scriptsize] {Lặp lại lỗi\\($\ge$ số lần thử)} (fault.west);
+    \draw[arr, rounded corners=6pt] (fault.south) -- ++(0,-0.95) -| node[pos=0.25, below=2pt, font=\scriptsize] {Nhận lệnh MQTT mới (AUTO/MANUAL) hoặc reset ESP32} (ok.south);
 \end{tikzpicture}%
 }
 \caption{Máy trạng thái bảo vệ máy bơm chạy khô bằng YF-S401 trên node\_01}
@@ -203,20 +205,19 @@ Lưu lượng đầu ra bơm $Q_{\text{pump}}$ (L/phút) được đo nội bộ
 
 Logic hiển thị của 3 LED đơn được tách hàm riêng (ledInit, ledUpdate) để dùng chung trên cả node\_01 và node\_02 mà không chạm chân Relay ở node\_02 (Bảng~\ref{tab:tv1_led_states}).
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|l|l|p{4.5cm}|}
+\caption{Quy ước hiển thị cảnh báo bằng 3 LED đơn trên node\_01 và node\_02}
+\label{tab:tv1_led_states}
+\small
+\begin{tabularx}{\textwidth}{|P{2.8cm}|P{4.2cm}|P{2.2cm}|L|}
 \hline
 \textbf{Trạng thái} & \textbf{LED sáng / nháy} & \textbf{Áp dụng} & \textbf{Ý nghĩa cảnh báo} \\ \hline
 NORMAL & Xanh (GPIO19) sáng ổn định & node1, node2 & Mực nước dưới ngưỡng cảnh báo \\ \hline
 WARNING & Vàng (GPIO18) sáng ổn định & node1, node2 & Mực nước mức cảnh báo \\ \hline
 DANGER & Đỏ (GPIO5) nháy 400\,ms & node1, node2 & Ngập nguy hiểm, cần thoát nước khẩn \\ \hline
 FAULT\_LOCKED & Đỏ + Vàng nháy luân phiên 250\,ms & node1 & Khóa lỗi bơm chạy khô / hỏng (YF-S401) \\ \hline
-\end{tabular}%
-}
-\caption{Quy ước hiển thị cảnh báo bằng 3 LED đơn trên node\_01 và node\_02}
-\label{tab:tv1_led_states}
+\end{tabularx}
 \end{table}
 
 \section{Triển khai mã nguồn và thông số hiệu chỉnh thực tế}
@@ -226,12 +227,18 @@ Mã nguồn firmware được chia mô-đun rõ ràng trong thư mục firmware/
 
 Sau khi đo đạc thực tế trên sa bàn với log Serial COM7, nhóm chốt bộ thông số hiệu chỉnh PA 1 tại Bảng~\ref{tab:tv1_calibration} để kịch bản đổ nước đạt đủ ba mức NORMAL $\rightarrow$ WARNING $\rightarrow$ DANGER đồng bộ trên cả hầm chui lẫn đường trên.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|c|c|p{4.5cm}|}
+{\small
+\begin{longtable}{|P{5.4cm}|C{2.0cm}|C{2.0cm}|P{\dimexpr\textwidth-5.4cm-2.0cm-2.0cm-8\tabcolsep-5\arrayrulewidth\relax}|}
+\caption{Tổng hợp thông số hiệu chỉnh thực tế (Phương án PA 1) trên node\_01 và node\_02}\label{tab:tv1_calibration} \\
 \hline
 \textbf{Hằng số trong config.h} & \textbf{node\_01} & \textbf{node\_02} & \textbf{Ghi chú hiệu chỉnh (PA 1)} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Hằng số trong config.h} & \textbf{node\_01} & \textbf{node\_02} & \textbf{Ghi chú hiệu chỉnh (PA 1)} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 TANK\_HEIGHT\_CM & 15.6\,cm & 9.1\,cm & Chiều cao đáy khô thực tế (chênh $\approx 6.0$\,cm) \\ \hline
 WATER\_LEVEL\_OFFSET\_CM & 0.02\,cm & 0.0\,cm & Đưa giá trị đáy khô về 0.0\,cm \\ \hline
 LEVEL\_WARNING\_CM & 3.5\,cm & 0.8\,cm & Ngưỡng vàng đồng bộ kịch bản demo \\ \hline
@@ -240,11 +247,8 @@ PUMP\_START\_LEVEL\_CM / STOP & 7.5 / 3.0\,cm & -- & Bật bơm ở DANGER, hút
 KALMAN\_Q / KALMAN\_R & 0.10 / 0.80 & 0.10 / 0.80 & Giảm dao động mặt nước khi bơm chạy \\ \hline
 LEVEL\_RATE\_DEADBAND\_CM\_S & 0.08\,cm/s & 0.08\,cm/s & Lọc nhiễu tốc độ biến thiên nhỏ \\ \hline
 MIN\_DRAIN\_RATE\_CM\_S & 0.10\,cm/s & -- & Phù hợp nhịp bơm hút $\approx 0.08$--$0.10$\,cm/s \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Tổng hợp thông số hiệu chỉnh thực tế (Phương án PA 1) trên node\_01 và node\_02}
-\label{tab:tv1_calibration}
-\end{table}
 
 \section{Kiểm thử phân hệ và đánh giá thực tế}
 \label{sec:tv1_testing}
@@ -256,20 +260,19 @@ Các phép kiểm chứng đã được thực hiện và ghi nhận trực ti�
     \item \textbf{Quan sát khi đổ nước thử thực tế:} Độ chênh cao giữa hầm chui và đường trên là xấp xỉ 6.0\,cm; nhịp bơm hút thực tế đạt khoảng 0.08--0.10\,cm/s. Trong giai đoạn đầu khi bơm chạy tạo sóng mặt nước, tốc độ biến thiên từng dao động mạnh ($+0.13 / -0.34$\,cm/s); sau khi chỉnh sang bộ PA 1 ($Q=0.10$, $R=0.80$, deadband 0.08\,cm/s), tín hiệu đã ổn định hơn đáng kể.
 \end{itemize}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|l|c|c|c|}
+\caption{Kết quả biên dịch và tài nguyên bộ nhớ 4 môi trường PlatformIO}
+\label{tab:tv1_pio_build}
+\small
+\begin{tabularx}{\textwidth}{|P{2.2cm}|L|c|c|c|}
 \hline
 \textbf{Môi trường} & \textbf{Vai trò} & \textbf{RAM (byte)} & \textbf{Flash (byte)} & \textbf{Trạng thái} \\ \hline
 node1 & Nút hầm chui (đầy đủ) & 22.484 (6.9\%) & 278.701 (21.3\%) & Build OK \\ \hline
 node2 & Nút đường trên (cảm biến + 3 LED) & 21.860 (6.7\%) & 273.661 (20.9\%) & Build OK \\ \hline
 node3 & Gateway LoRa--WiFi/MQTT & 45.568 & 770.233 & Build OK \\ \hline
 node3\_mock & Gateway giả lập LoRa & 45.480 & 765.609 & Build OK \\ \hline
-\end{tabular}%
-}
-\caption{Kết quả biên dịch và tài nguyên bộ nhớ 4 môi trường PlatformIO}
-\label{tab:tv1_pio_build}
+\end{tabularx}
 \end{table}
 
 Ghi chú giới hạn kiểm thử: Nhóm đã kiểm chứng đầy đủ điểm 0, biên dịch và log thực tế khi đổ nước; bảng đối chiếu sai số theo từng vạch thước chuẩn (nhiều mốc độ cao cố định) sẽ tiếp tục được bổ sung nếu thực hiện thêm phiên đo định lượng trước buổi bảo vệ.
@@ -279,19 +282,22 @@ Ghi chú giới hạn kiểm thử: Nhóm đã kiểm chứng đầy đủ đi�
 
 Bảng~\ref{tab:tv1_ai_usage} tóm tắt minh bạch cách TV1 sử dụng công cụ AI hỗ trợ và các bước trực tiếp kiểm chứng trên phần cứng thật.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|p{3.4cm}|p{2.3cm}|p{4.3cm}|p{4.4cm}|}
+{\small
+\begin{longtable}{|P{3.0cm}|P{2.2cm}|P{\dimexpr0.5\textwidth-1.5cm-1.1cm-4\tabcolsep-2.5\arrayrulewidth\relax}|P{\dimexpr0.5\textwidth-1.5cm-1.1cm-4\tabcolsep-2.5\arrayrulewidth\relax}|}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV1}\label{tab:tv1_ai_usage} \\
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV1 tự thực hiện \& kiểm chứng} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV1 tự thực hiện \& kiểm chứng} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 Firmware node\_01/node\_02 \& lọc tín hiệu & Antigravity / Gemini & Gợi ý tách module, viết khung Median-5/Kalman 1D, hồi quy $+dh/dt$, máy trạng thái YF-S401 và chuẩn hóa comment tiếng Việt & Đấu nối mạch thật, build pio run (4/4 env), thu log Serial COM7, tự cân chỉnh ngưỡng PA 1 và nạp test bơm thật \\ \hline
 Thiết kế sa bàn Fomex 5\,mm \& tài liệu 3D/LEGO & Antigravity / Gemini & Tính thể tích nước, tối ưu sơ đồ cắt 4 tấm, sinh trình xem 3D Three.js và sách lắp ráp SVG & Đo kích thước linh kiện thực tế, cắt dán Fomex, đi keo silicon chống thấm và thử nước trên sa bàn \\ \hline
 Chuẩn hóa repo \& báo cáo LaTeX & Antigravity / Gemini & Hỗ trợ tách secrets.h, cấu hình GitHub Actions CI, dọn Git và vẽ sơ đồ TikZ/chỉnh định dạng LaTeX & Kiểm duyệt nội dung kỹ thuật, chụp 6 ảnh sản phẩm thật, đối chiếu WORKLOG.md và kiểm tra git status \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV1}
-\label{tab:tv1_ai_usage}
-\end{table}
 
 \end{document}

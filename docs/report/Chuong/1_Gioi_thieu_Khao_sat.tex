@@ -31,19 +31,18 @@ Về phạm vi triển khai, nhóm xây dựng 03 nút phần cứng ESP32 thậ
 
 Trên thực tế, bài toán giám sát ngập lụt cục bộ thường được tiếp cận theo hai hướng phổ biến là quan trắc thủ công tại chỗ và sử dụng các trạm cảm biến đơn lẻ kết nối trực tiếp qua WiFi. Bảng~\ref{tab:survey_compare} so sánh đặc điểm chính giữa các hướng tiếp cận đó với giải pháp mà Nhóm 5 lựa chọn.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|p{3.4cm}|p{4.1cm}|p{4.3cm}|p{3.4cm}|}
+\caption{So sánh các hướng tiếp cận giám sát ngập lụt cục bộ}
+\label{tab:survey_compare}
+\small
+\begin{tabularx}{\textwidth}{|P{3.0cm}|L|L|P{2.8cm}|}
 \hline
 \textbf{Giải pháp} & \textbf{Ưu điểm} & \textbf{Hạn chế} & \textbf{Phù hợp đồ án} \\ \hline
 Quan trắc thủ công (cọc thủy chí, báo tin) & Chi phí lắp đặt ban đầu thấp, không cần hạ tầng mạng & Phụ thuộc con người, độ trễ cao, không lưu lịch sử và không tự bật bơm & Không đáp ứng cảnh báo sớm \\ \hline
 Trạm cảm biến WiFi đơn lẻ gửi thẳng lên Cloud & Dễ lập trình trên từng mạch ESP32, ít thành phần trung gian & Tốn kết nối WiFi ở mọi điểm ngập, khó gom nhóm tại vị trí xa bộ phát WiFi & Phù hợp mô hình 1 điểm đo nhỏ \\ \hline
 Giải pháp đề xuất (Nhóm 5: LoRa + Gateway + MQTT) & Các nút đo giao tiếp LoRa về 1 Gateway WiFi duy nhất; tích hợp $+dh/dt$ và bảo vệ bơm chạy khô; dễ mở rộng bằng đội nút MQTT & Cần thêm chi phí module LoRa và thiết kế giao thức chống đụng độ giữa các nút & Phù hợp mô hình đa điểm cục bộ và sa bàn demo \\ \hline
-\end{tabular}%
-}
-\caption{So sánh các hướng tiếp cận giám sát ngập lụt cục bộ}
-\label{tab:survey_compare}
+\end{tabularx}
 \end{table}
 
 \section{Phân tích yêu cầu hệ thống}
@@ -80,21 +79,26 @@ Hệ thống được thiết kế xoay quanh 8 Use Case người dùng đã th�
 
 Nhóm 5 áp dụng mô hình phân chia theo chiều dọc (mỗi thành viên phụ trách trọn vẹn một phân hệ từ thiết kế, cài đặt mã nguồn đến kiểm thử và viết chương báo cáo riêng) nhằm làm việc song song và hạn chế xung đột trên Git. Bảng~\ref{tab:team_allocation} tổng hợp đầu việc, sản phẩm bàn giao và trạng thái đóng góp; chi tiết từng cá nhân được trình bày ở đầu các Chương~\ref{chap:tv1}--\ref{chap:tv4}, còn phần sử dụng công cụ AI được tổng hợp tại Mục~\ref{sec:ai_usage} (Chương~\ref{chap:integration}).
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|c|p{2.6cm}|p{4.3cm}|p{4.2cm}|c|c|}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{|C{1.05cm}|P{1.75cm}|P{\dimexpr\textwidth-1.05cm-1.75cm-3.15cm-0.85cm-0.75cm-12\tabcolsep-7\arrayrulewidth\relax}|P{3.15cm}|C{0.85cm}|C{0.75cm}|}
+\caption{Bảng mô tả công việc, sản phẩm bàn giao và phân công của Nhóm 5}\label{tab:team_allocation} \\
 \hline
-\textbf{Vai trò} & \textbf{Họ tên \& MSSV} & \textbf{Hạng mục công việc chính} & \textbf{Sản phẩm bàn giao (Deliverables)} & \textbf{Mốc xong} & \textbf{Đóng góp} \\ \hline
-TV1 & [Họ tên TV1] \newline [MSSV] & Thiết kế mạch \& lắp đặt sa bàn 100\% Fomex 5\,mm; firmware node\_01 \& node\_02 (HC-SR04, Median-5/Kalman, +dh/dt, YF-S401, Relay bơm, 3 LED đơn, LoRa E32); hiệu chuẩn ngưỡng PA 1; chuẩn hóa repo, tách secrets.h \& CI. & Sơ đồ mạch node-1/2, sa bàn Fomex 5\,mm, tài liệu 3D/LEGO, code sensors, pump\_led, lora\_comm, Chương~\ref{chap:tv1}. & [Ngày/Tháng] & [...\%] \\ \hline
-TV2 & [Họ tên TV2] \newline [MSSV] & Xây dựng Gateway node3 / node3\_mock; kết nối WiFi/MQTT (256dpi/MQTT), cơ chế reconnect, LWT gateway; chuyển đổi hai chiều LoRa $\leftrightarrow$ MQTT JSON; chẩn đoán mạng Docker/WFP. & Sơ đồ mạch node-3, code mqtt\_client, kiểm thử node3\_mock $\leftrightarrow$ Broker $\leftrightarrow$ Backend, Chương~\ref{chap:tv2}. & [Ngày/Tháng] & [...\%] \\ \hline
-TV3 & [Họ tên TV3] \newline [MSSV] & Dựng Backend Flask, MQTT Broker Mosquitto (Docker), thiết kế CSDL SQLite 6 bảng + auto-migration level\_rate\_cm\_s; REST API, Socket.IO, FCM, đồng bộ node\_02 thật \& cờ MIRROR\_TELEMETRY\_TO\_VIRTUAL\_NODES; script fleet 10 node. & Source backend/, schema.sql, docker-compose.yml, mock\_nodes\_fleet.py, tài liệu data\_contract.md, Chương~\ref{chap:tv3}. & [Ngày/Tháng] & [...\%] \\ \hline
-TV4 & [Họ tên TV4] \newline [MSSV] & Thiết kế UI/UX responsive; xây dựng Dashboard bản đồ Leaflet ($\ge 10$ marker), biểu đồ Chart.js trục kép (cm \& cm/s có dấu), kết nối Socket.IO, điều khiển bơm MANUAL/AUTO, tích hợp Push FCM. & Source frontend/, giao diện desktop/mobile, ảnh kiểm thử Dashboard \& FCM, Chương~\ref{chap:tv4}. & [Ngày/Tháng] & [...\%] \\ \hline
-Chung & Cả nhóm & Chốt Use Case, hợp đồng dữ liệu, kiểm thử liên thông End-to-End, chụp ảnh sản phẩm, tổng hợp sử dụng AI và hoàn thiện báo cáo/slide. & Sa bàn demo chạy liên thông, AGENTS.md, WORKLOG.md, Chương~\ref{chap:intro}, \ref{chap:architecture}, \ref{chap:integration}, slide. & [Ngày/Tháng] & -- \\ \hline
-\end{tabular}%
+\textbf{Vai trò} & \textbf{Họ tên \& MSSV} & \textbf{Hạng mục công việc chính} & \textbf{Sản phẩm bàn giao} & \textbf{Mốc} & \textbf{\%} \\ \hline
+\endfirsthead
+\multicolumn{6}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Vai trò} & \textbf{Họ tên \& MSSV} & \textbf{Hạng mục công việc chính} & \textbf{Sản phẩm bàn giao} & \textbf{Mốc} & \textbf{\%} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+TV1 & [Họ tên TV1]\newline [MSSV] & Thiết kế mạch \& lắp đặt sa bàn 100\% Fomex 5\,mm; firmware node\_01 \& node\_02 (HC-SR04, Median-5/Kalman, $+dh/dt$, YF-S401, Relay bơm, 3 LED đơn, LoRa E32); hiệu chuẩn ngưỡng PA 1; chuẩn hóa repo, tách secrets.h \& CI. & Sơ đồ mạch node-1/2, sa bàn Fomex 5\,mm, tài liệu 3D/LEGO, code sensors, pump\_led, lora\_comm, Chương~\ref{chap:tv1}. & [...] & [...] \\ \hline
+TV2 & [Họ tên TV2]\newline [MSSV] & Xây dựng Gateway node3 / node3\_mock; kết nối WiFi/MQTT (256dpi/MQTT), cơ chế reconnect, LWT gateway; chuyển đổi hai chiều LoRa $\leftrightarrow$ MQTT JSON; chẩn đoán mạng Docker/WFP. & Sơ đồ mạch node-3, code mqtt\_client, kiểm thử node3\_mock $\leftrightarrow$ Broker $\leftrightarrow$ Backend, Chương~\ref{chap:tv2}. & [...] & [...] \\ \hline
+TV3 & [Họ tên TV3]\newline [MSSV] & Dựng Backend Flask, MQTT Broker Mosquitto (Docker), thiết kế CSDL SQLite 6 bảng + auto-migration level\_rate\_cm\_s; REST API, Socket.IO, FCM, đồng bộ node\_02 thật \& cờ MIRROR\_TELEMETRY\_TO\_VIRTUAL\_NODES; script fleet 10 node. & Source backend/, schema.sql, docker-compose.yml, mock\_nodes\_fleet.py, data\_contract.md, Chương~\ref{chap:tv3}. & [...] & [...] \\ \hline
+TV4 & [Họ tên TV4]\newline [MSSV] & Thiết kế UI/UX responsive; xây dựng Dashboard bản đồ Leaflet ($\ge 10$ marker), biểu đồ Chart.js trục kép (cm \& cm/s có dấu), kết nối Socket.IO, điều khiển bơm MANUAL/AUTO, tích hợp Push FCM. & Source frontend/, giao diện desktop/mobile, ảnh kiểm thử Dashboard \& FCM, Chương~\ref{chap:tv4}. & [...] & [...] \\ \hline
+Chung & Cả nhóm & Chốt Use Case, hợp đồng dữ liệu, kiểm thử liên thông End-to-End, chụp ảnh sản phẩm, tổng hợp sử dụng AI và hoàn thiện báo cáo/slide. & Sa bàn demo chạy liên thông, AGENTS.md, WORKLOG.md, Chương~\ref{chap:intro}, \ref{chap:architecture}, \ref{chap:integration}, slide. & [...] & -- \\ \hline
+\end{longtable}
 }
-\caption{Bảng mô tả công việc, sản phẩm bàn giao và phân công của Nhóm 5}
-\label{tab:team_allocation}
-\end{table}
 
 \end{document}

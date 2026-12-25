@@ -36,23 +36,26 @@
 % TODO [TV3][Cốt lõi]:
 % - Vẽ sơ đồ ERD (lưu vào Hinhve/tv3_erd.png) dựa trên backend/schema.sql và app/models.py.
 % - Giải thích cơ chế tự động nâng cấp lược đồ (_migrate_schema() trong app/__init__.py) đổi tên cột cũ sang level_rate_cm_s mà vẫn bảo toàn dữ liệu hiện có, và các index tối ưu truy vấn chuỗi thời gian.
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|p{5.8cm}|p{5.2cm}|}
+{\small
+\begin{longtable}{|P{3.0cm}|P{\dimexpr\textwidth-3.0cm-4.2cm-6\tabcolsep-4\arrayrulewidth\relax}|P{4.2cm}|}
+\caption{Cấu trúc 6 bảng cơ sở dữ liệu SQLite trong backend/schema.sql}\label{tab:tv3_db_tables} \\
 \hline
 \textbf{Tên bảng} & \textbf{Các cột chính} & \textbf{Mục đích lưu trữ} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Tên bảng} & \textbf{Các cột chính} & \textbf{Mục đích lưu trữ} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 users & id, username, email, password\_hash, full\_name & Quản lý tài khoản người dùng \\ \hline
 nodes & node\_id, name, latitude, longitude, is\_virtual, status, mode, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level & Trạng thái hiện tại của nút thật và nút giả lập \\ \hline
 node\_subscriptions & user\_id, node\_id, notify\_alert, notify\_pump & Đăng ký theo dõi nút cá nhân hóa \\ \hline
 telemetry\_logs & node\_id, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level, created\_at & Lịch sử chuỗi thời gian vẽ biểu đồ (retention 24h) \\ \hline
 alert\_logs & node\_id, event\_type, message, water\_level\_cm, pump\_active, created\_at & Nhật ký chuyển mức ngập, bật/tắt bơm, online/offline \\ \hline
 fcm\_tokens & user\_id, token, device\_name & Lưu token thiết bị nhận Push FCM \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Cấu trúc 6 bảng cơ sở dữ liệu SQLite trong backend/schema.sql}
-\label{tab:tv3_db_tables}
-\end{table}
 
 \subsection{Luồng tiếp nhận MQTT, chuẩn hóa dữ liệu và dịch vụ Telemetry}
 \label{subsec:tv3_telemetry}
@@ -75,29 +78,32 @@ fcm\_tokens & user\_id, token, device\_name & Lưu token thiết bị nhận Pus
 \label{sec:tv3_impl}
 % TODO [TV3][Cốt lõi]: Giải thích chi tiết cách triển khai 3 Blueprints (auth_api.py, nodes_api.py, alerts_api.py), cơ chế room Socket.IO (join_node/leave_node, telemetry_update, map_node_update, pump_status_update, new_alert, node_status, command_ack), và cấu hình backend/docker-compose.yml (kèm hạn chế endpoint POST /api/nodes và /command hiện chưa bắt buộc auth).
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|c|l|c|p{5.5cm}|}
+{\footnotesize
+\begin{longtable}{|P{2.2cm}|P{4.2cm}|P{2.4cm}|P{\dimexpr\textwidth-2.2cm-4.2cm-2.4cm-8\tabcolsep-5\arrayrulewidth\relax}|}
+\caption{Danh sách REST API đang triển khai trong Backend Flask}\label{tab:tv3_rest_endpoints} \\
 \hline
 \textbf{Method} & \textbf{Endpoint} & \textbf{Auth} & \textbf{Mục đích theo data\_contract.md} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Method} & \textbf{Endpoint} & \textbf{Auth} & \textbf{Mục đích theo data\_contract.md} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 GET & /api/health & Không & Trả trạng thái Backend và mqtt\_connected \\ \hline
 GET & /api/nodes & Bearer tùy chọn & Danh sách nút cho bản đồ (is\_subscribed) \\ \hline
 POST & /api/nodes & Chưa bắt buộc & Tạo metadata nút mới (seed fleet) \\ \hline
 GET & /api/nodes/<node\_id> & Bearer tùy chọn & Chi tiết nút, telemetry gần nhất \& alerts \\ \hline
 GET & /api/nodes/<node\_id>/telemetry & Không & Chuỗi lịch sử (limit mặc định 30, tối đa 500) \\ \hline
-POST/DELETE & /api/nodes/<node\_id>/subscribe & Bearer bắt buộc & Đăng ký / hủy theo dõi một nút \\ \hline
+POST / DELETE & /api/nodes/<node\_id>/subscribe & Bearer bắt buộc & Đăng ký / hủy theo dõi một nút \\ \hline
 GET & /api/subscriptions & Bearer bắt buộc & Danh sách nút người dùng đang theo dõi \\ \hline
 POST & /api/nodes/<node\_id>/command & Chưa bắt buộc & Gửi lệnh AUTO/MANUAL \& phát command\_ack \\ \hline
 POST & /api/devices/fcm-token & Bearer tùy chọn & Đăng ký token thiết bị nhận Push FCM \\ \hline
 GET & /api/alerts & Bearer tùy chọn & Lịch sử sự kiện cảnh báo / máy bơm (tối đa 200) \\ \hline
 POST & /api/auth/register, /login & Không & Tạo tài khoản và cấp Bearer Token \\ \hline
 GET & /api/auth/me & Bearer bắt buộc & Thông tin người dùng hiện tại \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Danh sách REST API đang triển khai trong Backend Flask}
-\label{tab:tv3_rest_endpoints}
-\end{table}
 
 \section{Kiểm thử phân hệ và hình ảnh sản phẩm}
 \label{sec:tv3_testing}
@@ -115,18 +121,17 @@ GET & /api/auth/me & Bearer bắt buộc & Thông tin người dùng hiện tạ
 \section{Ứng dụng công cụ AI trong phân hệ}
 \label{sec:tv3_ai}
 % TODO [TV3][Cốt lõi]: Rà soát và cập nhật chính xác công cụ AI TV3 đã dùng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|p{3.4cm}|p{2.3cm}|p{4.3cm}|p{4.4cm}|}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV3}
+\label{tab:tv3_ai_usage}
+\small
+\begin{tabularx}{\textwidth}{|P{3.0cm}|P{2.2cm}|L|L|}
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV3 tự thực hiện \& kiểm chứng} \\ \hline
 Backend Flask, migration DB \& tài liệu kiến trúc & Codex / [Cập nhật] & [Hỗ trợ rà soát data\_contract.md, thêm cờ tắt mirror ảo, viết \_migrate\_schema() \& README] & [Khởi chạy Docker/Mosquitto, kiểm thử API/SQLite, xác nhận node\_02 và fleet 10 node độc lập] \\ \hline
 Script giả lập đội node (mock\_nodes\_fleet.py) & Antigravity / [Cập nhật] & [Hỗ trợ sinh script mô phỏng 8 trạm MQTT độc lập kèm LWT và command] & [Chạy seed 10 node và kiểm tra bản tin thực tế qua Broker \& API] \\ \hline
-\end{tabular}%
-}
-\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV3}
-\label{tab:tv3_ai_usage}
+\end{tabularx}
 \end{table}
 
 \end{document}

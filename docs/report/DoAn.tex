@@ -17,24 +17,37 @@
 	\renewcommand{\headrulewidth}{0pt} % Điều chỉnh độ dày của đương kẻ ngang header, ở đây mục đích là bỏ đường kẻ ngang ở header (Độ dày 0pt)
 	\renewcommand{\footrulewidth}{0pt}} % Điều chỉnh độ dày của đương kẻ ngang footer, ở đây mục đích là bỏ đường kẻ ngang ở footer (Độ dày 0pt)
 % Lệnh trên để tùy chỉnh lại định dạng trang 'plain' (thường dùng cho trang đầu chương).
-\setlength{\headheight}{15pt} % Đặt chiều cao cho vùng header để tránh lỗi cảnh báo của fancyhdr.
+\setlength{\headheight}{32pt} % Đủ chiều cao vùng header tránh cảnh báo fancyhdr.
 
 \usepackage{pdflscape} % Hỗ trợ trang ngang, giúp đưa các bảng có kích thước đặt theo chiều ngang giấy
 \usepackage{setspace} % Hỗ trợ giãn dòng
-\setstretch{1.1} % Giãn dòng 1.1
-%\onehalfspacing % Giãn dòng 1.5, theo đồ án SoICT là giãn 1.5, còn theo file quy chế chính thức ctt là giãn 1.1, sinh viên tùy chỉnh nếu muốn rộng hơn.
+\usepackage{etoolbox} % Móc định dạng giãn dòng riêng cho bảng và khối mã nguồn
+\onehalfspacing % Giãn dòng 1.5 theo chuẩn template SOICT
+\AtBeginEnvironment{tabularx}{\singlespacing}
+\AtBeginEnvironment{tabular}{\singlespacing}
+\AtBeginEnvironment{lstlisting}{\singlespacing}
 \usepackage{afterpage} % Hỗ trợ can thiệp ngắt trang, ví dụ để chèn một trang trống sau trang hiện tại.
 
 % =================== GÓI LỆNH HÌNH ẢNH, BẢNG, CHÚ THÍCH ===================
 \usepackage{graphicx} %Cho phép chèn hình ảnh với lệnh \includegraphics.
 \graphicspath{{Hinhve/}{../Hinhve/}{figures/}{../figures/}} % Thư mục chứa các hình ảnh, tùy chọn đường dẫn dựa vào người dùng
 \usepackage{array} % Tạo bảng, mở rộng khả năng tùy biến các cột trong môi trường bảng (tabular).
+\usepackage{tabularx} % Bảng tự co giãn đúng bề rộng trang, không tràn lề.
+\usepackage{longtable} % Hỗ trợ bảng dài tự ngắt qua nhiều trang và lặp lại tiêu đề cột.
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.22}
+\AtBeginEnvironment{longtable}{\singlespacing}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
 \usepackage{multirow} % Hợp nhất các ô trong bảng.
 \usepackage{subcaption} % Hỗ trợ tạo các hình ảnh/bảng con trong cùng một môi trường figure/table.
 \usepackage{float} % Cung cấp tùy chọn [H] để "ghim" đối tượng (hình, bảng) tại đúng vị trí khai báo.
 \usepackage[font=small,labelfont=bf]{caption} % Tùy chỉnh định dạng của chú thích (caption): 'font=small' cho chữ nhỏ hơn, 'labelfont=bf' in đậm nhãn (ví dụ: "Hình 1.1").
 \usepackage{capt-of} % Cho phép tạo chú thích (caption) cho các đối tượng nằm ngoài môi trường float (như figure, table).
-\captionsetup[table]{position=top} % Đảm bảo chú thích của bảng luôn nằm ở phía trên bảng.
+\captionsetup[table]{position=top, skip=8pt} % Chú thích nằm trên bảng và cách đều đường kẻ trên.
 \counterwithin{figure}{chapter} % Đánh số hình ảnh theo số chương. Ví dụ: Hình 1.1, 1.2,..
 \counterwithin{table}{chapter}  % Đánh số bảng biểu theo số chương. Ví dụ: Bảng 1.1, 1.2,...
 
@@ -64,6 +77,9 @@
 % =================== GÓI LỆNH TÀI LIỆU THAM KHẢO ===================
 \usepackage[backend=biber, style=ieee]{biblatex} % Quản lý và trích dẫn tài liệu tham khảo. 'backend=biber' là engine xử lý mạnh mẽ, 'style=ieee' là định dạng trích dẫn kiểu số [1], [2].
 \addbibresource{Danh_sach_tai_lieu_tham_khao.bib} % Liên kết tới file .bib chứa danh sách tài liệu tham khảo.
+\setcounter{biburllcpenalty}{9000}
+\setcounter{biburlucpenalty}{9000}
+\setcounter{biburlnumpenalty}{9000}
 \DefineBibliographyStrings{english}{
 	bibliography = {TÀI LIỆU THAM KHẢO},
 } % Việt hóa tiêu đề của danh mục tài liệu tham khảo.
@@ -88,8 +104,11 @@
 	stringstyle=\color{orange!80!black},
 	tabsize=2,
 	keepspaces=true,
-	showstringspaces=false
+	showstringspaces=false,
+	abovecaptionskip=6pt,
+	belowcaptionskip=6pt
 }
+\renewcommand\lstlistingname{Đoạn mã}
 \usepackage{xurl} % Hỗ trợ ngắt dòng các đường link URL dài một cách thông minh, tránh tràn lề.
 \usepackage[nonumberlist, nopostdot, nogroupskip, acronym]{glossaries}  % Tạo danh sách các từ viết tắt và thuật ngữ.
 \usepackage{glossary-superragged} % Style bổ sung cho gói glossaries.
@@ -99,11 +118,14 @@
 % =================== GÓI LỆNH TIỆN ÍCH KHÁC ===================
 \usepackage{subfiles} % Hỗ trợ biên dịch riêng lẻ từng file con, chèn các file nhỏ, giúp quản lý và chia các chapter ra nhiều file hơn.
 \usepackage{enumitem} % Tùy chỉnh sâu các danh sách (itemize, enumerate).
-\usepackage{hyperref} % Tạo các liên kết siêu văn bản trong tài liệu PDF (ví dụ: từ mục lục tới chương, từ trích dẫn tới tài liệu tham khảo).
+\setlist{itemsep=2pt, parsep=0pt, topsep=2pt, partopsep=0pt}
 \title{BÁO CÁO ĐỒ ÁN MÔN HỌC: HỆ THỐNG IOT GIÁM SÁT VÀ CẢNH BÁO NGẬP LỤT} % Khai báo tiêu đề cho tài liệu.
 \author{NHÓM 5} % Khai báo tác giả cho tài liệu.
-\hypersetup{pdfborder={0 0 0}, pdfusetitle} % Tùy chỉnh hyperref: 'pdfborder' xóa khung viền quanh các link, 'pdfusetitle' tự động lấy tiêu đề đã khai báo ở trên làm tiêu đề file PDF.
+\usepackage[pdfborder={0 0 0}, pdfusetitle]{hyperref} % Tạo các liên kết siêu văn bản trong tài liệu PDF.
 \usepackage[all]{hypcap} % Cho phép các tham chiếu siêu liên kết trỏ đến đầu của hình ảnh/bảng biểu, thay vì trỏ đến chú thích (caption) ở dưới.
+
+% Tránh kéo giãn khoảng trắng dọc giữa các đoạn trên trang twoside khi có float
+\raggedbottom
 
 % Cho phép ngắt dòng mượt sau dấu gạch dưới và hạn chế tràn lề trong bảng/đoạn văn
 \emergencystretch=3em
@@ -111,17 +133,18 @@
 \renewcommand{\_}{\texorpdfstring{\oldunderscore\allowbreak}{\_}}
 
 % ========== ĐỊNH NGHĨA LẠI CÁC TIÊU ĐỀ (Chương, Mục) ==========
-\titleformat{\chapter}[hang]{\centering\bfseries}{CHƯƠNG \thechapter. }{0pt}{}
+\titleformat{\chapter}[hang]{\centering\bfseries}{CHƯƠNG \thechapter.\ }{0pt}{}[]
 \titlespacing*{\chapter}{0pt}{-20pt}{20pt}
 
-\titleformat{\section}[hang]{\bfseries}{\thesection}{1em}{}
-\titlespacing*{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titleformat{\section}[hang]{\bfseries}{\thechapter.\arabic{section}\ \ \ \ }{0pt}{}[]
+\titlespacing{\section}{0pt}{\parskip}{0.5\parskip}
 
-\titleformat{\subsection}[hang]{\bfseries}{\thesubsection}{1em}{}
-\titlespacing*{\subsection}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titleformat{\subsection}[hang]{\bfseries}{\thechapter.\arabic{section}.\arabic{subsection}\ \ \ \ }{0pt}{}[]
+\titlespacing{\subsection}{30pt}{\parskip}{0.5\parskip}
 
-\titleformat{\subsubsection}[hang]{\itshape}{\thesubsubsection}{1em}{}
-\titlespacing*{\subsubsection}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\renewcommand\thesubsubsection{\alph{subsubsection}}
+\titleformat{\subsubsection}[hang]{\bfseries}{\alph{subsubsection}, \ }{0pt}{}[]
+\titlespacing{\subsubsection}{50pt}{\parskip}{0.5\parskip}
 
 
 % ========== KHOẢNG CÁCH ĐOẠN & CÁC THIẾT LẬP KHÁC ==========
@@ -142,7 +165,7 @@
 
 \begin{document}
 	
-	\subfile{Bia} % Phần bìa
+	{\setstretch{1.1}\subfile{Bia}} % Phần bìa (giữ nguyên giãn dòng gốc)
 	\pagestyle{plain} % Chỉ hiển thị số trang ở cuối trang
 	
 	\newpage
@@ -161,14 +184,15 @@
 	
 	% ===================================================
 	% --- CÁC TRANG DANH MỤC ---
-	% Mục lục, Danh mục hình vẽ/bảng biểu vẫn dùng số La Mã
+	% Mục lục, Danh mục hình vẽ/bảng biểu/viết tắt dùng số La Mã
 	\newpage
+	\pagenumbering{roman}
 	\renewcommand*\contentsname{MỤC LỤC}
 	
 	
 	\titlecontents{chapter}
 	[0.0cm]             % left margin
-	{\bfseries\vspace{0.3cm}}                  % above code
+	{\bfseries\vspace{0.18cm}}                  % above code
 	{{\bfseries{\scshape}
 			CHƯƠNG \thecontentslabel.\ }}
 	% numbered format
@@ -178,36 +202,43 @@
 	
 	\titlecontents{section}
 	[0.0cm]             % left margin
-	{\vspace{0.3cm}}                  % above code
+	{\vspace{0.09cm}}                  % above code
 	{\thecontentslabel \ } % numbered format
 	{}         % unnumbered format
 	{\titlerule*[0.3pc]{.}\contentspage}         % filler-page-format, e.g dots
 	
 	\titlecontents{subsection}
 	[1.0cm]             % left margin
-	{\vspace{0.3cm}}                  % above code
+	{\vspace{0.04cm}}                  % above code
 	{\thecontentslabel \ } % numbered format
 	{}         % unnumbered format
 	{\titlerule*[0.3pc]{.}\contentspage}         % filler-page-format, e.g dots
 	
-	\tableofcontents
-	\thispagestyle{empty}
-	\cleardoublepage
+	{\singlespacing\setlength{\parskip}{3pt}
+	\addtocontents{toc}{\protect\thispagestyle{empty}}
+	\tableofcontents}
+	\newpage
 	
 	%Tạo danh mục hình vẽ.
-	\newpage
 	\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}
-	{\let\oldnumberline\numberline
+	{\singlespacing\setlength{\parskip}{2.5pt}
+		\let\oldnumberline\numberline
 		\renewcommand{\numberline}{Hình~\oldnumberline}
 		\listoffigures} 
 	% \phantomsection\addcontentsline{toc}{section}{\numberline {} DANH MỤC HÌNH VẼ}
-		
 	
+	\newpage
 	%Tạo danh mục bảng biểu.
 	\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
-	{\let\oldnumberline\numberline
+	{\singlespacing\setlength{\parskip}{1.5pt}
+		\let\oldnumberline\numberline
 		\renewcommand{\numberline}{Bảng~\oldnumberline}
 		\listoftables}
+	% \phantomsection\addcontentsline{toc}{section}{\numberline {} DANH MỤC BẢNG BIỂU}
+	
+	\newpage
+	%Tạo danh mục thuật ngữ và từ viết tắt.
+	\subfile{Chuong/0_5_Danh_muc_viet_tat.tex}
 	% \phantomsection\addcontentsline{toc}{section}{\numberline {} DANH MỤC BẢNG BIỂU}
 	
 	
@@ -238,7 +269,7 @@
 	% CẤU TRÚC 7 CHƯƠNG THEO PHƯƠNG ÁN B (SỞ HỮU DỌC THEO THÀNH VIÊN)
 	% ===================================================
 
-	\chapter{GIỚI THIỆU ĐỀ TÀI, KHẢO SÁT YÊU CẦU VÀ PHÂN CÔNG NHÓM}
+	\chapter{GIỚI THIỆU ĐỀ TÀI VÀ PHÂN CÔNG NHÓM}
 	\label{chap:intro}
 	\subfile{Chuong/1_Gioi_thieu_Khao_sat} % Phần chung: Mở đầu, khảo sát, yêu cầu, phân công chi tiết
 
@@ -248,33 +279,33 @@
 	\subfile{Chuong/2_Kien_truc_Hop_dong_Du_lieu} % Phần chung: Kiến trúc 4 lớp, LoRa, MQTT & Data Contract
 
 	\newpage
-	\chapter{PHÂN HỆ PHẦN CỨNG, SA BÀN VÀ FIRMWARE CẢM BIẾN -- BƠM -- LORA (TV1)}
+	\chapter{PHẦN CỨNG, SA BÀN VÀ FIRMWARE (TV1)}
 	\label{chap:tv1}
 	\subfile{Chuong/3_TV1_CamBien_Bom} % Thành viên 1 phụ trách độc lập
 
 	\newpage
-	\chapter{PHÂN HỆ GATEWAY LORA -- WIFI VÀ TRUYỀN THÔNG MQTT (TV2)}
+	\chapter{GATEWAY LORA -- WIFI VÀ MQTT (TV2)}
 	\label{chap:tv2}
 	\subfile{Chuong/4_TV2_Mang_MQTT} % Thành viên 2 phụ trách độc lập
 
 	\newpage
-	\chapter{PHÂN HỆ BACKEND FLASK, MOSQUITTO VÀ CƠ SỞ DỮ LIỆU (TV3)}
+	\chapter{BACKEND FLASK, MOSQUITTO VÀ CSDL (TV3)}
 	\label{chap:tv3}
 	\subfile{Chuong/5_TV3_Backend_Flask} % Thành viên 3 phụ trách độc lập
 
 	\newpage
-	\chapter{PHÂN HỆ DASHBOARD GIÁM SÁT VÀ ỨNG DỤNG CẢNH BÁO (TV4)}
+	\chapter{DASHBOARD GIÁM SÁT VÀ CẢNH BÁO (TV4)}
 	\label{chap:tv4}
 	\subfile{Chuong/6_TV4_Dashboard_App} % Thành viên 4 phụ trách độc lập
 
 	\newpage
-	\chapter{TÍCH HỢP HỆ THỐNG, HÌNH ẢNH SẢN PHẨM, ỨNG DỤNG AI VÀ KẾT LUẬN}
+	\chapter{TÍCH HỢP, SẢN PHẨM, AI VÀ KẾT LUẬN}
 	\label{chap:integration}
 	\subfile{Chuong/7_Tich_hop_Ket_luan} % Phần chung: Kiểm thử liên thông, ảnh sản phẩm, AI & Kết luận
 
 	% ===================================================
 	
-	\printbibliography[heading=bibintoc] % Tùy chọn [heading=bibintoc] để thêm mục này vào Mục lục
+	{\raggedright\printbibliography[heading=bibintoc]} % Tùy chọn [heading=bibintoc] để thêm mục này vào Mục lục, raggedright tránh ngắt URL giữa chừng
 	
 	\appendixpage % (*) Lệnh này tạo ra một trang bìa riêng cho phần Phụ lục.
 	\appendices % (*) Lệnh này báo cho LaTeX biết rằng tất cả các \chapter sau đó sẽ được coi là Phụ lục.

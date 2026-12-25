@@ -18,55 +18,55 @@ Hệ thống được tổ chức thành bốn lớp tách biệt nhằm đảm 
     \item \textbf{Lớp Ứng dụng:} Web Dashboard responsive (bản đồ Leaflet, biểu đồ Chart.js, Socket.IO Client) cho phép theo dõi mực nước, tốc độ biến thiên ($+dh/dt$), điều khiển máy bơm và nhận thông báo đẩy qua Firebase Cloud Messaging.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.8cm and 1.1cm,
-    every node/.style={font=\small},
-    box/.style={draw, rounded corners=3pt, align=center, minimum width=3.1cm, minimum height=1.25cm, line width=0.7pt},
+    every node/.style={font=\normalsize},
+    box/.style={draw, rounded corners=4pt, align=center, minimum width=3.55cm, minimum height=1.5cm, line width=0.8pt, inner sep=5pt},
     edge/.style={box, fill=blue!8, draw=blue!55!black},
     gw/.style={box, fill=teal!10, draw=teal!60!black},
     sim/.style={box, fill=gray!12, draw=gray!60!black, dashed},
     be/.style={box, fill=orange!10, draw=orange!65!black},
     app/.style={box, fill=green!10, draw=green!55!black},
-    arr/.style={-{Stealth[length=2.4mm]}, thick},
-    biarr/.style={{Stealth[length=2.4mm]}-{Stealth[length=2.4mm]}, thick}
+    arr/.style={-{Stealth[length=2.8mm]}, line width=0.9pt},
+    biarr/.style={{Stealth[length=2.8mm]}-{Stealth[length=2.8mm]}, line width=0.9pt},
+    lbl/.style={font=\small, fill=white, inner sep=1.5pt}
 ]
     % Lớp Thiết bị
     \node[edge] (n1) {\textbf{node\_01} (Hầm chui)\\HC-SR04 + YF-S401\\Relay/Bơm + 3 LED};
-    \node[edge, below=0.55cm of n1] (n2) {\textbf{node\_02} (Đường trên)\\HC-SR04 + 3 LED\\(chỉ đo, không bơm)};
+    \node[edge, below=0.85cm of n1] (n2) {\textbf{node\_02} (Đường trên)\\HC-SR04 + 3 LED\\(chỉ đo, không bơm)};
 
     % Lớp Mạng & Gateway
-    \node[gw, right=1.3cm of n1, yshift=-0.9cm] (gw) {\textbf{gateway\_01} (node3)\\ESP32 + LoRa E32\\Cầu nối WiFi/MQTT};
-    \node[sim, below=0.8cm of gw] (fleet) {\textbf{node\_03..node\_10}\\mock\_nodes\_fleet.py\\(giả lập MQTT)};
-    \node[gw, right=1.2cm of gw] (broker) {\textbf{Eclipse Mosquitto}\\MQTT Broker\\(TCP 1883)};
+    \node[gw, right=1.75cm of n1, yshift=-1.175cm] (gw) {\textbf{gateway\_01}\\ESP32 + LoRa E32\\Cầu nối WiFi/MQTT};
+    \node[sim, below=1.0cm of gw] (fleet) {\textbf{node\_03..node\_10}\\mock\_nodes\_fleet.py\\(giả lập MQTT)};
+    \node[gw, right=1.75cm of gw] (broker) {\textbf{Mosquitto Broker}\\MQTT (TCP 1883)\\QoS 0 / QoS 1 / LWT};
 
     % Lớp Xử lý & Lưu trữ
-    \node[be, right=1.2cm of broker] (flask) {\textbf{Flask Backend}\\REST + Socket.IO\\paho-mqtt + FCM};
-    \node[be, below=0.7cm of flask, minimum height=0.95cm] (db) {\textbf{SQLite DB}\\6 bảng dữ liệu\\(retention 24h)};
+    \node[be, right=1.75cm of broker] (flask) {\textbf{Flask Backend}\\REST + Socket.IO\\paho-mqtt + FCM};
+    \node[be, below=1.0cm of flask, minimum height=1.25cm] (db) {\textbf{SQLite DB}\\6 bảng dữ liệu\\(lưu trữ 24h)};
 
     % Lớp Ứng dụng
-    \node[app, right=1.2cm of flask] (ui) {\textbf{Web Dashboard}\\Leaflet ($\ge 10$ node)\\Chart.js ($+dh/dt$)};
-    \node[app, below=0.7cm of ui, minimum height=0.95cm] (fcm) {\textbf{Push FCM}\\Cảnh báo ngập \&\\trạng thái máy bơm};
+    \node[app, right=1.75cm of flask] (ui) {\textbf{Web Dashboard}\\Leaflet ($\ge 10$ node)\\Chart.js ($+dh/dt$)};
+    \node[app, below=1.0cm of ui, minimum height=1.25cm] (fcm) {\textbf{Push FCM}\\Cảnh báo ngập \&\\trạng thái bơm};
 
     % Khung tầng
     \begin{scope}[on background layer]
-        \node[draw=blue!30, rounded corners, dashed, inner sep=6pt, fit=(n1)(n2), label={[font=\scriptsize\bfseries, text=blue!60!black]above:Lớp Thiết bị (TV1)}] {};
-        \node[draw=teal!35, rounded corners, dashed, inner sep=6pt, fit=(gw)(fleet)(broker), label={[font=\scriptsize\bfseries, text=teal!60!black]above:Lớp Mạng \& Gateway (TV2)}] {};
-        \node[draw=orange!40, rounded corners, dashed, inner sep=6pt, fit=(flask)(db), label={[font=\scriptsize\bfseries, text=orange!65!black]above:Lớp Xử lý \& Lưu trữ (TV3)}] {};
-        \node[draw=green!40, rounded corners, dashed, inner sep=6pt, fit=(ui)(fcm), label={[font=\scriptsize\bfseries, text=green!55!black]above:Lớp Ứng dụng (TV4)}] {};
+        \node[draw=blue!35, rounded corners=5pt, dashed, inner sep=8pt, fit=(n1)(n2), label={[font=\small\bfseries, text=blue!60!black, yshift=2pt]above:Lớp Thiết bị (TV1)}] {};
+        \node[draw=teal!40, rounded corners=5pt, dashed, inner sep=8pt, fit=(gw)(fleet)(broker), label={[font=\small\bfseries, text=teal!60!black, yshift=2pt]above:Lớp Mạng \& Gateway (TV2)}] {};
+        \node[draw=orange!45, rounded corners=5pt, dashed, inner sep=8pt, fit=(flask)(db), label={[font=\small\bfseries, text=orange!65!black, yshift=2pt]above:Lớp Xử lý \& Lưu trữ (TV3)}] {};
+        \node[draw=green!45, rounded corners=5pt, dashed, inner sep=8pt, fit=(ui)(fcm), label={[font=\small\bfseries, text=green!55!black, yshift=2pt]above:Lớp Ứng dụng (TV4)}] {};
     \end{scope}
 
     % Kết nối
-    \draw[biarr] (n1.east) -- node[above, sloped, font=\scriptsize] {LoRa} (gw.west);
-    \draw[arr] (n2.east) -- node[below, sloped, font=\scriptsize] {LoRa} (gw.west);
-    \draw[biarr] (gw.east) -- node[above, font=\scriptsize] {MQTT} (broker.west);
-    \draw[arr] (fleet.east) -| node[pos=0.25, below, font=\scriptsize] {MQTT trực tiếp} (broker.south);
-    \draw[biarr] (broker.east) -- node[above, font=\scriptsize] {Pub/Sub} (flask.west);
+    \draw[biarr] (n1.east) -- node[lbl, midway] {LoRa} (gw.west);
+    \draw[arr] (n2.east) -- node[lbl, midway] {LoRa} (gw.west);
+    \draw[biarr] (gw.east) -- node[lbl, above=2pt] {MQTT} (broker.west);
+    \draw[arr] (fleet.east) -| node[lbl, pos=0.28, below=2pt] {MQTT trực tiếp} (broker.south);
+    \draw[biarr] (broker.east) -- node[lbl, above=2pt] {Pub/Sub} (flask.west);
     \draw[biarr] (flask.south) -- (db.north);
-    \draw[biarr] (flask.east) -- node[above, font=\scriptsize] {REST / WS} (ui.west);
-    \draw[arr] (flask.south east) -- node[above, sloped, font=\scriptsize] {Push} (fcm.west);
+    \draw[biarr] (flask.east) -- node[lbl, above=2pt] {REST/WS} (ui.west);
+    \draw[arr] (flask.south east) -- node[lbl, midway] {Push} (fcm.west);
 \end{tikzpicture}%
 }
 \caption{Sơ đồ kiến trúc tổng thể 4 lớp của hệ thống IoT Giám sát và Cảnh báo ngập lụt}
@@ -75,21 +75,24 @@ Hệ thống được tổ chức thành bốn lớp tách biệt nhằm đảm 
 
 Vai trò của từng nút vật lý và nhóm nút giả lập trong toàn hệ thống được tóm tắt ở Bảng~\ref{tab:node_roles}.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|c|p{5.5cm}|l|}
+{\small
+\begin{longtable}{|P{2.8cm}|P{3.0cm}|P{\dimexpr\textwidth-2.8cm-3.0cm-2.8cm-8\tabcolsep-5\arrayrulewidth\relax}|P{2.8cm}|}
+\caption{Vai trò các nút vật lý và đội nút giả lập trong hệ thống}\label{tab:node_roles} \\
 \hline
 \textbf{Định danh nút} & \textbf{Loại / Env} & \textbf{Thành phần \& vai trò chính} & \textbf{Kênh truyền} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Định danh nút} & \textbf{Loại / Env} & \textbf{Thành phần \& vai trò chính} & \textbf{Kênh truyền} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 node\_01 & Vật lý (node1) & Hầm chui: HC-SR04, YF-S401 (đầu ra bơm), Relay 5\,V/Bơm, 3 LED đơn, LoRa E32 & LoRa $\leftrightarrow$ gateway\_01 \\ \hline
 node\_02 & Vật lý (node2) & Đường trên: HC-SR04, 3 LED đơn, LoRa E32 (pump\_active=false) & LoRa $\leftrightarrow$ gateway\_01 \\ \hline
 gateway\_01 & Vật lý (node3 / node3\_mock) & Gateway trung gian LoRa E32 $\leftrightarrow$ WiFi/MQTT & LoRa \& MQTT \\ \hline
 node\_03..node\_10 & Giả lập (mock\_nodes\_fleet.py) & Mở rộng bản đồ lên $\ge 10$ điểm ngập độc lập tại Hà Nội & MQTT trực tiếp \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Vai trò các nút vật lý và đội nút giả lập trong hệ thống}
-\label{tab:node_roles}
-\end{table}
 
 \section{Luồng dữ liệu End-to-End}
 \label{sec:arch_dataflow}
@@ -110,18 +113,17 @@ Hệ thống vận hành hai luồng dữ liệu chính chạy xuyên suốt t�
 
 Ba module LoRa E32-433T20D đều kéo chân M0 và M1 xuống mức LOW để hoạt động ở chế độ Transparent Mode qua cổng UART2 tốc độ 9600-8N1 \cite{ebyte_e32}. Mỗi bản tin là một chuỗi ASCII nhỏ hơn 50 byte, kết thúc bằng ký tự xuống dòng và được bảo vệ bằng checksum XOR gồm 2 ký tự HEX viết hoa tính trên phần nội dung nằm giữa dấu \$ và dấu *. Để hạn chế đụng độ trên kênh vô tuyến dùng chung giữa hai nút đo, chu kỳ phát được đặt lệch pha kèm độ trễ ngẫu nhiên (jitter) theo Bảng~\ref{tab:lora_frames}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|p{7.2cm}|p{4.8cm}|}
+\caption{Đặc tả khung bản tin LoRa E32 (Transparent Mode, checksum XOR)}
+\label{tab:lora_frames}
+\small
+\begin{tabularx}{\textwidth}{|P{3.0cm}|L|P{4.2cm}|}
 \hline
 \textbf{Chiều truyền} & \textbf{Khung bản tin ASCII (< 50 byte)} & \textbf{Chu kỳ / Ghi chú} \\ \hline
 Telemetry (node\_01/02 $\rightarrow$ gateway\_01) & \$T,<node\_id>,<water\_level\_cm>,<level\_rate\_cm\_s>,<pump\_0\_1>,<alert\_0\_1\_2>*<XX> & node\_01: 2500\,ms + jitter(0..150\,ms); node\_02: 2800\,ms + jitter(0..250\,ms) \\ \hline
 Command (gateway\_01 $\rightarrow$ node\_01) & \$C,<node\_id>,<A|M>,<0|1>*<XX> & Gửi theo sự kiện khi Backend publish lệnh MQTT \\ \hline
-\end{tabular}%
-}
-\caption{Đặc tả khung bản tin LoRa E32 (Transparent Mode, checksum XOR)}
-\label{tab:lora_frames}
+\end{tabularx}
 \end{table}
 
 \subsection{Giao tiếp Gateway (ESP32) -- MQTT Broker -- Backend}
@@ -129,25 +131,28 @@ Command (gateway\_01 $\rightarrow$ node\_01) & \$C,<node\_id>,<A|M>,<0|1>*<XX> &
 
 Theo đặc tả MQTT v3.1.1 \cite{oasis_mqtt}, bản tin Telemetry dùng QoS 0 để tối ưu độ trễ và tránh dồn ứ khi mạng yếu; trong khi đó bản tin trạng thái (status) dùng QoS 1 kèm cờ retain=true cùng cơ chế Last Will and Testament (LWT), và lệnh điều khiển (command) dùng QoS 1 để tăng độ chắc chắn khi chuyển giao. Riêng LWT của gateway\_01 được tách sang nhánh topic gateways nhằm tránh việc Backend tự tạo một điểm ngập ảo cho gateway trên bản đồ. Danh sách topic được chuẩn hóa tại Bảng~\ref{tab:mqtt_topics}.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|p{5.2cm}|c|p{5.5cm}|}
+{\small
+\begin{longtable}{|P{2.5cm}|P{\dimexpr\textwidth-2.5cm-2.1cm-4.2cm-8\tabcolsep-5\arrayrulewidth\relax}|P{2.1cm}|P{4.2cm}|}
+\caption{Đặc tả các MQTT Topic giữa Gateway/Fleet và Backend}\label{tab:mqtt_topics} \\
 \hline
 \textbf{Luồng dữ liệu} & \textbf{MQTT Topic} & \textbf{QoS / Retain} & \textbf{Trường dữ liệu chính} \\ \hline
-Telemetry & flood\_system/nodes/\{node\_id\}/telemetry & QoS 0 / False & node\_id, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level \\ \hline
-Node Status (LWT) & flood\_system/nodes/\{node\_id\}/status & QoS 1 / True & status (online / offline) \\ \hline
-Command & flood\_system/nodes/\{node\_id\}/command & QoS 1 / False & mode (AUTO/MANUAL), pump\_command \\ \hline
-Gateway Status (LWT) & flood\_system/gateways/gateway\_01/status & QoS 1 / True & status (online / offline) \\ \hline
-\end{tabular}%
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Luồng dữ liệu} & \textbf{MQTT Topic} & \textbf{QoS / Retain} & \textbf{Trường dữ liệu chính} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+Telemetry & flood\_system/\allowbreak nodes/\allowbreak \{node\_id\}/\allowbreak telemetry & QoS 0 / False & node\_id, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level \\ \hline
+Node Status (LWT) & flood\_system/\allowbreak nodes/\allowbreak \{node\_id\}/\allowbreak status & QoS 1 / True & status (online / offline) \\ \hline
+Command & flood\_system/\allowbreak nodes/\allowbreak \{node\_id\}/\allowbreak command & QoS 1 / False & mode (AUTO/MANUAL), pump\_command \\ \hline
+Gateway Status (LWT) & flood\_system/\allowbreak gateways/\allowbreak gateway\_01/\allowbreak status & QoS 1 / True & status (online / offline) \\ \hline
+\end{longtable}
 }
-\caption{Đặc tả các MQTT Topic giữa Gateway/Fleet và Backend}
-\label{tab:mqtt_topics}
-\end{table}
 
-Mẫu bản tin JSON gửi lên topic Telemetry (mực nước làm tròn 1 chữ số thập phân, tốc độ biến thiên $+dh/dt$ giữ 2 chữ số thập phân có dấu) có dạng như sau:
+Mẫu bản tin JSON gửi lên topic Telemetry (mực nước làm tròn 1 chữ số thập phân, tốc độ biến thiên $+dh/dt$ giữ 2 chữ số thập phân có dấu) có dạng như Đoạn mã~\ref{lst:mqtt_telemetry_json}.
 
-\begin{lstlisting}[caption={Mau payload JSON Telemetry tren MQTT},label={lst:mqtt_telemetry_json}]
+\begin{lstlisting}[float=htbp, caption={Mẫu payload JSON Telemetry trên MQTT}, label={lst:mqtt_telemetry_json}]
 {
   "node_id": "node_01",
   "water_level_cm": 14.5,
@@ -177,22 +182,25 @@ Backend Flask cung cấp RESTful API theo ba nhóm Blueprint gồm xác thực n
 
 Bảng~\ref{tab:shared_tools} liệt kê các nền tảng, thư viện và quy trình phối hợp dùng chung xuyên suốt dự án.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|l|l|p{6cm}|}
+{\small
+\begin{longtable}{|P{3.3cm}|P{4.4cm}|P{\dimexpr\textwidth-3.3cm-4.4cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+\caption{Danh mục công nghệ và công cụ dùng chung của toàn hệ thống}\label{tab:shared_tools} \\
 \hline
 \textbf{Thành phần} & \textbf{Công nghệ / Công cụ} & \textbf{Vai trò trong dự án} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ / Công cụ} & \textbf{Vai trò trong dự án} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 IDE \& Build Firmware & PlatformIO (espressif32 / Arduino) & Biên dịch 4 env (node1, node2, node3, node3\_mock) \\ \hline
 Thư viện Firmware Gateway & ArduinoJson v7.2.0, 256dpi/MQTT 2.5.2 & Parse/serialize JSON và hỗ trợ MQTT QoS 1 \\ \hline
 MQTT Broker & Eclipse Mosquitto 2.0 (TCP 1883) & Trung gian truyền nhận bản tin MQTT \\ \hline
 Backend Framework & Python Flask 3.0.3, SQLAlchemy 3.1.1, Socket.IO 5.3.6 & REST API, xử lý Telemetry, lưu SQLite và real-time \\ \hline
 Đóng gói triển khai & Docker \& Docker Compose & Chạy đồng bộ flood\_mosquitto và flood\_backend \\ \hline
 CI \& Phối hợp mã nguồn & Git/GitHub Actions, AGENTS.md, WORKLOG.md & Tự kiểm tra code (ci.yml), tự build PDF (build-report.yml) và phối hợp đa AI Agent \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Danh mục công nghệ và công cụ dùng chung của toàn hệ thống}
-\label{tab:shared_tools}
-\end{table}
 
 \end{document}

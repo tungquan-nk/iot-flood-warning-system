@@ -19,22 +19,25 @@ Môi trường kiểm thử tích hợp gồm sa bàn 100\% Fomex 5\,mm kích th
 
 Bảng~\ref{tab:e2e_scenarios} phân định trung thực giữa các hạng mục đã có bằng chứng kiểm chứng (trong WORKLOG.md và ảnh chụp thực tế Hình~\ref{fig:prod_he_thong_lien_thong}) với các kịch bản cần ghi nhận đầy đủ số liệu trong buổi demo tổng hợp.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|c|p{4.1cm}|p{5.5cm}|p{3.4cm}|}
+{\small
+\begin{longtable}{|C{0.9cm}|P{3.3cm}|P{\dimexpr\textwidth-0.9cm-3.3cm-3.1cm-8\tabcolsep-5\arrayrulewidth\relax}|P{3.1cm}|}
+\caption{Kịch bản và trạng thái kiểm thử liên thông toàn hệ thống}\label{tab:e2e_scenarios} \\
 \hline
 \textbf{STT} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả kỳ vọng toàn luồng} & \textbf{Trạng thái ghi nhận} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{STT} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả kỳ vọng toàn luồng} & \textbf{Trạng thái ghi nhận} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
 1 & Mực nước khô bình thường (NORMAL) & LED xanh sáng ổn định trên node\_01/node\_02, bơm tắt, Dashboard hiển thị gần 0.0\,cm và 0.00\,cm/s & Đã xác nhận (Hình~\ref{fig:prod_he_thong_lien_thong}: 0.0\,cm / 0.1\,cm, 0.00\,cm/s) \\ \hline
 2 & Điều khiển bơm qua Backend/MQTT giả lập & POST /command (MANUAL true/false) đi qua Mosquitto tới node3\_mock, phản hồi pump\_active đúng lệnh & Đã xác nhận trên node3\_mock (WORKLOG 22/12) \\ \hline
 3 & Đổ nước ngập đồng bộ (WARNING $\rightarrow$ DANGER) & node\_01 ($\ge 3.5 / 7.5$\,cm) và node\_02 ($\ge 0.8 / 1.5$\,cm) đồng loạt đổi LED, tự bật bơm AUTO hút về 3.0\,cm, $+dh/dt$ đổi dấu & [Cần ghi nhận log khi demo tổng hợp] \\ \hline
 4 & Điều khiển MANUAL tới Relay thật \& khóa chạy khô YF-S401 & Gửi lệnh từ Dashboard qua LoRa \$C tới node\_01; test mất lưu lượng kích hoạt FAULT\_LOCKED (Đỏ+Vàng 250\,ms) & [Cần ghi nhận log khi demo tổng hợp] \\ \hline
 5 & Mất mạng (LWT offline) \& Đội $\ge 10$ node & Broker phát LWT offline chuyển xám marker; chạy mock\_nodes\_fleet.py hiển thị độc lập 10 điểm ngập & [Cần ghi nhận ảnh đủ 10 node] \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Kịch bản và trạng thái kiểm thử liên thông toàn hệ thống}
-\label{tab:e2e_scenarios}
-\end{table}
 
 \subsection{Đánh giá hiệu năng và hạn chế của hệ thống}
 \label{subsec:e2e_evaluation}
@@ -50,8 +53,8 @@ Các hình dưới đây ghi lại sản phẩm thực tế của Nhóm 5 sau kh
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.52\textwidth]{Hinhve/chung_sa_ban_tong_the.jpg}
-    \caption{Tổng thể mô hình sa bàn 100\% Fomex 5\,mm nhìn từ trên xuống}
+    \includegraphics[angle=90, width=0.84\textwidth]{Hinhve/chung_sa_ban_tong_the.jpg}
+    \caption{Tổng thể mô hình sa bàn 100\% Fomex 5\,mm nhìn từ trên xuống (đường trên bên trái, hầm chui bên phải, khoang mạch khô phía sau)}
     \label{fig:prod_sa_ban}
 \end{figure}
 
@@ -64,14 +67,14 @@ Các hình dưới đây ghi lại sản phẩm thực tế của Nhóm 5 sau kh
 
 \begin{figure}[H]
     \centering
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Hinhve/tv1_khoang_mach_2node.jpg}
         \caption{Khoang mạch khô 2 nút LoRa E32 và 3 LED sáng xanh}
         \label{fig:prod_3node}
     \end{subfigure}
     \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
+    \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Hinhve/tv1_cum_bom_yfs401.jpg}
         \caption{Khay bơm mini 365, YF-S401 đầu ra và Relay 5\,V}
@@ -83,6 +86,7 @@ Các hình dưới đây ghi lại sản phẩm thực tế của Nhóm 5 sau kh
 
 Các ảnh minh họa trạng thái cảnh báo LED WARNING/DANGER/FAULT\_LOCKED và màn hình Dashboard đủ 10 điểm ngập khi chạy đồng thời đội nút giả lập sẽ được bổ sung sau buổi quay demo cuối cùng.
 
+\newpage
 \section{Ứng dụng công cụ AI trong quá trình phát triển hệ thống}
 \label{sec:ai_usage}
 
@@ -102,23 +106,27 @@ Nguyên tắc xuyên suốt của nhóm là \textit{con người luôn kiểm ch
 
 Bảng~\ref{tab:ai_usage_summary} tổng hợp việc sử dụng công cụ AI trên từng hạng mục chính của dự án; các ô đóng ngoặc vuông chờ từng thành viên xác nhận lại đúng công cụ cá nhân đã sử dụng.
 
-\begin{table}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|p{3.6cm}|p{2.4cm}|p{4.3cm}|p{4.3cm}|}
+{\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{longtable}{|P{3.0cm}|P{2.1cm}|P{\dimexpr0.5\textwidth-1.5cm-1.05cm-4\tabcolsep-2.5\arrayrulewidth\relax}|P{\dimexpr0.5\textwidth-1.5cm-1.05cm-4\tabcolsep-2.5\arrayrulewidth\relax}|}
+\caption{Tổng hợp việc sử dụng công cụ AI và bước kiểm chứng của Nhóm 5}\label{tab:ai_usage_summary} \\
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI sử dụng} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
-Firmware 3 node LoRa, lọc Median-5/Kalman, +dh/dt \& bảo vệ bơm (TV1) & Antigravity / Gemini & Gợi ý tách module, viết khung code C/C++, refactor comment tiếng Việt & Đấu nối mạch thật 3 node, thu log Serial COM7, tự đo/hiệu chỉnh bộ ngưỡng PA 1, nạp và test bơm thật \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI sử dụng} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+Firmware 3 node LoRa, lọc Median-5/Kalman, $+dh/dt$ \& bảo vệ bơm (TV1) & Antigravity / Gemini & Gợi ý tách module, viết khung code C/C++, refactor comment tiếng Việt & Đấu nối mạch thật 3 node, thu log Serial COM7, tự đo/hiệu chỉnh bộ ngưỡng PA 1, nạp và test bơm thật \\ \hline
 Thiết kế cơ khí sa bàn 100\% Fomex 5\,mm \& tài liệu 3D/LEGO (TV1) & Antigravity / Gemini & Tính thể tích nước, sinh sơ đồ cắt tấm, trình xem 3D Three.js và sách lắp ráp SVG & Đo kích thước linh kiện thật, cắt dán Fomex, chống thấm silicon và thử nước trên sa bàn \\ \hline
 Gateway WiFi/MQTT (256dpi/MQTT) \& chẩn đoán mạng (TV2) & Codex / Antigravity & Hỗ trợ khung WiFi/MQTT/LWT, phân tích mã lỗi TCP -3 và sự kiện WFP 5157 & Cấu hình WiFi/Broker cục bộ, nạp firmware qua COM8, bắt gói pktmon, xác minh node3\_mock $\leftrightarrow$ Backend \\ \hline
 Backend Flask, migration DB, fleet 10 node \& tài liệu (TV3) & Codex / [Cập nhật nếu khác] & Rà soát data\_contract.md, thêm cờ tắt mirror ảo, viết script migration \& README & Dựng Docker/Mosquitto, kiểm thử REST API/SQLite và xác nhận 10 node độc lập qua MQTT \\ \hline
-Dashboard bản đồ Leaflet, Chart.js +dh/dt \& FCM (TV4) & [Điền công cụ AI TV4 dùng] & [Hỗ trợ dựng UI responsive, đồng bộ trục âm/dương Chart.js, tích hợp Socket.IO] & [Kiểm thử hiển thị 10 marker trên desktop/mobile và cấu hình Firebase Cloud Messaging] \\ \hline
+Dashboard bản đồ Leaflet, Chart.js $+dh/dt$ \& FCM (TV4) & [Điền công cụ AI TV4 dùng] & [Hỗ trợ dựng UI responsive, đồng bộ trục âm/dương Chart.js, tích hợp Socket.IO] & [Kiểm thử hiển thị 10 marker trên desktop/mobile và cấu hình Firebase Cloud Messaging] \\ \hline
 Tổ chức repo chuẩn GitHub, CI \& báo cáo LaTeX (Cả nhóm) & Antigravity / Gemini & Thiết lập ci.yml, build-report.yml, tách secrets.h, cấu trúc 7 chương LaTeX và kiểm tra cú pháp & Nhóm tự viết/kiểm duyệt nội dung báo cáo, chụp 6 ảnh sản phẩm thật và quản lý commit/release \\ \hline
-\end{tabular}%
+\end{longtable}
 }
-\caption{Tổng hợp việc sử dụng công cụ AI và bước kiểm chứng của Nhóm 5}
-\label{tab:ai_usage_summary}
-\end{table}
 
 \section{Kết luận chung}
 \label{sec:conclusion}
@@ -129,7 +137,7 @@ Nhóm 5 đã hoàn thành việc thiết kế và dựng thành công mô hình 
 \label{sec:future_work}
 
 \begin{itemize}
-    \item Bổ sung cơ chế Backend subscribe topic LWT flood\_system/gateways/gateway\_01/status để tự động đánh dấu ngoại tuyến cho các nút con khi gateway mất điện hoặc mất mạng.
+    \item Bổ sung cơ chế Backend subscribe topic LWT flood\_system/\allowbreak gateways/\allowbreak gateway\_01/\allowbreak status để tự động đánh dấu ngoại tuyến cho các nút con khi gateway mất điện hoặc mất mạng.
     \item Siết chặt bảo mật trước khi triển khai ngoài mạng demo bằng cách bật xác thực tài khoản/TLS cho Mosquitto và yêu cầu Bearer Token đối với API tạo nút, gửi lệnh điều khiển bơm.
     \item Nâng cấp phần cứng hiện trường với hộp bảo vệ chống nước, nguồn pin kết hợp năng lượng mặt trời và thay thế dần các nút giả lập bằng nút LoRa vật lý.
     \item Khai thác chuỗi dữ liệu lịch sử trong telemetry\_logs để bổ sung cảnh báo xu hướng ngập sớm theo tốc độ dâng mực nước kéo dài.

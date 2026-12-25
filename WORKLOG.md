@@ -605,3 +605,58 @@
   - `python validate_latex.py` trên `docs/report/`: **14/14 file `.tex` (13 subfiles) pass 0 lỗi** — 0 `\texttt`, 9/9 khóa `.bib` được trích dẫn (21 `\cite`), 127 `\label` duy nhất, 37 `\ref` hợp lệ, **11/11 lệnh `\includegraphics` (9 file ảnh thật) tồn tại**, cân bằng `{}` và `\begin`/`\end` (kể cả TikZ/equation/lstlisting), 0 ký tự Unicode toán học, JSON `lstlisting` thuần ASCII.
   - Máy cục bộ chưa cài `pdflatex`/`latexmk`; GitHub Actions `.github/workflows/build-report.yml` sẽ biên dịch PDF thật ngay khi push lên `main`.
 - **Lưu ý / Bàn giao tiếp:** Còn các ô hành chính `[...]` (học phần, GVHD, họ tên/MSSV 4 TV, tỷ lệ `%`), ô xác nhận công cụ AI của TV3/TV4, và các dòng E2E chờ log demo tổng hợp; TV2/TV3/TV4 tiếp tục hoàn thiện Chương 4, 5, 6 rồi commit/push để CI xuất bản `DoAn.pdf`.
+
+### [2026-12-25 04:05] - [Chung - Kiểm tra & Sửa toàn bộ lỗi bố cục PDF bằng TinyTeX]
+- **Mục tiêu:** Dùng TinyTeX cục bộ (`.tools/TinyTeX/`) biên dịch `docs/report/DoAn.tex`, kiểm tra trực quan từng trang `DoAn.pdf` và xử lý dứt điểm mọi lỗi tràn lề, cảnh báo, ngắt trang, xoay ảnh và căn chỉnh bảng/hình/công thức/URL.
+- **Đã thực hiện:**
+  - `DoAn.tex`: tăng `\headheight` lên `32pt`, đặt `\chaptermark` 1 dòng cho Chương 1–7, thêm `tabularx` (`L`, `P{#1}`, `\arraystretch{1.22}`), `\raggedbottom`, đổi `\cleardoublepage` sau Mục lục thành `\newpage` (bỏ trang trắng thừa), đặt `\title`/`\author` trước `hyperref`, Việt hóa `Đoạn mã`, gom gọn `\listoffigures` (`\parskip=2pt`) và `\listoftables` (`\parskip=1.5pt`) mỗi danh mục trọn 1 trang, thêm `biburllcpenalty`/`biburlucpenalty`/`biburlnumpenalty=9000` và `{\raggedright\printbibliography[heading=bibintoc]}` chống ngắt gãy URL (`http`/`s://`, `h`/`ttps://`).
+  - `Danh_sach_tai_lieu_tham_khao.bib`: bảo vệ viết hoa danh từ riêng/từ viết tắt (`{ESP32}`, `{E32-433T20D}`, `{LoRa}`, `{MQTT}`, `{Flask}`, `{Firebase Cloud Messaging}`,...).
+  - `Bia.tex`: chuyển bảng 4 thành viên sang `tabularx` và mở rộng cột `Họ và tên` (`4.15cm`) để `[Họ tên Thành viên x]` nằm gọn 1 dòng.
+  - `Chuong/0_1_De_tai_TN.tex`: chuyển bảng phân công hành chính sang `tabularx` bỏ `\caption`/`\label` (tránh lặp `Bảng 0.1` trong LOT).
+  - `Chuong/1_Gioi_thieu_Khao_sat.tex`, `2_Kien_truc_Hop_dong_Du_lieu.tex`, `3_TV1_CamBien_Bom.tex`, `7_Tich_hop_Ket_luan.tex`, `Phu_luc_B.tex`: chuyển toàn bộ bảng sang `tabularx` chú thích phía trên; thêm `\allowbreak` cho MQTT topic dài; thiết kế lại sơ đồ TikZ `Hình 2.1` và `Hình 3.5`; tách `PT 3.2` (Kalman) thành 2 dòng `aligned`; xoay `Hình 7.1` (`angle=90`) đúng chiều sa bàn (khoang mạch khô phía sau, đường trên bên trái, hầm chui bên phải); căn đỉnh `[t]` cho các `subfigure`; giới hạn chiều cao sơ đồ mạch `0.38\textheight`; mở rộng cột 1 của `Bảng 3.3` (`5.4cm`); ghim tiêu đề cùng bảng ở mục `2.4`/`Bảng 2.4`, `7.3.2`/`Bảng 7.2` và cả 4 Use Case `A.1–A.4`/`Bảng A.1–A.4` (không còn trôi bảng khỏi tiêu đề).
+  - Chỉnh **chỉ bố cục** (không đổi nội dung văn xuôi hay `% TODO`) tại `Chuong/4_TV2_Mang_MQTT.tex`, `5_TV3_Backend_Flask.tex`, `6_TV4_Dashboard_App.tex`: chuyển các bảng sang `tabularx` (sửa tràn lề `128.08pt` của `Bảng 4.1`), đặt chú thích trên bảng và thêm `\texorpdfstring` cho tiêu đề mục `6.4.1`.
+- **File thay đổi:** `docs/report/DoAn.tex`, `docs/report/Bia.tex`, `docs/report/Danh_sach_tai_lieu_tham_khao.bib`, `docs/report/Chuong/{0_1_De_tai_TN,1_Gioi_thieu_Khao_sat,2_Kien_truc_Hop_dong_Du_lieu,3_TV1_CamBien_Bom,4_TV2_Mang_MQTT,5_TV3_Backend_Flask,6_TV4_Dashboard_App,7_Tich_hop_Ket_luan,Phu_luc_B}.tex`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - `python validate_latex.py`: **14/14 file `.tex` (13 subfiles) pass 0 lỗi** (9/9 khóa `.bib`, 21 `\cite`, 126 `\label`, 38 `\ref`, 11/11 `\includegraphics` / 9 ảnh thật).
+  - Biên dịch đầy đủ bằng TinyTeX (`pdflatex` → `biber` → `pdflatex` → `pdflatex`): **cả 4 bước exit code 0**, xuất **`DoAn.pdf` 46 trang** (giảm từ 51 trang).
+  - Audit `DoAn.log`: **0 lỗi, 0 `Overfull \hbox`, 0 `Overfull \vbox`, 0 `LaTeX Warning`, 0 `fancyhdr Warning`, 0 `hyperref Warning`, 0 cảnh báo gói khác**.
+  - Kiểm tra trực quan bằng ảnh trang PDF: đã rà toàn bộ 46 trang bản build đầu và kiểm tra lại độ phân giải cao/trung bình cho các trang trọng yếu sau lượt tinh chỉnh cuối (trang 1, 10–12, 17, 19–20, 26–29, 37–46) — không còn tràn lề, trang trắng, URL gãy giữa chừng hay bảng trôi khỏi tiêu đề.
+- **Lưu ý / Bàn giao tiếp:** Chưa commit/push. Các file build phụ và `DoAn.pdf` cùng `.tools/` đã nằm trong `.gitignore`; chỉ cần kiểm tra `git status` (lưu ý `docs/report/build.ps1` chưa track) rồi commit khi sẵn sàng.
+
+### [2026-12-25 17:58] - [Chung - Đồng bộ bố cục & thẩm mĩ theo template SOICT]
+- **Mục tiêu:** So sánh và tinh chỉnh bố cục/thẩm mĩ của báo cáo `docs/report/` (trừ trang bìa) khớp chuẩn `SOICT_DATN_Application_VIE_Template.zip`, giữ nguyên toàn bộ văn xuôi (đặc biệt Chương 4–6 của TV2–TV4) và giữ nguyên các vá lỗi kỹ thuật hiện có.
+- **Đã thực hiện:**
+  - `docs/report/Chuong/0_5_Danh_muc_viet_tat.tex` (tạo mới): thêm trang `DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT` (bảng 3 cột đen-trắng `tabularx` căn giữa trong `center`, 20 thuật ngữ/từ viết tắt thật của dự án xếp A–Z, vừa gọn 1 trang `vi`).
+  - `docs/report/DoAn.tex`:
+    - Bật giãn dòng `\onehalfspacing` (1.5) toàn văn; bọc trang bìa `{\setstretch{1.1}\subfile{Bia}}` để giữ nguyên bố cục bìa gốc.
+    - Thêm `etoolbox` và móc `\singlespacing` cho `tabularx`, `tabular`, `lstlisting` để bảng dày và khối code gọn gàng, không tràn trang.
+    - Cập nhật `titlesec` đúng chuẩn SOICT (`\section` `0pt` cách nhãn rộng, `\subsection` thụt `30pt`, `\subsubsection` dạng `a, b, c,` in đậm thụt `50pt`).
+    - Đánh số La Mã phần danh mục: `0_1`–`0_4` ẩn số (`gobble`); bật `\pagenumbering{roman}` từ Mục lục (ẩn số trang đầu Mục lục bằng `\addtocontents{toc}{\protect\thispagestyle{empty}}`, các trang sau `ii`, `iii`); hiện số La Mã ở Danh mục hình vẽ (`iv`), Danh mục bảng biểu (`v`), Danh mục thuật ngữ & từ viết tắt (`vi`); không thêm 3 mục danh mục vào Mục lục.
+    - Thu gọn khoảng cách `\titlecontents` (`0.18/0.09/0.04cm`) kèm `{\singlespacing\setlength{\parskip}{3pt}\tableofcontents}` để Mục lục nằm trọn 3 trang cân đối (hết tràn dòng `A.4`).
+    - Giữ nguyên bảng đen-trắng thuần túy (chú thích trên bảng), đánh số `(PT X.Y)`, `biber`, `headheight=32pt`, `\chaptermark` 1 dòng, `xurl`, `\raggedbottom`.
+  - `docs/report/Chuong/1_Gioi_thieu_Khao_sat.tex`: tinh chỉnh độ rộng cột và `\tabcolsep=4pt`, `\arraystretch=1.08`, `[H]` cho `Bảng 1.2` để nằm gọn cùng mục `1.5` trên 1 trang (`4`).
+  - `docs/report/Chuong/7_Tich_hop_Ket_luan.tex`: ghim `[H]` cho 3 hình sản phẩm `7.1–7.3` và ngắt trang trước mục `7.3` để giữ liền mạch mục `7.2` và `7.3.1`.
+- **File thay đổi:** `docs/report/DoAn.tex`, `docs/report/Chuong/0_5_Danh_muc_viet_tat.tex` (mới), `docs/report/Chuong/1_Gioi_thieu_Khao_sat.tex`, `docs/report/Chuong/7_Tich_hop_Ket_luan.tex`, `WORKLOG.md`. Không sửa văn xuôi/TODO của `4_TV2_Mang_MQTT.tex`, `5_TV3_Backend_Flask.tex`, `6_TV4_Dashboard_App.tex`.
+- **Kiểm chứng đã chạy:**
+  - `python validate_latex.py`: **15/15 file `.tex` (14 subfiles) pass 0 lỗi** (9/9 khóa `.bib`, 21 `\cite`, 126 `\label`, 38 `\ref`, 11/11 `\includegraphics` / 9 ảnh thật).
+  - Biên dịch TinyTeX đầy đủ (`pdflatex` → `biber` → `pdflatex` → `pdflatex`): **cả 4 bước exit code 0**, xuất **`DoAn.pdf` 48 trang**.
+  - Audit `DoAn.log`: **0 lỗi, 0 `Overfull \hbox`, 0 `Overfull \vbox`, 0 `LaTeX Warning`, 0 `fancyhdr`, 0 `hyperref`, 0 cảnh báo gói khác**.
+  - Kiểm tra trực quan bằng ảnh trang PDF: đã rà toàn bộ các trang (bìa, `0_1`–`0_4`, Mục lục 3 trang `empty`/`ii`/`iii`, Danh mục hình `iv`, Danh mục bảng `v`, Danh mục viết tắt `vi`, `1.5`/`Bảng 1.2`, Chương 2–7, Tài liệu tham khảo và Phụ lục A).
+- **Lưu ý / Bàn giao tiếp:** Chưa commit/push. Khi commit nhớ thêm `docs/report/Chuong/0_5_Danh_muc_viet_tat.tex` cùng các file `.tex` đã sửa.
+
+### [2026-12-25 18:56] - [Chung - Rút gọn tên chương 1 dòng, thu bullet, longtable & caption skip]
+- **Mục tiêu:** Rút gọn tên chính thức cả 7 chương để vừa 1 dòng trên header/tiêu đề/Mục lục, thu gọn khoảng cách bullet point, chuyển các bảng dài/trung bình sang `longtable` (lặp tiêu đề khi sang trang) và chỉnh khoảng cách caption bảng thoáng đều.
+- **Đã thực hiện:**
+  - `docs/report/DoAn.tex`:
+    - Rút gọn trực tiếp 7 `\chapter{...}` vừa đúng 1 dòng (bỏ `\chaptermark` bị lệch tên): Ch.1 `GIỚI THIỆU ĐỀ TÀI VÀ PHÂN CÔNG NHÓM`, Ch.2 `KIẾN TRÚC TỔNG THỂ VÀ HỢP ĐỒNG DỮ LIỆU`, Ch.3 `PHẦN CỨNG, SA BÀN VÀ FIRMWARE (TV1)`, Ch.4 `GATEWAY LORA -- WIFI VÀ MQTT (TV2)`, Ch.5 `BACKEND FLASK, MOSQUITTO VÀ CSDL (TV3)`, Ch.6 `DASHBOARD GIÁM SÁT VÀ CẢNH BÁO (TV4)`, Ch.7 `TÍCH HỢP, SẢN PHẨM, AI VÀ KẾT LUẬN`.
+    - Thu gọn bullet/enumerate toàn cục bằng `\setlist{itemsep=2pt, parsep=0pt, topsep=2pt, partopsep=0pt}`.
+    - Thêm `longtable` (có sẵn trong TinyTeX), cột `\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}`, `\AtBeginEnvironment{longtable}{\singlespacing}`, `\LTcapwidth=\textwidth`, `\LTpre=\LTpost=6pt`.
+    - Chỉnh `\captionsetup[table]{position=top, skip=8pt}` để chú thích cách đều đường kẻ trên bảng (cả `table` và `longtable`).
+  - Chuyển **15 bảng dài/trung bình** sang `longtable` (dùng `\dimexpr` chính xác `0.0pt` tràn lề, lặp tiêu đề kèm `(Tiếp theo Bảng~\thetable)` và bỏ đường kẻ đúp): `Bảng 1.2` (`1_Gioi_thieu_Khao_sat.tex`); `Bảng 2.1`, `2.3`, `2.4` (`2_Kien_truc_Hop_dong_Du_lieu.tex`, bỏ `\newpage` trước `2.4`); `Bảng 3.1`, `3.3`, `3.5` (`3_TV1_CamBien_Bom.tex`); `Bảng 5.1`, `5.2` (`5_TV3_Backend_Flask.tex`, **chỉ đổi khung bảng**, giữ nguyên 100% văn bản/TODO); `Bảng 7.1`, `7.2` (`7_Tich_hop_Ket_luan.tex`, bỏ `\newpage` trước `7.3.2` và đặt `\arraystretch=1.14` riêng cho `Bảng 7.2` để kéo dòng cuối `7.5` về gọn trên trang 29); `Bảng A.1–A.4` (`Phu_luc_B.tex`, bỏ `\newpage` trước `A.3`). Giữ nguyên `tabularx` cho các bảng ngắn `<= 4` dòng (`1.1`, `2.2`, `3.2`, `3.4`, `4.1`, `4.2`, `5.3`, `6.1`).
+- **File thay đổi:** `docs/report/DoAn.tex`, `docs/report/Chuong/{1_Gioi_thieu_Khao_sat,2_Kien_truc_Hop_dong_Du_lieu,3_TV1_CamBien_Bom,5_TV3_Backend_Flask,7_Tich_hop_Ket_luan,Phu_luc_B}.tex`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:**
+  - `python validate_latex.py` (đã cập nhật hỗ trợ `longtable` và kiểm tra `\caption` trước `\endfirsthead`): **15/15 file `.tex` (14 subfiles) pass 0 lỗi** (9/9 khóa `.bib`, 21 `\cite`, 126 `\label`, 38 `\ref`, 11/11 `\includegraphics` / 9 ảnh thật).
+  - Biên dịch đầy đủ bằng TinyTeX (`pdflatex` → `biber` → `pdflatex` → `pdflatex`): **cả 4 bước exit code 0**, xuất **`DoAn.pdf` 45 trang** (giảm gọn từ 48 trang).
+  - Audit `DoAn.log`: **0 lỗi, 0 `Overfull \hbox`, 0 `Overfull \vbox`, 0 `LaTeX Warning`, 0 `fancyhdr`, 0 `hyperref`, 0 cảnh báo gói khác**.
+  - Kiểm tra trực quan bằng ảnh trang PDF: đã rà toàn bộ 45 trang và soi kỹ các trang chỉnh cuối (14–15, 22–24, 32–33, 39–41, 43–45) — cả 7 header chương đúng 1 dòng, bullet khít dễ đọc, các `longtable` ngắt qua 2 trang (`Bảng 5.2`, `7.2`, `A.2`) lặp header mượt không kẻ đôi, caption bảng thoáng đều, trang cuối `7.5` vừa khít trang 29.
+- **Lưu ý / Bàn giao tiếp:** Chưa commit/push. Sẵn sàng để cả nhóm commit/push đồng bộ và cập nhật tiếp các ô `[...]` / Chương 4–6.
