@@ -156,20 +156,6 @@
 - **Kiểm chứng đã chạy:** Chưa chạy kiểm thử/khởi động backend trong lượt này.
 - **Lưu ý / Bàn giao tiếp:** Hạng mục đồng bộ `node_02` đã hoàn tất. Cơ chế nhân bản telemetry tới các node `is_virtual=True` vẫn là việc riêng trong handoff backend.
 
-### [2026-12-17 08:07] - [Codex - Tài liệu Backend]
-- **Mục tiêu:** Viết nội dung LaTeX cho phần TV3 về Backend Flask và cơ sở dữ liệu, dựa trên mã nguồn hiện tại và hướng dẫn báo cáo Nhóm 5.
-- **Đã thực hiện:** Hoàn thiện chương gồm kiến trúc Flask, sáu bảng và quan hệ dữ liệu, luồng MQTT/telemetry, node thật/ảo, xác thực và FCM, REST API, Socket.IO, Docker và các kịch bản kiểm thử. Nêu rõ cơ chế nhân bản telemetry còn tồn tại và không khẳng định kiểm thử chưa chạy là đã đạt.
-- **File thay đổi:** `docs/IoT_He_thong_canh_bao_ngap_lut/Chuong/5_TV3_Backend_Flask.tex`, `WORKLOG.md`.
-- **Kiểm chứng đã chạy:** Đối chiếu nội dung với `HUONG_DAN_NHOM_5.md`, `WORKLOG.md`, `docs/data_contract.md` và mã nguồn Backend; chưa biên dịch LaTeX.
-- **Lưu ý / Bàn giao tiếp:** Bổ sung ảnh chụp kiểm thử API/SQLite sau khi chạy kịch bản thực tế; xử lý riêng handoff về cơ chế nhân bản node ảo.
-
-### [2026-12-17 08:26] - [Codex - Sửa cấu trúc chương LaTeX]
-- **Mục tiêu:** Sửa hiện tượng tiêu đề chương TV3 bị tách khỏi nội dung và nội dung bị đánh số sang Chương 6.
-- **Đã thực hiện:** Gỡ lệnh `\chapter` và nhãn chương trùng khỏi file TV3; tiêu đề chương đã được khai báo sẵn trong `DoAn.tex`, nên nội dung subfile bắt đầu trực tiếp bằng phần giới thiệu và các section.
-- **File thay đổi:** `docs/IoT_He_thong_canh_bao_ngap_lut/Chuong/5_TV3_Backend_Flask.tex`, `WORKLOG.md`.
-- **Kiểm chứng đã chạy:** Đối chiếu thứ tự trong `DoAn.tex` và các chương TV2/TV4; chưa biên dịch PDF do môi trường không có `pdflatex`.
-- **Lưu ý / Bàn giao tiếp:** Biên dịch lại toàn bộ `DoAn.tex` trên Overleaf để xác nhận phân trang và số chương sau khi đồng bộ file.
-
 ### [2026-12-22 10:32] - [Codex - Tài liệu và triển khai kiến trúc cao]
 - **Mục tiêu:** Bổ sung tài liệu kiến trúc/onboarding và xử lý xung đột nhân bản telemetry cho fleet node giả lập.
 - **Đã thực hiện:**
