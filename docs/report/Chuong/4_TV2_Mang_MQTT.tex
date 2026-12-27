@@ -58,6 +58,34 @@ TXD / RXD & GPIO16 / GPIO17 & UART2 (9600-8N1) & TXD nối RX2; RXD nối TX2 \\
 
 Gateway định thời bằng millis() thay vì chờ kết nối trong vòng lặp kéo dài: nếu WiFi chưa kết nối, firmware thử lại theo khoảng 10 giây; sau khi có WiFi, việc kết nối MQTT thất bại được thử lại sau khoảng 5 giây. Thư viện MQTT được cấu hình timeout 1 giây, vì vậy không nên hiểu cơ chế định thời này là mọi lời gọi mạng đều hoàn toàn không chặn. Khi phiên MQTT được thiết lập, gateway đăng ký topic lệnh, phát trạng thái online và tiếp tục xử lý dữ liệu trong vòng lặp chính.
 
+Hình~\ref{fig:tv2_reconnect} tóm tắt việc thử kết nối và phục hồi phiên MQTT. Các nhánh thử lại được kiểm tra ở những vòng lặp tiếp theo; Gateway vẫn xử lý LoRa và timeout node trong vòng lặp chính.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}[
+    state/.style={draw, rounded corners=5pt, align=center, minimum width=3.3cm, minimum height=1.3cm, line width=0.8pt, font=\small},
+    wait/.style={state, fill=yellow!18, draw=orange!70!black},
+    ready/.style={state, fill=green!10, draw=green!55!black},
+    note/.style={state, fill=blue!8, draw=blue!55!black},
+    arr/.style={-{Stealth[length=2.6mm]}, line width=0.85pt}
+]
+    \node[wait] (wifi) {\textbf{WiFi chưa kết nối}\\Thử kết nối lại\\theo khoảng 10\,s};
+    \node[wait, right=2.4cm of wifi] (mqtt) {\textbf{MQTT chưa kết nối}\\Thử kết nối lại\\theo khoảng 5\,s};
+    \node[ready, right=2.4cm of mqtt] (ready) {\textbf{Phiên sẵn sàng}\\Duy trì MQTT; kiểm tra\\và gửi lại trạng thái node};
+    \node[note, below=1.7cm of mqtt] (lwt) {\textbf{Broker phát LWT offline}\\khi phát hiện Gateway\\ngắt kết nối bất thường};
+
+    \draw[arr] (wifi.east) -- node[above=2pt, font=\scriptsize] {WiFi kết nối} (mqtt.west);
+    \draw[arr] (mqtt.east) -- node[above=2pt, align=center, font=\scriptsize] {Kết nối MQTT, subscribe\\và publish online thành công} (ready.west);
+    \draw[arr, rounded corners=5pt] (ready.north) -- ++(0,0.8) -| node[pos=0.25, above=2pt, font=\scriptsize] {Mất kết nối MQTT} (mqtt.north);
+    \draw[arr, rounded corners=5pt] (mqtt.south west) -- ++(0,-0.45) -| node[pos=0.25, below=2pt, font=\scriptsize] {Mất WiFi} (wifi.south);
+    \draw[arr, dashed] (ready.south) |- (lwt.east);
+\end{tikzpicture}%
+}
+\caption{Kết nối lại WiFi/MQTT và công bố trạng thái Gateway}
+\label{fig:tv2_reconnect}
+\end{figure}
+
 Gateway lưu trạng thái gần nhất của từng node trong bộ nhớ cùng cờ cần gửi lại. Khi kết nối MQTT phục hồi, các trạng thái này được đánh dấu để công bố lại; firmware cũng kiểm tra thời gian nhận telemetry để tránh gửi lại trạng thái online đã quá hạn. Cơ chế này chỉ lưu trạng thái trong RAM, \textbf{không phải hàng đợi lưu toàn bộ telemetry} khi mất mạng; dữ liệu telemetry không gửi được có thể bị mất.
 
 LWT của gateway được đặt riêng tại topic flood\_system/\allowbreak gateways/\allowbreak gateway\_01/\allowbreak status, với QoS 1 và retain. Gateway phát online sau khi thiết lập phiên và Broker phát offline khi phát hiện kết nối bị ngắt bất thường. Tách topic này khỏi nhóm node giúp tránh tạo marker gateway như một điểm đo. Hiện Backend chưa đăng ký topic trạng thái gateway để suy ra trạng thái các node con: nếu gateway mất nguồn hoặc khởi động lại, trạng thái retained cũ của node có thể chưa phản ánh đúng tình hình cho đến khi có cập nhật tiếp theo.
@@ -71,6 +99,44 @@ LWT của gateway được đặt riêng tại topic flood\_system/\allowbreak g
     \item \textbf{Command từ MQTT xuống LoRa:} Gateway subscribe flood\_system/\allowbreak nodes/\allowbreak +/\allowbreak command với QoS 1, tách mã node từ topic và chỉ nhận lệnh dành cho node\_01. ArduinoJson kiểm tra mode là chuỗi AUTO hoặc MANUAL và pump\_command là boolean; lệnh hợp lệ được chuyển thành khung \$C kèm checksum XOR để gửi qua UART2 tới module LoRa.
     \item \textbf{Trạng thái node:} Khi nhận telemetry, gateway đánh dấu node online; nếu không nhận dữ liệu quá 15 giây, gateway đánh dấu offline. Trạng thái được publish QoS 1 với retain. Cấu trúc theo dõi trong firmware có tối đa 8 mục; cấu hình vật lý của đồ án dùng hai node hiện trường.
 \end{enumerate}
+
+Hình~\ref{fig:tv2_bridge} minh họa hai chiều chuyển tiếp và các bước kiểm tra tại Gateway. Trạng thái node được xử lý riêng như mô tả ở trên.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}[
+    block/.style={draw, rounded corners=5pt, align=center, minimum width=3.1cm, minimum height=1.3cm, line width=0.8pt, font=\small},
+    endpoint/.style={block, fill=blue!8, draw=blue!55!black},
+    process/.style={block, fill=green!10, draw=green!55!black},
+    reject/.style={block, fill=red!12, draw=red!65!black, minimum height=0.8cm},
+    arr/.style={-{Stealth[length=2.6mm]}, line width=0.85pt}
+]
+    \node[endpoint] (nodes) {\textbf{node\_01 / node\_02}\\Khung telemetry \$T};
+    \node[process, right=1.5cm of nodes] (checkt) {\textbf{Gateway}\\Kiểm tra khung\\và checksum XOR};
+    \node[process, right=1.5cm of checkt] (json) {\textbf{Gateway}\\Tạo JSON telemetry\\QoS 0, không retain};
+    \node[endpoint, right=1.5cm of json] (broker1) {\textbf{MQTT Broker}\\Nhận telemetry};
+    \node[reject, below=0.65cm of checkt] (dropt) {Loại khung sai};
+
+    \node[endpoint, below=2.1cm of nodes] (broker2) {\textbf{MQTT Broker}\\Command JSON, QoS 1};
+    \node[process, right=1.5cm of broker2] (checkc) {\textbf{Gateway}\\Kiểm tra topic node\_01\\và JSON command};
+    \node[process, right=1.5cm of checkc] (frame) {\textbf{Gateway}\\Tạo khung \$C\\kèm checksum XOR};
+    \node[endpoint, right=1.5cm of frame] (node1) {\textbf{node\_01}\\Nhận lệnh qua LoRa};
+    \node[reject, below=0.65cm of checkc] (dropc) {Bỏ qua lệnh sai};
+
+    \draw[arr] (nodes) -- node[above=2pt, font=\scriptsize] {LoRa / UART2} (checkt);
+    \draw[arr] (checkt) -- node[above=2pt, font=\scriptsize] {Hợp lệ} (json);
+    \draw[arr] (json) -- node[above=2pt, font=\scriptsize] {WiFi / MQTT} (broker1);
+    \draw[arr] (checkt) -- node[right, font=\scriptsize] {Sai} (dropt);
+    \draw[arr] (broker2) -- node[above=2pt, font=\scriptsize] {WiFi / MQTT} (checkc);
+    \draw[arr] (checkc) -- node[above=2pt, font=\scriptsize] {Hợp lệ} (frame);
+    \draw[arr] (frame) -- node[above=2pt, font=\scriptsize] {UART2 / LoRa} (node1);
+    \draw[arr] (checkc) -- node[right, font=\scriptsize] {Sai} (dropc);
+\end{tikzpicture}%
+}
+\caption{Luồng chuyển tiếp telemetry và command giữa LoRa và MQTT}
+\label{fig:tv2_bridge}
+\end{figure}
 
 Kết quả ghi dữ liệu thành công vào UART hoặc publish tới Broker không đồng nghĩa thiết bị đích đã nhận và thực thi lệnh. Việc xác nhận tác động trên relay và bơm cần được kiểm thử riêng trên phần cứng thật.
 

@@ -682,6 +682,13 @@
   - Duyệt trực quan PDF: xác nhận số trang căn giữa (`iv..vi`, `1..54`), `DANH MỤC HÌNH VẼ` (`iv`) / `BẢNG BIỂU` (`v`) / `VIẾT TẮT` (`vi`) mỗi mục 1 trang, `Hình 6.1` rõ nét không còn thanh Chrome, `Bảng 4.3` cùng `4.6` (trang `24`), `Bảng 5.4` cùng `5.6` (trang `33`), `Bảng 6.5` cùng `6.6` (trang `42`), mục `7.5` trọn trang `48`, mọi `longtable` hiển thị đúng `(Xem tiếp trang sau)` / `(Tiếp theo Bảng X.Y)` / caption dưới đáy cách `15pt`.
 - **Lưu ý / Bàn giao tiếp:** Chưa commit/push. Nhớ thêm `docs/report/Hinhve/tv4_dashboard_desktop.jpg` khi commit.
 
+### [2026-12-27 19:52] - [TV2 - Sơ đồ báo cáo Gateway]
+- **Mục tiêu:** Bổ sung hai sơ đồ cho Chương 4 theo phong cách sơ đồ TikZ.
+- **Đã thực hiện:** Vẽ luồng kết nối lại WiFi/MQTT và LWT; vẽ luồng telemetry, command LoRa/MQTT với các nhánh loại dữ liệu không hợp lệ; thêm câu dẫn và tham chiếu hình.
+- **File thay đổi:** `docs/report/Chuong/4_TV2_Mang_MQTT.tex`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Kiểm tra tĩnh chương: cân bằng môi trường LaTeX, mỗi nhãn hình mới có một tham chiếu, không có `\texttt` hoặc Unicode toán học ngoài comment.
+- **Lưu ý / Bàn giao tiếp:** Biên dịch và kiểm tra trực quan báo cáo khi có môi trường LaTeX; các hạng mục thử LoRa thật, LWT và kết nối lại vẫn để mở.
+
 ### [2026-12-27 22:12] - [TV4 - Đồng bộ 4601101, FCM Web Push, điều khiển bơm, 2 sơ đồ TikZ & ảnh 10 node]
 - **Mục tiêu:** Đồng bộ chuẩn định dạng báo cáo mới từ commit `4601101`, hoàn thiện Phương án A (FCM Web Push + fallback Notification cục bộ, điều khiển bơm `AUTO`/`MANUAL`, đồng bộ `node_status`/`command_ack`), bổ sung 2 sơ đồ TikZ style Chương 3 và thay Hình 6.1 bằng ảnh chụp Dashboard thực tế 10 nút Hà Nội.
 - **Đã thực hiện:**
