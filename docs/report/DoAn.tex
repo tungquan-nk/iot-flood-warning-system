@@ -13,7 +13,7 @@
 \usepackage{fancyhdr} % Tùy biến header và footer
 \fancypagestyle{plain}{%
 	\fancyhf{} % Xóa toàn bộ nội dung, định dạng của header và footer.
-	\fancyfoot[RO,RE]{\thepage} % (*) Đặt số trang ở góc phải cho cả trang lẻ (Right Odd) và trang chẵn (Right Even).
+	\fancyfoot[C]{\thepage} % Đặt số trang căn giữa dưới chân trang.
 	\renewcommand{\headrulewidth}{0pt} % Điều chỉnh độ dày của đương kẻ ngang header, ở đây mục đích là bỏ đường kẻ ngang ở header (Độ dày 0pt)
 	\renewcommand{\footrulewidth}{0pt}} % Điều chỉnh độ dày của đương kẻ ngang footer, ở đây mục đích là bỏ đường kẻ ngang ở footer (Độ dày 0pt)
 % Lệnh trên để tùy chỉnh lại định dạng trang 'plain' (thường dùng cho trang đầu chương).
@@ -47,7 +47,7 @@
 \usepackage{float} % Cung cấp tùy chọn [H] để "ghim" đối tượng (hình, bảng) tại đúng vị trí khai báo.
 \usepackage[font=small,labelfont=bf]{caption} % Tùy chỉnh định dạng của chú thích (caption): 'font=small' cho chữ nhỏ hơn, 'labelfont=bf' in đậm nhãn (ví dụ: "Hình 1.1").
 \usepackage{capt-of} % Cho phép tạo chú thích (caption) cho các đối tượng nằm ngoài môi trường float (như figure, table).
-\captionsetup[table]{position=top, skip=8pt} % Chú thích nằm trên bảng và cách đều đường kẻ trên.
+\captionsetup[table]{position=bottom, skip=15pt} % Chú thích nằm dưới bảng, cách đáy bảng 15pt.
 \counterwithin{figure}{chapter} % Đánh số hình ảnh theo số chương. Ví dụ: Hình 1.1, 1.2,..
 \counterwithin{table}{chapter}  % Đánh số bảng biểu theo số chương. Ví dụ: Bảng 1.1, 1.2,...
 
@@ -230,7 +230,7 @@
 	\newpage
 	%Tạo danh mục bảng biểu.
 	\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
-	{\singlespacing\setlength{\parskip}{1.5pt}
+	{\singlespacing\setlength{\parskip}{0pt}\small
 		\let\oldnumberline\numberline
 		\renewcommand{\numberline}{Bảng~\oldnumberline}
 		\listoftables}
@@ -262,7 +262,7 @@
 	\fancyhf{}
 	\fancyhead[RE, LO]{\leftmark}
 	%\fancyhead[LE]{\rightmark}
-	\fancyfoot[RE, LO]{\thepage}
+	\fancyfoot[C]{\thepage}
 	\renewcommand{\headrulewidth}{0.4pt}
 
 	% ===================================================
@@ -279,24 +279,24 @@
 	\subfile{Chuong/2_Kien_truc_Hop_dong_Du_lieu} % Phần chung: Kiến trúc 4 lớp, LoRa, MQTT & Data Contract
 
 	\newpage
-	\chapter{PHẦN CỨNG, SA BÀN VÀ FIRMWARE (TV1)}
+	\chapter{PHẦN CỨNG, SA BÀN VÀ FIRMWARE}
 	\label{chap:tv1}
-	\subfile{Chuong/3_TV1_CamBien_Bom} % Thành viên 1 phụ trách độc lập
+	\subfile{Chuong/3_TV1_CamBien_Bom} % Phân hệ phần cứng, sa bàn và firmware biên
 
 	\newpage
-	\chapter{GATEWAY LORA -- WIFI VÀ MQTT (TV2)}
+	\chapter{GATEWAY LORA -- WIFI VÀ MQTT}
 	\label{chap:tv2}
-	\subfile{Chuong/4_TV2_Mang_MQTT} % Thành viên 2 phụ trách độc lập
+	\subfile{Chuong/4_TV2_Mang_MQTT} % Phân hệ Gateway LoRa - WiFi - MQTT
 
 	\newpage
-	\chapter{BACKEND FLASK, MOSQUITTO VÀ CSDL (TV3)}
+	\chapter{BACKEND FLASK, MOSQUITTO VÀ CSDL}
 	\label{chap:tv3}
-	\subfile{Chuong/5_TV3_Backend_Flask} % Thành viên 3 phụ trách độc lập
+	\subfile{Chuong/5_TV3_Backend_Flask} % Phân hệ Backend Flask, Mosquitto và CSDL
 
 	\newpage
-	\chapter{DASHBOARD GIÁM SÁT VÀ CẢNH BÁO (TV4)}
+	\chapter{DASHBOARD GIÁM SÁT VÀ CẢNH BÁO}
 	\label{chap:tv4}
-	\subfile{Chuong/6_TV4_Dashboard_App} % Thành viên 4 phụ trách độc lập
+	\subfile{Chuong/6_TV4_Dashboard_App} % Phân hệ Dashboard giám sát và cảnh báo
 
 	\newpage
 	\chapter{TÍCH HỢP, SẢN PHẨM, AI VÀ KẾT LUẬN}

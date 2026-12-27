@@ -9,7 +9,7 @@
 \section{Phạm vi công việc và đóng góp cá nhân}
 \label{sec:tv2_contribution}
 
-Trong đồ án này, Thành viên 2 (TV2) phụ trách lớp kết nối mạng của gateway\_01 và phối hợp tích hợp với các phân hệ LoRa và Backend:
+Trong đồ án này, thành viên phụ trách phân hệ mạng và Gateway chịu trách nhiệm lớp kết nối của gateway\_01 và phối hợp tích hợp với các phân hệ LoRa và Backend:
 \begin{itemize}
     \item Xây dựng cầu nối WiFi/MQTT cho Gateway ESP32, hỗ trợ hai môi trường node3 và node3\_mock; tiếp nhận dữ liệu từ hai nút và chuyển lệnh điều khiển bơm về node\_01.
     \item Triển khai kết nối lại WiFi/MQTT, công bố trạng thái gateway và node, kiểm tra dữ liệu JSON của lệnh điều khiển và phối hợp xử lý trạng thái khi kết nối gián đoạn.
@@ -42,8 +42,6 @@ Hình~\ref{fig:tv2_mach_node3} và Bảng~\ref{tab:tv2_pinout} mô tả kết n�
 
 \begin{table}[htbp]
 \centering
-\caption{Bảng phân chân GPIO trên gateway\_01 (node3)}
-\label{tab:tv2_pinout}
 \small
 \begin{tabularx}{\textwidth}{|P{3.3cm}|P{2.8cm}|P{2.8cm}|L|}
 \hline
@@ -51,6 +49,8 @@ Hình~\ref{fig:tv2_mach_node3} và Bảng~\ref{tab:tv2_pinout} mô tả kết n�
 M0 / M1 & GPIO22 / GPIO21 & OUTPUT (LOW) & Transparent Mode (AUX không nối) \\ \hline
 TXD / RXD & GPIO16 / GPIO17 & UART2 (9600-8N1) & TXD nối RX2; RXD nối TX2 \\ \hline
 \end{tabularx}
+\caption{Bảng phân chân GPIO trên gateway\_01 (node3)}
+\label{tab:tv2_pinout}
 \end{table}
 
 \subsection{Kết nối WiFi/MQTT, thử lại và cơ chế LWT}
@@ -60,7 +60,7 @@ Gateway định thời bằng millis() thay vì chờ kết nối trong vòng l�
 
 Gateway lưu trạng thái gần nhất của từng node trong bộ nhớ cùng cờ cần gửi lại. Khi kết nối MQTT phục hồi, các trạng thái này được đánh dấu để công bố lại; firmware cũng kiểm tra thời gian nhận telemetry để tránh gửi lại trạng thái online đã quá hạn. Cơ chế này chỉ lưu trạng thái trong RAM, \textbf{không phải hàng đợi lưu toàn bộ telemetry} khi mất mạng; dữ liệu telemetry không gửi được có thể bị mất.
 
-LWT của gateway được đặt riêng tại topic flood\_system/gateways/gateway\_01/status, với QoS 1 và retain. Gateway phát online sau khi thiết lập phiên và Broker phát offline khi phát hiện kết nối bị ngắt bất thường. Tách topic này khỏi nhóm node giúp tránh tạo marker gateway như một điểm đo. Hiện Backend chưa đăng ký topic trạng thái gateway để suy ra trạng thái các node con: nếu gateway mất nguồn hoặc khởi động lại, trạng thái retained cũ của node có thể chưa phản ánh đúng tình hình cho đến khi có cập nhật tiếp theo.
+LWT của gateway được đặt riêng tại topic flood\_system/\allowbreak gateways/\allowbreak gateway\_01/\allowbreak status, với QoS 1 và retain. Gateway phát online sau khi thiết lập phiên và Broker phát offline khi phát hiện kết nối bị ngắt bất thường. Tách topic này khỏi nhóm node giúp tránh tạo marker gateway như một điểm đo. Hiện Backend chưa đăng ký topic trạng thái gateway để suy ra trạng thái các node con: nếu gateway mất nguồn hoặc khởi động lại, trạng thái retained cũ của node có thể chưa phản ánh đúng tình hình cho đến khi có cập nhật tiếp theo.
 
 \subsection{Chuyển đổi hai chiều khung LoRa (\$T, \$C) và bản tin MQTT JSON}
 \label{subsec:tv2_bridge}
@@ -68,7 +68,7 @@ LWT của gateway được đặt riêng tại topic flood\_system/gateways/gate
 Đặc tả khung LoRa và các topic MQTT được tổng hợp tại Bảng~\ref{tab:lora_frames} và Bảng~\ref{tab:mqtt_topics}. Luồng xử lý tại gateway gồm:
 \begin{enumerate}
     \item \textbf{Telemetry từ LoRa lên MQTT:} Gateway gom khung \$T theo từng dòng UART, đối chiếu checksum XOR và loại khung không hợp lệ. Sau khi tách các trường, firmware tạo JSON gồm mã node, mực nước, tốc độ thay đổi mực nước, trạng thái bơm và mức cảnh báo; mực nước được làm tròn một chữ số thập phân, tốc độ hai chữ số. Bản tin được publish với QoS 0 và không retain.
-    \item \textbf{Command từ MQTT xuống LoRa:} Gateway subscribe flood\_system/nodes/+/command với QoS 1, tách mã node từ topic và chỉ nhận lệnh dành cho node\_01. ArduinoJson kiểm tra mode là chuỗi AUTO hoặc MANUAL và pump\_command là boolean; lệnh hợp lệ được chuyển thành khung \$C kèm checksum XOR để gửi qua UART2 tới module LoRa.
+    \item \textbf{Command từ MQTT xuống LoRa:} Gateway subscribe flood\_system/\allowbreak nodes/\allowbreak +/\allowbreak command với QoS 1, tách mã node từ topic và chỉ nhận lệnh dành cho node\_01. ArduinoJson kiểm tra mode là chuỗi AUTO hoặc MANUAL và pump\_command là boolean; lệnh hợp lệ được chuyển thành khung \$C kèm checksum XOR để gửi qua UART2 tới module LoRa.
     \item \textbf{Trạng thái node:} Khi nhận telemetry, gateway đánh dấu node online; nếu không nhận dữ liệu quá 15 giây, gateway đánh dấu offline. Trạng thái được publish QoS 1 với retain. Cấu trúc theo dõi trong firmware có tối đa 8 mục; cấu hình vật lý của đồ án dùng hai node hiện trường.
 \end{enumerate}
 
@@ -98,9 +98,10 @@ Trước khi nạp gateway, người dùng tạo firmware/include/secrets.h từ
 
 Bảng~\ref{tab:tv2_tests} tổng hợp các kết quả đã được ghi nhận trong WORKLOG.md; các phép thử gateway và node giả lập không chứng minh hoạt động của LoRa, relay hoặc bơm vật lý.
 
-{\small
-\begin{longtable}{|P{3.2cm}|P{4.0cm}|P{\dimexpr\textwidth-3.2cm-4.0cm-6\tabcolsep-4\arrayrulewidth\relax}|}
-\caption{Kết quả kiểm thử Gateway và tích hợp MQTT}\label{tab:tv2_tests} \\
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{longtable}{|P{2.4cm}|P{2.9cm}|P{\dimexpr\textwidth-2.4cm-2.9cm-6\tabcolsep-4\arrayrulewidth\relax}|}
 \hline
 \textbf{Hạng mục} & \textbf{Phạm vi kiểm thử} & \textbf{Kết quả đã ghi nhận} \\ \hline
 \endfirsthead
@@ -108,7 +109,9 @@ Bảng~\ref{tab:tv2_tests} tổng hợp các kết quả đã được ghi nhậ
 \hline
 \textbf{Hạng mục} & \textbf{Phạm vi kiểm thử} & \textbf{Kết quả đã ghi nhận} \\ \hline
 \endhead
+\multicolumn{3}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Kết quả kiểm thử Gateway và tích hợp MQTT}\label{tab:tv2_tests} \\
 \endlastfoot
 Biên dịch PlatformIO & node1, node2, node3 và node3\_mock & Cả 4 môi trường đã build thành công; kết quả 25/12/2026 được tổng hợp tại Bảng~\ref{tab:tv1_pio_build}. \\ \hline
 Gateway giả lập và Broker & ESP32 chạy node3\_mock, Mosquitto & Nhận telemetry của hai node giả lập; subscriber mới nhận trạng thái online retained của gateway và hai node. \\ \hline
@@ -120,26 +123,30 @@ Lệnh AUTO & Gửi command qua API/MQTT & Đã gửi thành công; chưa xác n
 
 Trong lần thử kết nối ban đầu, Serial báo lỗi MQTT -3 (LWMQTT\_NETWORK\_FAILED\_CONNECT), cho thấy kết nối mạng tới Broker thất bại trước bước bắt tay MQTT. Phân tích pktmon ghi nhận gói SYN từ ESP32 tới máy tính; sự kiện Windows Filtering Platform 5157 và đối chiếu rule cho thấy rule Block của Docker Desktop trên profile Public chặn kết nối TCP đến tiến trình Backend của Docker. Sau khi chuyển hotspot thử nghiệm sang profile Private, gateway giả lập kết nối được Broker; tường lửa vẫn được giữ bật. Kết quả này thuộc cấu hình máy và mạng thử nghiệm cụ thể, không phải nguyên nhân chung cho mọi lỗi MQTT -3.
 
-\textbf{Giới hạn và công việc tiếp theo:} Cần kiểm chứng đường LoRa thật từ node\_01/node\_02 đến Gateway và Backend, lệnh xuống relay/bơm thật, mất Broker, LWT, kết nối lại và khởi động lại gateway. Đồng thời cần phối hợp TV3 xử lý trạng thái node khi gateway offline. Profile Private và Broker cho phép anonymous có thể mở rộng truy cập trong mạng thử nghiệm, vì vậy chỉ sử dụng trong mạng tin cậy và rà soát lại cấu hình sau buổi thử.
+\textbf{Giới hạn và công việc tiếp theo:} Cần kiểm chứng đường LoRa thật từ node\_01/node\_02 đến Gateway và Backend, lệnh xuống relay/bơm thật, mất Broker, LWT, kết nối lại và khởi động lại gateway. Đồng thời cần phối hợp nhóm phụ trách Backend xử lý trạng thái node khi gateway offline. Profile Private và Broker cho phép anonymous có thể mở rộng truy cập trong mạng thử nghiệm, vì vậy chỉ sử dụng trong mạng tin cậy và rà soát lại cấu hình sau buổi thử.
 
 % Bổ sung ảnh mạch gateway và log Serial/MQTT khi có minh chứng thực tế.
 
+\newpage
 \section{Ứng dụng công cụ AI trong phân hệ}
 \label{sec:tv2_ai}
 
-Bảng~\ref{tab:tv2_ai_usage} tổng hợp các công cụ hỗ trợ phát triển và công việc kiểm chứng được ghi trong nhật ký dự án; thông tin sử dụng công cụ cần được TV2 rà soát trước khi nộp.
+Bảng~\ref{tab:tv2_ai_usage} tổng hợp phạm vi hỗ trợ tra cứu của công cụ AI và các hạng mục trực tiếp thực hiện, kiểm chứng ở phân hệ Gateway.
 
-\begin{table}[htbp]
+{\setlength{\intextsep}{6pt}
+\begin{table}[H]
 \centering
-\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV2}
-\label{tab:tv2_ai_usage}
-\small
-\begin{tabularx}{\textwidth}{|P{3.0cm}|P{2.2cm}|L|L|}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{|P{2.4cm}|P{1.9cm}|L|L|}
 \hline
-\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV2 tự thực hiện \& kiểm chứng} \\ \hline
-Cầu nối WiFi/MQTT (node3/node3\_mock) & Codex / Antigravity & Hỗ trợ logic reconnect, LWT gateway và phân tích JSON/command & Cấu hình mạng cục bộ, nạp ESP32 qua COM8, kiểm tra MQTT và API \\ \hline
-Chẩn đoán TCP/WFP Docker Desktop & Codex & Hỗ trợ phân tích mã lỗi -3, sự kiện WFP 5157 và rule Block & Phối hợp thu thông tin pktmon/WFP, chuyển profile mạng thử nghiệm và xác minh kết nối MQTT \\ \hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
+Cầu nối WiFi/MQTT (node3/node3\_mock) & Codex / Antigravity & Tra cứu API thư viện 256dpi/MQTT, ArduinoJson v7 và giải thích cảnh báo biên dịch & Thiết kế logic kết nối lại, LWT gateway, phân tích khung JSON/command, cấu hình mạng, nạp ESP32 qua COM8 và kiểm thử MQTT/API \\ \hline
+Chẩn đoán TCP/WFP Docker Desktop & Codex & Giải thích mã lỗi -3 và cú pháp truy vấn sự kiện WFP 5157 & Thu thập dữ liệu pktmon/WFP, xác định rule chặn trên máy, chuyển profile mạng thử nghiệm và xác minh kết nối MQTT \\ \hline
 \end{tabularx}
-\end{table}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ mạng và Gateway}
+\label{tab:tv2_ai_usage}
+\end{table}}
 
 \end{document}

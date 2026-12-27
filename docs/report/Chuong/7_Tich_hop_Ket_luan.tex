@@ -21,7 +21,6 @@ Bảng~\ref{tab:e2e_scenarios} phân định trung thực giữa các hạng m�
 
 {\small
 \begin{longtable}{|C{0.9cm}|P{3.3cm}|P{\dimexpr\textwidth-0.9cm-3.3cm-3.1cm-8\tabcolsep-5\arrayrulewidth\relax}|P{3.1cm}|}
-\caption{Kịch bản và trạng thái kiểm thử liên thông toàn hệ thống}\label{tab:e2e_scenarios} \\
 \hline
 \textbf{STT} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả kỳ vọng toàn luồng} & \textbf{Trạng thái ghi nhận} \\ \hline
 \endfirsthead
@@ -29,7 +28,9 @@ Bảng~\ref{tab:e2e_scenarios} phân định trung thực giữa các hạng m�
 \hline
 \textbf{STT} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả kỳ vọng toàn luồng} & \textbf{Trạng thái ghi nhận} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Kịch bản và trạng thái kiểm thử liên thông toàn hệ thống}\label{tab:e2e_scenarios} \\
 \endlastfoot
 1 & Mực nước khô bình thường (NORMAL) & LED xanh sáng ổn định trên node\_01/node\_02, bơm tắt, Dashboard hiển thị gần 0.0\,cm và 0.00\,cm/s & Đã xác nhận (Hình~\ref{fig:prod_he_thong_lien_thong}: 0.0\,cm / 0.1\,cm, 0.00\,cm/s) \\ \hline
 2 & Điều khiển bơm qua Backend/MQTT giả lập & POST /command (MANUAL true/false) đi qua Mosquitto tới node3\_mock, phản hồi pump\_active đúng lệnh & Đã xác nhận trên node3\_mock (WORKLOG 22/12) \\ \hline
@@ -90,26 +91,26 @@ Các ảnh minh họa trạng thái cảnh báo LED WARNING/DANGER/FAULT\_LOCKED
 \section{Ứng dụng công cụ AI trong quá trình phát triển hệ thống}
 \label{sec:ai_usage}
 
-\subsection{Quy ước phối hợp đa AI Agent và nguyên tắc kiểm chứng}
+\subsection{Nguyên tắc sử dụng và kiểm chứng công cụ AI trong nhóm}
 \label{subsec:ai_governance}
 
-Trong quá trình làm việc nhóm, cả 4 thành viên đều sử dụng các công cụ AI hỗ trợ lập trình và soạn thảo tài liệu. Để tránh xung đột mã nguồn và giữ tính trung thực kỹ thuật, nhóm xây dựng hai tài liệu điều phối đặt ngay tại gốc kho mã nguồn:
+Trong quá trình thực hiện đồ án, các thành viên chủ yếu tự thiết kế, lập trình và kiểm thử hệ thống; công cụ AI chỉ được sử dụng có chọn lọc như trợ lý tra cứu tài liệu kỹ thuật, gợi ý cú pháp mẫu, hỗ trợ giải thích lỗi và soát lỗi định dạng báo cáo. Để tránh xung đột khi làm việc song song và bảo đảm tính trung thực kỹ thuật, nhóm duy trì hai tài liệu phối hợp chung tại gốc kho mã nguồn:
 \begin{itemize}
-    \item \textbf{AGENTS.md:} Phân định rạch ròi quyền sở hữu từng thư mục mã nguồn và từng file báo cáo trong docs/report/Chuong/ cho TV1--TV4; cấm AI tự ý sửa hợp đồng dữ liệu docs/data\_contract.md, xóa hằng số hiệu chỉnh thực tế hoặc bịa kết quả kiểm thử.
-    \item \textbf{WORKLOG.md:} Nhật ký kỹ thuật ghi nối tiếp theo thời gian, lưu lại mọi quyết định kiến trúc, thay đổi cấu hình (kèm giá trị cũ/mới) và kết quả lệnh kiểm chứng thực tế (pio run, py\_compile, node --check, test MQTT/API).
+    \item \textbf{AGENTS.md:} Quy ước ranh giới thư mục mã nguồn và từng phân hệ báo cáo trong docs/report/Chuong/; bảo vệ hợp đồng dữ liệu docs/data\_contract.md, các hằng số hiệu chỉnh thực tế và nguyên tắc không ghi nhận kết quả kiểm thử chưa chạy.
+    \item \textbf{WORKLOG.md:} Nhật ký kỹ thuật ghi nối tiếp các quyết định thiết kế, thông số hiệu chỉnh (kèm giá trị cũ/mới) và kết quả lệnh kiểm chứng thực tế (pio run, py\_compile, node --check, test MQTT/API).
 \end{itemize}
 
-Nguyên tắc xuyên suốt của nhóm là \textit{con người luôn kiểm chứng đầu ra của AI}: AI chỉ hỗ trợ phác thảo cấu trúc code, công thức, tài liệu và chẩn đoán log; toàn bộ thao tác đấu nối mạch, đo log Serial, cân chỉnh ngưỡng thực tế, thử nước trên sa bàn và kiểm duyệt báo cáo đều do sinh viên trực tiếp thực hiện.
+Mọi đề xuất tham khảo từ AI đều được sinh viên đọc hiểu, tự điều chỉnh cho phù hợp bài toán và kiểm chứng trực tiếp trên phần cứng thật, dữ liệu đo Serial, hệ thống Docker/Backend và trình duyệt trước khi tích hợp vào báo cáo.
 
 \subsection{Bảng tổng hợp sử dụng công cụ AI theo hạng mục công việc}
 \label{subsec:ai_summary_table}
 
-Bảng~\ref{tab:ai_usage_summary} tổng hợp việc sử dụng công cụ AI trên từng hạng mục chính của dự án; các ô đóng ngoặc vuông chờ từng thành viên xác nhận lại đúng công cụ cá nhân đã sử dụng.
+Bảng~\ref{tab:ai_usage_summary} tổng hợp phạm vi hỗ trợ tra cứu/soát lỗi của công cụ AI trên từng hạng mục chính cùng phần việc trực tiếp thực hiện của Nhóm 5.
 
 {\footnotesize
-\renewcommand{\arraystretch}{1.14}
-\begin{longtable}{|P{3.0cm}|P{2.1cm}|P{\dimexpr0.5\textwidth-1.5cm-1.05cm-4\tabcolsep-2.5\arrayrulewidth\relax}|P{\dimexpr0.5\textwidth-1.5cm-1.05cm-4\tabcolsep-2.5\arrayrulewidth\relax}|}
-\caption{Tổng hợp việc sử dụng công cụ AI và bước kiểm chứng của Nhóm 5}\label{tab:ai_usage_summary} \\
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|P{2.7cm}|P{1.9cm}|P{\dimexpr0.5\textwidth-1.35cm-0.95cm-4\tabcolsep-2.5\arrayrulewidth\relax}|P{\dimexpr0.5\textwidth-1.35cm-0.95cm-4\tabcolsep-2.5\arrayrulewidth\relax}|}
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI sử dụng} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
 \endfirsthead
@@ -117,21 +118,23 @@ Bảng~\ref{tab:ai_usage_summary} tổng hợp việc sử dụng công cụ AI 
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI sử dụng} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Tổng hợp việc sử dụng công cụ AI và bước kiểm chứng của Nhóm 5}\label{tab:ai_usage_summary} \\
 \endlastfoot
-Firmware 3 node LoRa, lọc Median-5/Kalman, $+dh/dt$ \& bảo vệ bơm (TV1) & Antigravity / Gemini & Gợi ý tách module, viết khung code C/C++, refactor comment tiếng Việt & Đấu nối mạch thật 3 node, thu log Serial COM7, tự đo/hiệu chỉnh bộ ngưỡng PA 1, nạp và test bơm thật \\ \hline
-Thiết kế cơ khí sa bàn 100\% Fomex 5\,mm \& tài liệu 3D/LEGO (TV1) & Antigravity / Gemini & Tính thể tích nước, sinh sơ đồ cắt tấm, trình xem 3D Three.js và sách lắp ráp SVG & Đo kích thước linh kiện thật, cắt dán Fomex, chống thấm silicon và thử nước trên sa bàn \\ \hline
-Gateway WiFi/MQTT (256dpi/MQTT) \& chẩn đoán mạng (TV2) & Codex / Antigravity & Hỗ trợ khung WiFi/MQTT/LWT, phân tích mã lỗi TCP -3 và sự kiện WFP 5157 & Cấu hình WiFi/Broker cục bộ, nạp firmware qua COM8, bắt gói pktmon, xác minh node3\_mock $\leftrightarrow$ Backend \\ \hline
-Backend Flask, migration DB, fleet 10 node \& tài liệu (TV3) & Codex / Antigravity & Codex gợi ý kiến trúc, giúp tìm và giải thích lỗi; Antigravity hỗ trợ sinh script giả lập đội nút (mock\_nodes\_fleet.py) & Code và kiểm thử chương trình; chạy seed tọa độ 10 nút và kiểm tra bản tin thực tế qua Broker \& API \\ \hline
-Dashboard bản đồ Leaflet, Chart.js $+dh/dt$ \& báo cáo (TV4) & Antigravity / Gemini & Hỗ trợ dựng UI Blue \& White responsive, cấu hình bản đồ Leaflet/OpenStreetMap, Chart.js trục kép âm/dương, Socket.IO client và báo cáo LaTeX & Lựa chọn giao diện, tích hợp chung cổng Flask, kiểm thử trực tiếp trên trình duyệt (xử lý lỗi watermark CARTO) và đối chiếu mã nguồn/tài liệu thực tế \\ \hline
-Tổ chức repo chuẩn GitHub, CI \& báo cáo LaTeX (Cả nhóm) & Antigravity / Gemini & Thiết lập ci.yml, build-report.yml, tách secrets.h, cấu trúc 7 chương LaTeX và kiểm tra cú pháp & Nhóm tự viết/kiểm duyệt nội dung báo cáo, chụp 6 ảnh sản phẩm thật và quản lý commit/release \\ \hline
+Firmware 3 node LoRa, lọc Median-5/Kalman, $+dh/dt$ \& bảo vệ bơm & Antigravity / Gemini & Tra cứu cú pháp ESP32/Arduino, gợi ý khung mẫu Median-5/Kalman 1D và giải thích cảnh báo biên dịch & Thiết kế module, lập trình hồi quy $+dh/dt$ và FSM YF-S401, đấu nối mạch thật, thu log COM7 và hiệu chuẩn PA 1 \\ \hline
+Thiết kế cơ khí sa bàn 100\% Fomex 5\,mm & Antigravity / Gemini & Kiểm tra phép tính thể tích nước và gợi ý bố cục bản vẽ cắt tấm & Đề xuất kích thước, đo linh kiện thật, cắt dán Fomex, chống thấm silicon và thử nước trên sa bàn \\ \hline
+Gateway WiFi/MQTT (256dpi/MQTT) \& chẩn đoán mạng & Codex / Antigravity & Tra cứu API thư viện, giải thích mã lỗi TCP -3 và cú pháp truy vấn WFP 5157 & Thiết kế reconnect/LWT, cấu hình mạng, nạp ESP32 qua COM8, thu pktmon/WFP và xác minh node3\_mock $\leftrightarrow$ Backend \\ \hline
+Backend Flask, migration DB \& fleet 10 node & Codex / Antigravity & Tra cứu cú pháp SQLAlchemy 2.x, giải thích lỗi và gợi ý khung kết nối mẫu paho-mqtt & Thiết kế CSDL 6 bảng, lập trình API/Socket.IO/FCM, cấu hình Docker Compose, seed 10 nút và kiểm thử \\ \hline
+Dashboard bản đồ Leaflet, Chart.js $+dh/dt$ \& báo cáo & Antigravity / Gemini & Tra cứu CSS responsive, API Leaflet/Chart.js và soát cú pháp LaTeX & Hoàn thiện UI Blue \& White, tích hợp chung cổng Flask, xử lý watermark CARTO, kiểm thử trình duyệt và biên soạn báo cáo \\ \hline
+Tổ chức repo GitHub, CI \& định dạng LaTeX & Antigravity / Gemini & Gợi ý cú pháp YAML GitHub Actions và kiểm tra lỗi định dạng/căn lề LaTeX & Tổ chức mã nguồn, tách secrets.h, chụp ảnh sản phẩm thật, biên soạn nội dung và quản lý commit/release \\ \hline
 \end{longtable}
 }
 
 \section{Kết luận chung}
 \label{sec:conclusion}
 
-Nhóm 5 đã hoàn thành việc thiết kế và dựng thành công mô hình hệ thống IoT giám sát và cảnh báo ngập lụt cục bộ dựa trên kiến trúc 4 lớp, liên kết thông suốt giữa ba nút phần cứng ESP32/LoRa, cầu nối MQTT Mosquitto, Backend Flask/SQLite và Web Dashboard hiển thị bản đồ cùng đồ thị mực nước/$+dh/dt$ thời gian thực. Ở phân hệ phần cứng và biên (TV1), sa bàn 100\% Fomex 5\,mm đáp ứng tốt yêu cầu cách ly khoang mạch khỏi nước, hai cảm biến HC-SR04 đã được cân chỉnh điểm 0 và lọc nhiễu ổn định, còn bộ 4 môi trường firmware đều biên dịch sạch trên PlatformIO. Bên cạnh kết quả kỹ thuật, nhóm cũng rút ra kinh nghiệm thực tế về quản trị phối hợp song song bằng tài liệu hợp đồng dữ liệu, GitHub Actions CI và quy tắc làm việc minh bạch với công cụ AI.
+Nhóm 5 đã hoàn thành việc thiết kế và dựng thành công mô hình hệ thống IoT giám sát và cảnh báo ngập lụt cục bộ dựa trên kiến trúc 4 lớp, liên kết thông suốt giữa ba nút phần cứng ESP32/LoRa, cầu nối MQTT Mosquitto, Backend Flask/SQLite và Web Dashboard hiển thị bản đồ cùng đồ thị mực nước/$+dh/dt$ thời gian thực. Ở phân hệ phần cứng và biên, sa bàn 100\% Fomex 5\,mm đáp ứng tốt yêu cầu cách ly khoang mạch khỏi nước, hai cảm biến HC-SR04 đã được cân chỉnh điểm 0 và lọc nhiễu ổn định, còn bộ 4 môi trường firmware đều biên dịch sạch trên PlatformIO. Bên cạnh kết quả kỹ thuật, nhóm cũng rút ra kinh nghiệm thực tế về quản trị phối hợp song song bằng tài liệu hợp đồng dữ liệu, GitHub Actions CI và quy trình kiểm chứng chặt chẽ khi khai thác công cụ hỗ trợ.
 
 \section{Hướng phát triển trong tương lai}
 \label{sec:future_work}

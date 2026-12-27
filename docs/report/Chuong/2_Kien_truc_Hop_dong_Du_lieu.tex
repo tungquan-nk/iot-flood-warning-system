@@ -52,10 +52,10 @@ Hệ thống được tổ chức thành bốn lớp tách biệt nhằm đảm 
 
     % Khung tầng
     \begin{scope}[on background layer]
-        \node[draw=blue!35, rounded corners=5pt, dashed, inner sep=8pt, fit=(n1)(n2), label={[font=\small\bfseries, text=blue!60!black, yshift=2pt]above:Lớp Thiết bị (TV1)}] {};
-        \node[draw=teal!40, rounded corners=5pt, dashed, inner sep=8pt, fit=(gw)(fleet)(broker), label={[font=\small\bfseries, text=teal!60!black, yshift=2pt]above:Lớp Mạng \& Gateway (TV2)}] {};
-        \node[draw=orange!45, rounded corners=5pt, dashed, inner sep=8pt, fit=(flask)(db), label={[font=\small\bfseries, text=orange!65!black, yshift=2pt]above:Lớp Xử lý \& Lưu trữ (TV3)}] {};
-        \node[draw=green!45, rounded corners=5pt, dashed, inner sep=8pt, fit=(ui)(fcm), label={[font=\small\bfseries, text=green!55!black, yshift=2pt]above:Lớp Ứng dụng (TV4)}] {};
+        \node[draw=blue!35, rounded corners=5pt, dashed, inner sep=8pt, fit=(n1)(n2), label={[font=\small\bfseries, text=blue!60!black, yshift=2pt]above:Lớp Thiết bị}] {};
+        \node[draw=teal!40, rounded corners=5pt, dashed, inner sep=8pt, fit=(gw)(fleet)(broker), label={[font=\small\bfseries, text=teal!60!black, yshift=2pt]above:Lớp Mạng \& Gateway}] {};
+        \node[draw=orange!45, rounded corners=5pt, dashed, inner sep=8pt, fit=(flask)(db), label={[font=\small\bfseries, text=orange!65!black, yshift=2pt]above:Lớp Xử lý \& Lưu trữ}] {};
+        \node[draw=green!45, rounded corners=5pt, dashed, inner sep=8pt, fit=(ui)(fcm), label={[font=\small\bfseries, text=green!55!black, yshift=2pt]above:Lớp Ứng dụng}] {};
     \end{scope}
 
     % Kết nối
@@ -77,7 +77,6 @@ Vai trò của từng nút vật lý và nhóm nút giả lập trong toàn hệ
 
 {\small
 \begin{longtable}{|P{2.8cm}|P{3.0cm}|P{\dimexpr\textwidth-2.8cm-3.0cm-2.8cm-8\tabcolsep-5\arrayrulewidth\relax}|P{2.8cm}|}
-\caption{Vai trò các nút vật lý và đội nút giả lập trong hệ thống}\label{tab:node_roles} \\
 \hline
 \textbf{Định danh nút} & \textbf{Loại / Env} & \textbf{Thành phần \& vai trò chính} & \textbf{Kênh truyền} \\ \hline
 \endfirsthead
@@ -85,7 +84,9 @@ Vai trò của từng nút vật lý và nhóm nút giả lập trong toàn hệ
 \hline
 \textbf{Định danh nút} & \textbf{Loại / Env} & \textbf{Thành phần \& vai trò chính} & \textbf{Kênh truyền} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Vai trò các nút vật lý và đội nút giả lập trong hệ thống}\label{tab:node_roles} \\
 \endlastfoot
 node\_01 & Vật lý (node1) & Hầm chui: HC-SR04, YF-S401 (đầu ra bơm), Relay 5\,V/Bơm, 3 LED đơn, LoRa E32 & LoRa $\leftrightarrow$ gateway\_01 \\ \hline
 node\_02 & Vật lý (node2) & Đường trên: HC-SR04, 3 LED đơn, LoRa E32 (pump\_active=false) & LoRa $\leftrightarrow$ gateway\_01 \\ \hline
@@ -115,8 +116,6 @@ Ba module LoRa E32-433T20D đều kéo chân M0 và M1 xuống mức LOW để h
 
 \begin{table}[htbp]
 \centering
-\caption{Đặc tả khung bản tin LoRa E32 (Transparent Mode, checksum XOR)}
-\label{tab:lora_frames}
 \small
 \begin{tabularx}{\textwidth}{|P{3.0cm}|L|P{4.2cm}|}
 \hline
@@ -124,6 +123,8 @@ Ba module LoRa E32-433T20D đều kéo chân M0 và M1 xuống mức LOW để h
 Telemetry (node\_01/02 $\rightarrow$ gateway\_01) & \$T,<node\_id>,<water\_level\_cm>,<level\_rate\_cm\_s>,<pump\_0\_1>,<alert\_0\_1\_2>*<XX> & node\_01: 2500\,ms + jitter(0..150\,ms); node\_02: 2800\,ms + jitter(0..250\,ms) \\ \hline
 Command (gateway\_01 $\rightarrow$ node\_01) & \$C,<node\_id>,<A|M>,<0|1>*<XX> & Gửi theo sự kiện khi Backend publish lệnh MQTT \\ \hline
 \end{tabularx}
+\caption{Đặc tả khung bản tin LoRa E32 (Transparent Mode, checksum XOR)}
+\label{tab:lora_frames}
 \end{table}
 
 \subsection{Giao tiếp Gateway (ESP32) -- MQTT Broker -- Backend}
@@ -133,7 +134,6 @@ Theo đặc tả MQTT v3.1.1 \cite{oasis_mqtt}, bản tin Telemetry dùng QoS 0 
 
 {\small
 \begin{longtable}{|P{2.5cm}|P{\dimexpr\textwidth-2.5cm-2.1cm-4.2cm-8\tabcolsep-5\arrayrulewidth\relax}|P{2.1cm}|P{4.2cm}|}
-\caption{Đặc tả các MQTT Topic giữa Gateway/Fleet và Backend}\label{tab:mqtt_topics} \\
 \hline
 \textbf{Luồng dữ liệu} & \textbf{MQTT Topic} & \textbf{QoS / Retain} & \textbf{Trường dữ liệu chính} \\ \hline
 \endfirsthead
@@ -141,7 +141,9 @@ Theo đặc tả MQTT v3.1.1 \cite{oasis_mqtt}, bản tin Telemetry dùng QoS 0 
 \hline
 \textbf{Luồng dữ liệu} & \textbf{MQTT Topic} & \textbf{QoS / Retain} & \textbf{Trường dữ liệu chính} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Đặc tả các MQTT Topic giữa Gateway/Fleet và Backend}\label{tab:mqtt_topics} \\
 \endlastfoot
 Telemetry & flood\_system/\allowbreak nodes/\allowbreak \{node\_id\}/\allowbreak telemetry & QoS 0 / False & node\_id, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level \\ \hline
 Node Status (LWT) & flood\_system/\allowbreak nodes/\allowbreak \{node\_id\}/\allowbreak status & QoS 1 / True & status (online / offline) \\ \hline
@@ -184,7 +186,6 @@ Bảng~\ref{tab:shared_tools} liệt kê các nền tảng, thư viện và quy 
 
 {\small
 \begin{longtable}{|P{3.3cm}|P{4.4cm}|P{\dimexpr\textwidth-3.3cm-4.4cm-6\tabcolsep-4\arrayrulewidth\relax}|}
-\caption{Danh mục công nghệ và công cụ dùng chung của toàn hệ thống}\label{tab:shared_tools} \\
 \hline
 \textbf{Thành phần} & \textbf{Công nghệ / Công cụ} & \textbf{Vai trò trong dự án} \\ \hline
 \endfirsthead
@@ -192,7 +193,9 @@ Bảng~\ref{tab:shared_tools} liệt kê các nền tảng, thư viện và quy 
 \hline
 \textbf{Thành phần} & \textbf{Công nghệ / Công cụ} & \textbf{Vai trò trong dự án} \\ \hline
 \endhead
+\multicolumn{3}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Danh mục công nghệ và công cụ dùng chung của toàn hệ thống}\label{tab:shared_tools} \\
 \endlastfoot
 IDE \& Build Firmware & PlatformIO (espressif32 / Arduino) & Biên dịch 4 env (node1, node2, node3, node3\_mock) \\ \hline
 Thư viện Firmware Gateway & ArduinoJson v7.2.0, 256dpi/MQTT 2.5.2 & Parse/serialize JSON và hỗ trợ MQTT QoS 1 \\ \hline

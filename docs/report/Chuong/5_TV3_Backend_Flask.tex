@@ -10,7 +10,7 @@
 \section{Phạm vi công việc và đóng góp cá nhân}
 \label{sec:tv3_contribution}
 
-Trong đồ án này, Thành viên 3 (TV3) phụ trách toàn bộ tầng máy chủ trung tâm (Backend), hạ tầng môi giới bản tin MQTT (Broker), thiết kế cơ sở dữ liệu và đóng gói triển khai bằng Docker Compose:
+Trong đồ án này, thành viên phụ trách phân hệ máy chủ đảm nhiệm toàn bộ tầng Backend, hạ tầng môi giới bản tin MQTT (Broker), thiết kế cơ sở dữ liệu và đóng gói triển khai bằng Docker Compose:
 \begin{itemize}
     \item Xây dựng Backend theo mẫu Application Factory với Flask 3.0.3 (chia 3 Blueprint: auth\_api, nodes\_api, alerts\_api), kết nối MQTT Broker Eclipse Mosquitto 2.0 chạy nền qua paho-mqtt và phục vụ giao tiếp thời gian thực bằng Flask-SocketIO.
     \item Thiết kế lược đồ cơ sở dữ liệu SQLite gồm 6 bảng (users, nodes, node\_subscriptions, telemetry\_logs, alert\_logs, fcm\_tokens), bổ sung chỉ mục tổng hợp tối ưu truy vấn chuỗi thời gian và cơ chế tự động nâng cấp lược đồ (\_migrate\_schema()) khi đổi tên cột từ phiên bản cũ.
@@ -40,8 +40,8 @@ Mã nguồn đặt trong thư mục backend/app/ theo kiến trúc monolith phâ
 Bảng~\ref{tab:tv3_libraries} liệt kê các thư viện Python chính được khóa phiên bản trong backend/requirements.txt để đảm bảo tính ổn định giữa môi trường phát triển cục bộ và Docker container.
 
 {\small
+\renewcommand{\arraystretch}{1.12}
 \begin{longtable}{|P{3.8cm}|P{2.0cm}|P{\dimexpr\textwidth-3.8cm-2.0cm-6\tabcolsep-4\arrayrulewidth\relax}|}
-\caption{Danh sách thư viện và phiên bản sử dụng trong Backend}\label{tab:tv3_libraries} \\
 \hline
 \textbf{Thư viện} & \textbf{Phiên bản} & \textbf{Vai trò trong hệ thống} \\ \hline
 \endfirsthead
@@ -49,7 +49,9 @@ Bảng~\ref{tab:tv3_libraries} liệt kê các thư viện Python chính đượ
 \hline
 \textbf{Thư viện} & \textbf{Phiên bản} & \textbf{Vai trò trong hệ thống} \\ \hline
 \endhead
+\multicolumn{3}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Danh sách thư viện và phiên bản sử dụng trong Backend}\label{tab:tv3_libraries} \\
 \endlastfoot
 Flask & 3.0.3 & Web framework chính xây dựng RESTful API theo Blueprint và phục vụ template Dashboard \\ \hline
 Flask-SQLAlchemy & 3.1.1 & ORM ánh xạ mô hình dữ liệu sang SQLite (hỗ trợ đổi sang PostgreSQL qua DATABASE\_URL) \\ \hline
@@ -81,7 +83,6 @@ Cơ sở dữ liệu SQLite (mặc định tại backend/instance/flood\_system.
 
 {\small
 \begin{longtable}{|P{3.0cm}|P{\dimexpr\textwidth-3.0cm-4.2cm-6\tabcolsep-4\arrayrulewidth\relax}|P{4.2cm}|}
-\caption{Cấu trúc 6 bảng cơ sở dữ liệu SQLite trong backend/schema.sql}\label{tab:tv3_db_tables} \\
 \hline
 \textbf{Tên bảng} & \textbf{Các cột chính} & \textbf{Mục đích lưu trữ} \\ \hline
 \endfirsthead
@@ -89,7 +90,9 @@ Cơ sở dữ liệu SQLite (mặc định tại backend/instance/flood\_system.
 \hline
 \textbf{Tên bảng} & \textbf{Các cột chính} & \textbf{Mục đích lưu trữ} \\ \hline
 \endhead
+\multicolumn{3}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Cấu trúc 6 bảng cơ sở dữ liệu SQLite trong backend/schema.sql}\label{tab:tv3_db_tables} \\
 \endlastfoot
 users & id (PK), username (UK), email (UK), password\_hash, full\_name, created\_at & Quản lý tài khoản người dùng (mật khẩu lưu dạng băm) \\ \hline
 nodes & node\_id (PK), name, location\_desc, latitude, longitude, is\_virtual, status, mode, water\_level\_cm, level\_rate\_cm\_s, pump\_active, alert\_level, last\_seen & Ảnh chụp trạng thái hiện tại của nút vật lý và nút giả lập \\ \hline
@@ -123,7 +126,7 @@ Trong hàm process\_telemetry() (app/services/telemetry\_service.py), luồng x�
 \subsection{Đồng bộ node\_02 thật và đội node giả lập (mock\_nodes\_fleet.py)}
 \label{subsec:tv3_fleet}
 
-Trong giai đoạn đầu, hệ thống chỉ giả định node\_01 là phần cứng thật nên đặt node\_02 và node\_03 là node ảo, đồng thời tự động nhân bản telemetry từ node\_01 sang mọi node có is\_virtual=true kèm sai lệch ngẫu nhiên. Sau khi TV1 hoàn thiện phần cứng node\_02 (ESP32, HC-SR04 và LoRa E32), hàm \_seed\_initial\_nodes() trong app/\_\_init\_\_.py đã được cập nhật để luôn đồng bộ node\_02 về is\_virtual=False cùng đúng mô tả vị trí vật lý.
+Trong giai đoạn đầu, hệ thống chỉ giả định node\_01 là phần cứng thật nên đặt node\_02 và node\_03 là node ảo, đồng thời tự động nhân bản telemetry từ node\_01 sang mọi node có is\_virtual=true kèm sai lệch ngẫu nhiên. Sau khi nhóm hoàn thiện phần cứng node\_02 (ESP32, HC-SR04 và LoRa E32), hàm \_seed\_initial\_nodes() trong app/\_\_init\_\_.py đã được cập nhật để luôn đồng bộ node\_02 về is\_virtual=False cùng đúng mô tả vị trí vật lý.
 
 Để phục vụ kịch bản demo tối thiểu 10 trạm trên bản đồ Hà Nội mà các trạm giả lập không bị ghi đè số liệu bởi node\_01, backend bổ sung biến cấu hình MIRROR\_TELEMETRY\_TO\_VIRTUAL\_NODES với giá trị mặc định false (app/config.py). Khi cờ này tắt, mỗi trạm trong đội node\_03..node\_10 do script backend/scripts/mock\_nodes\_fleet.py sinh ra tự giữ một kết nối MQTT độc lập, tự gửi LWT online/offline, lắng nghe lệnh điều khiển riêng trên topic /command và tính toán level\_rate\_cm\_s có dấu nhất quán với firmware thật.
 
@@ -140,8 +143,9 @@ Trong giai đoạn đầu, hệ thống chỉ giả định node\_01 là phần 
 Toàn bộ API được tổ chức thành 3 Blueprint: auth\_bp (/api/auth), nodes\_bp (/api) và alerts\_bp (/api). Riêng endpoint GET /api/alerts đã được tối ưu bằng biểu thức SQLAlchemy false() khi người dùng đã đăng nhập bật lọc only\_subscribed=true nhưng chưa theo dõi nút nào, tránh lỗi tương thích truy vấn trên SQLAlchemy 2.x. Bảng~\ref{tab:tv3_rest_endpoints} tổng hợp toàn bộ 12 nhóm REST API đang vận hành.
 
 {\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.02}
 \begin{longtable}{|P{2.2cm}|P{4.2cm}|P{2.4cm}|P{\dimexpr\textwidth-2.2cm-4.2cm-2.4cm-8\tabcolsep-5\arrayrulewidth\relax}|}
-\caption{Danh sách REST API đang triển khai trong Backend Flask}\label{tab:tv3_rest_endpoints} \\
 \hline
 \textbf{Method} & \textbf{Endpoint} & \textbf{Auth} & \textbf{Mục đích theo data\_contract.md} \\ \hline
 \endfirsthead
@@ -149,7 +153,9 @@ Toàn bộ API được tổ chức thành 3 Blueprint: auth\_bp (/api/auth), no
 \hline
 \textbf{Method} & \textbf{Endpoint} & \textbf{Auth} & \textbf{Mục đích theo data\_contract.md} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Danh sách REST API đang triển khai trong Backend Flask}\label{tab:tv3_rest_endpoints} \\
 \endlastfoot
 GET & /api/health & Không & Trả trạng thái Backend và mqtt\_connected \\ \hline
 GET & /api/nodes & Bearer tùy chọn & Danh sách nút cho bản đồ (kèm is\_subscribed) \\ \hline
@@ -185,7 +191,7 @@ Phân hệ backend được kiểm chứng tự động qua bộ smoke test tron
     \item \textbf{test\_process\_telemetry\_rounding\_and\_alert:} Đẩy mẫu dữ liệu có water\_level\_cm=7.56, level\_rate\_cm\_s=0.236, pump\_active=True, alert\_level=DANGER; kiểm tra DB lưu đúng 7.6\,cm (1 chữ số thập phân), 0.24\,cm/s (2 chữ số thập phân), sinh 1 bản ghi TelemetryLog và tạo AlertLog loại LEVEL\_DANGER chứa chuỗi ``7.6 cm''.
 \end{itemize}
 
-Ngoài kiểm thử đơn vị, backend đã được kiểm chứng tích hợp cùng Docker Compose (GET / trả 200 OK, GET /api/health trả mqtt\_connected=true), kiểm thử migration SQLite (bảo toàn nguyên vẹn dữ liệu khi đổi tên cột sang level\_rate\_cm\_s trên cả nodes và telemetry\_logs), và chạy kiểm thử đội nút giả lập bằng lệnh python scripts/mock\_nodes\_fleet.py --seed-api http://localhost:5000 để xác nhận đủ 10 nút hoạt động độc lập trên bản đồ Dashboard.
+Ngoài kiểm thử đơn vị, backend đã được kiểm chứng tích hợp cùng Docker Compose (GET / trả 200 OK, GET /api/health trả mqtt\_connected=true), kiểm thử migration SQLite (bảo toàn nguyên vẹn dữ liệu khi đổi tên cột sang level\_rate\_cm\_s trên cả nodes và telemetry\_logs), và chạy kiểm thử đội nút giả lập bằng lệnh python scripts/mock\_nodes\_fleet.py -{}-seed-api http://localhost:5000 để xác nhận đủ 10 nút hoạt động độc lập trên bản đồ Dashboard.
 
 % Có thể bổ sung ảnh chụp màn hình Postman/curl, Docker Desktop và bảng SQLite vào Hinhve/ rồi bỏ comment:
 %\begin{figure}[H]
@@ -195,22 +201,26 @@ Ngoài kiểm thử đơn vị, backend đã được kiểm chứng tích hợp
 %    \label{fig:tv3_api_test}
 %\end{figure}
 
+\newpage
 \section{Ứng dụng công cụ AI trong phân hệ}
 \label{sec:tv3_ai}
 
 Bảng~\ref{tab:tv3_ai_usage} tóm tắt phạm vi hỗ trợ của công cụ AI trong quá trình xây dựng phân hệ Backend, cơ sở dữ liệu và script mô phỏng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
 
-\begin{table}[htbp]
+{\setlength{\intextsep}{2pt}
+\begin{table}[H]
 \centering
-\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV3}
-\label{tab:tv3_ai_usage}
-\small
-\begin{tabularx}{\textwidth}{|P{3.0cm}|P{2.2cm}|L|L|}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{|P{2.3cm}|P{1.85cm}|L|L|}
 \hline
-\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV3 tự thực hiện \& kiểm chứng} \\ \hline
-Backend Flask, migration DB \& tài liệu kiến trúc & Codex & Gợi ý kiến trúc, giúp tìm và giải thích lỗi & Code và kiểm thử chương trình \\ \hline
-Script giả lập đội nút (mock\_nodes\_fleet.py) & Antigravity & Hỗ trợ sinh script mô phỏng các trạm MQTT độc lập kèm LWT và xử lý lệnh điều khiển & Chạy seed tọa độ 10 nút và kiểm tra bản tin thực tế qua Broker \& API \\ \hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
+Backend Flask, migration DB \& tài liệu & Codex & Tra cứu cú pháp SQLAlchemy 2.x, giải thích lỗi và gợi ý rà soát trường dữ liệu & Thiết kế CSDL 6 bảng, lập trình API/Socket.IO/FCM, cấu hình Docker Compose, viết và chạy kiểm thử \\ \hline
+Script giả lập đội nút (mock\_nodes\_fleet.py) & Antigravity & Gợi ý khung kết nối mẫu paho-mqtt cho nhiều client song song & Thiết kế kịch bản dữ liệu $+dh/dt$, cấu hình tọa độ 10 nút Hà Nội, chạy seed và kiểm chứng bản tin qua Broker/API \\ \hline
 \end{tabularx}
-\end{table}
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ Backend và CSDL}
+\label{tab:tv3_ai_usage}
+\end{table}}
 
 \end{document}

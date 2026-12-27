@@ -9,7 +9,7 @@
 \section{Phạm vi công việc và đóng góp cá nhân}
 \label{sec:tv1_contribution}
 
-Trong đồ án này, Thành viên 1 (TV1) chịu trách nhiệm toàn bộ lớp phần cứng hiện trường, mô hình sa bàn thực nghiệm và firmware biên của hai nút đo:
+Trong đồ án này, thành viên phụ trách phân hệ phần cứng và biên chịu trách nhiệm toàn bộ lớp phần cứng hiện trường, mô hình sa bàn thực nghiệm và firmware biên của hai nút đo:
 \begin{itemize}
     \item Thiết kế sơ đồ mạch nguyên lý và lắp ráp hoàn thiện hai nút vật lý node\_01 (hầm chui) và node\_02 (đường trên) cùng cặp module LoRa E32-433T20D.
     \item Thiết kế cơ khí và thi công sa bàn 100\% Fomex 5\,mm (Phương án A1), kèm tài liệu đặc tả bảng cắt, trình xem 3D tương tác (docs/sa-ban-3d-viewer.html) và sách hướng dẫn lắp ráp 12 bước (docs/sa-ban-lego-manual.html).
@@ -86,7 +86,6 @@ Bảng~\ref{tab:tv1_pinout} tổng hợp ánh xạ chân GPIO thực tế đã �
 
 {\small
 \begin{longtable}{|P{3.3cm}|P{2.8cm}|P{2.4cm}|P{\dimexpr\textwidth-3.3cm-2.8cm-2.4cm-8\tabcolsep-5\arrayrulewidth\relax}|}
-\caption{Bảng phân chân GPIO thực tế trên node\_01 và node\_02}\label{tab:tv1_pinout} \\
 \hline
 \textbf{Chức năng / Linh kiện} & \textbf{GPIO ESP32} & \textbf{Áp dụng} & \textbf{Lưu ý kỹ thuật} \\ \hline
 \endfirsthead
@@ -94,7 +93,9 @@ Bảng~\ref{tab:tv1_pinout} tổng hợp ánh xạ chân GPIO thực tế đã �
 \hline
 \textbf{Chức năng / Linh kiện} & \textbf{GPIO ESP32} & \textbf{Áp dụng} & \textbf{Lưu ý kỹ thuật} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Bảng phân chân GPIO thực tế trên node\_01 và node\_02}\label{tab:tv1_pinout} \\
 \endlastfoot
 HC-SR04 TRIG / ECHO & GPIO32 / GPIO34 & node1, node2 & GPIO34 input-only; gắn cầu phân áp 1\,k$\Omega$/2\,k$\Omega$ (5\,V $\rightarrow$ 3.3\,V) \\ \hline
 YF-S401 Signal & GPIO26 & node1 & Ngắt ngoài RISING, INPUT\_PULLUP; gắn đầu ra máy bơm \\ \hline
@@ -122,7 +123,7 @@ Hình~\ref{fig:tv1_mach_va_bom} thể hiện cụm mạch thực tế sau khi l�
         \caption{Bơm 365, YF-S401 đầu ra và Relay 5\,V hông phải}
         \label{fig:tv1_pump_photo}
     \end{subfigure}
-    \caption{Hoàn thiện lắp ráp mạch điện tử và cụm thủy lực của TV1}
+    \caption{Hoàn thiện lắp ráp mạch điện tử và cụm thủy lực trên sa bàn}
     \label{fig:tv1_mach_va_bom}
 \end{figure}
 
@@ -207,8 +208,6 @@ Logic hiển thị của 3 LED đơn được tách hàm riêng (ledInit, ledUpd
 
 \begin{table}[htbp]
 \centering
-\caption{Quy ước hiển thị cảnh báo bằng 3 LED đơn trên node\_01 và node\_02}
-\label{tab:tv1_led_states}
 \small
 \begin{tabularx}{\textwidth}{|P{2.8cm}|P{4.2cm}|P{2.2cm}|L|}
 \hline
@@ -218,6 +217,8 @@ WARNING & Vàng (GPIO18) sáng ổn định & node1, node2 & Mực nước mức
 DANGER & Đỏ (GPIO5) nháy 400\,ms & node1, node2 & Ngập nguy hiểm, cần thoát nước khẩn \\ \hline
 FAULT\_LOCKED & Đỏ + Vàng nháy luân phiên 250\,ms & node1 & Khóa lỗi bơm chạy khô / hỏng (YF-S401) \\ \hline
 \end{tabularx}
+\caption{Quy ước hiển thị cảnh báo bằng 3 LED đơn trên node\_01 và node\_02}
+\label{tab:tv1_led_states}
 \end{table}
 
 \section{Triển khai mã nguồn và thông số hiệu chỉnh thực tế}
@@ -229,7 +230,6 @@ Sau khi đo đạc thực tế trên sa bàn với log Serial COM7, nhóm chốt
 
 {\small
 \begin{longtable}{|P{5.4cm}|C{2.0cm}|C{2.0cm}|P{\dimexpr\textwidth-5.4cm-2.0cm-2.0cm-8\tabcolsep-5\arrayrulewidth\relax}|}
-\caption{Tổng hợp thông số hiệu chỉnh thực tế (Phương án PA 1) trên node\_01 và node\_02}\label{tab:tv1_calibration} \\
 \hline
 \textbf{Hằng số trong config.h} & \textbf{node\_01} & \textbf{node\_02} & \textbf{Ghi chú hiệu chỉnh (PA 1)} \\ \hline
 \endfirsthead
@@ -237,7 +237,9 @@ Sau khi đo đạc thực tế trên sa bàn với log Serial COM7, nhóm chốt
 \hline
 \textbf{Hằng số trong config.h} & \textbf{node\_01} & \textbf{node\_02} & \textbf{Ghi chú hiệu chỉnh (PA 1)} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Tổng hợp thông số hiệu chỉnh thực tế (Phương án PA 1) trên node\_01 và node\_02}\label{tab:tv1_calibration} \\
 \endlastfoot
 TANK\_HEIGHT\_CM & 15.6\,cm & 9.1\,cm & Chiều cao đáy khô thực tế (chênh $\approx 6.0$\,cm) \\ \hline
 WATER\_LEVEL\_OFFSET\_CM & 0.02\,cm & 0.0\,cm & Đưa giá trị đáy khô về 0.0\,cm \\ \hline
@@ -262,8 +264,6 @@ Các phép kiểm chứng đã được thực hiện và ghi nhận trực ti�
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả biên dịch và tài nguyên bộ nhớ 4 môi trường PlatformIO}
-\label{tab:tv1_pio_build}
 \small
 \begin{tabularx}{\textwidth}{|P{2.2cm}|L|c|c|c|}
 \hline
@@ -273,6 +273,8 @@ node2 & Nút đường trên (cảm biến + 3 LED) & 21.860 (6.7\%) & 273.661 (
 node3 & Gateway LoRa--WiFi/MQTT & 45.568 & 770.233 & Build OK \\ \hline
 node3\_mock & Gateway giả lập LoRa & 45.480 & 765.609 & Build OK \\ \hline
 \end{tabularx}
+\caption{Kết quả biên dịch và tài nguyên bộ nhớ 4 môi trường PlatformIO}
+\label{tab:tv1_pio_build}
 \end{table}
 
 Ghi chú giới hạn kiểm thử: Nhóm đã kiểm chứng đầy đủ điểm 0, biên dịch và log thực tế khi đổ nước; bảng đối chiếu sai số theo từng vạch thước chuẩn (nhiều mốc độ cao cố định) sẽ tiếp tục được bổ sung nếu thực hiện thêm phiên đo định lượng trước buổi bảo vệ.
@@ -280,23 +282,24 @@ Ghi chú giới hạn kiểm thử: Nhóm đã kiểm chứng đầy đủ đi�
 \section{Ứng dụng công cụ AI trong phân hệ}
 \label{sec:tv1_ai}
 
-Bảng~\ref{tab:tv1_ai_usage} tóm tắt minh bạch cách TV1 sử dụng công cụ AI hỗ trợ và các bước trực tiếp kiểm chứng trên phần cứng thật.
+Bảng~\ref{tab:tv1_ai_usage} tóm tắt phạm vi sử dụng công cụ AI làm trợ lý tra cứu/soát lỗi và các phần việc trực tiếp thực hiện, kiểm chứng trên phần cứng thật.
 
 {\small
 \begin{longtable}{|P{3.0cm}|P{2.2cm}|P{\dimexpr0.5\textwidth-1.5cm-1.1cm-4\tabcolsep-2.5\arrayrulewidth\relax}|P{\dimexpr0.5\textwidth-1.5cm-1.1cm-4\tabcolsep-2.5\arrayrulewidth\relax}|}
-\caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV1}\label{tab:tv1_ai_usage} \\
 \hline
-\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV1 tự thực hiện \& kiểm chứng} \\ \hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
 \endfirsthead
 \multicolumn{4}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
 \hline
-\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV1 tự thực hiện \& kiểm chứng} \\ \hline
+\textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{Sinh viên tự thực hiện \& kiểm chứng} \\ \hline
 \endhead
+\multicolumn{4}{r}{\footnotesize\textit{(Xem tiếp trang sau)}} \\
 \endfoot
+\caption{Tổng hợp sử dụng công cụ AI trong phân hệ phần cứng và biên}\label{tab:tv1_ai_usage} \\
 \endlastfoot
-Firmware node\_01/node\_02 \& lọc tín hiệu & Antigravity / Gemini & Gợi ý tách module, viết khung Median-5/Kalman 1D, hồi quy $+dh/dt$, máy trạng thái YF-S401 và chuẩn hóa comment tiếng Việt & Đấu nối mạch thật, build pio run (4/4 env), thu log Serial COM7, tự cân chỉnh ngưỡng PA 1 và nạp test bơm thật \\ \hline
-Thiết kế sa bàn Fomex 5\,mm \& tài liệu 3D/LEGO & Antigravity / Gemini & Tính thể tích nước, tối ưu sơ đồ cắt 4 tấm, sinh trình xem 3D Three.js và sách lắp ráp SVG & Đo kích thước linh kiện thực tế, cắt dán Fomex, đi keo silicon chống thấm và thử nước trên sa bàn \\ \hline
-Chuẩn hóa repo \& báo cáo LaTeX & Antigravity / Gemini & Hỗ trợ tách secrets.h, cấu hình GitHub Actions CI, dọn Git và vẽ sơ đồ TikZ/chỉnh định dạng LaTeX & Kiểm duyệt nội dung kỹ thuật, chụp 6 ảnh sản phẩm thật, đối chiếu WORKLOG.md và kiểm tra git status \\ \hline
+Firmware node\_01/node\_02 \& lọc tín hiệu & Antigravity / Gemini & Tra cứu cú pháp ESP32/Arduino, gợi ý cấu trúc mẫu lọc Median-5/Kalman 1D và giải thích cảnh báo biên dịch & Thiết kế kiến trúc module, lập trình hồi quy $+dh/dt$ và máy trạng thái YF-S401, đấu nối mạch thật, build pio run (4/4 env), thu log Serial COM7 và hiệu chuẩn PA 1 \\ \hline
+Thiết kế sa bàn Fomex 5\,mm \& tài liệu lắp ráp & Antigravity / Gemini & Hỗ trợ kiểm tra phép tính thể tích nước và gợi ý bố cục trình bày bản vẽ cắt tấm & Tự đề xuất kích thước, đo linh kiện thực tế, tối ưu khoang mạch khô, cắt dán Fomex, chống thấm silicon và thử nước \\ \hline
+Chuẩn hóa repo \& báo cáo LaTeX & Antigravity / Gemini & Gợi ý cú pháp YAML GitHub Actions, kiểm tra lỗi định dạng và căn lề bảng LaTeX & Tổ chức mã nguồn, tách secrets.h, chụp ảnh sản phẩm thật, đối chiếu WORKLOG.md và biên soạn nội dung báo cáo \\ \hline
 \end{longtable}
 }
 
