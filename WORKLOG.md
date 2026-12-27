@@ -653,3 +653,13 @@
 - **File thay đổi:** `docs/report/Chuong/4_TV2_Mang_MQTT.tex`, `WORKLOG.md`.
 - **Kiểm chứng đã chạy:** Kiểm tra tĩnh Chương 4: không có `\texttt`, không có Unicode toán học trong nội dung, các cặp môi trường `\begin`/`\end` khớp và ảnh sơ đồ gateway tồn tại. `git diff --check` không báo lỗi trước khi ghi mục nhật ký.
 - **Lưu ý / Bàn giao tiếp:** TV2 xác nhận nội dung đóng góp và công cụ đã dùng, bổ sung ảnh gateway/log nếu có; kiểm thử LoRa, lệnh xuống bơm thật, mất broker/LWT/reconnect và phối hợp TV3 về trạng thái gateway.
+
+### [2026-12-27 13:05] - [TV4 - Hoàn thiện Chương 6 báo cáo Dashboard]
+- **Mục tiêu:** Kéo code mới nhất, xác minh cơ chế CI/CD báo cáo LaTeX và hoàn thiện `docs/report/Chuong/6_TV4_Dashboard_App.tex` đồng bộ với mã nguồn thực tế, văn phong Chương 3--5 và bảng tổng hợp AI Chương 7.
+- **Đã thực hiện:**
+  - Pull fast-forward `origin/main` (`fafc0e3..97b6cb8`) và kiểm tra `.github/workflows/build-report.yml` (tự động build `DoAn.tex` và cập nhật release `report-latest` khi push `docs/report/**` lên `main`/`master`; `DoAn.tex` đã nhúng sẵn `Chuong/6_TV4_Dashboard_App`).
+  - Viết hoàn chỉnh Chương 6 gồm 6 mục (phạm vi đóng góp, công nghệ & thư viện kèm `longtable`, bộ màu Blue \& White đồng bộ LED sa bàn, wireframe TikZ, triển khai Leaflet/OSM + Chart.js trục kép $+dh/dt$ + Socket.IO + kiến trúc FCM, bảng kiểm thử thực tế & hạn chế, bảng ứng dụng AI).
+  - Đồng bộ dòng TV4 trong bảng tổng hợp AI (`tab:ai_usage_summary`) ở `docs/report/Chuong/7_Tich_hop_Ket_luan.tex`.
+- **File thay đổi:** `docs/report/Chuong/6_TV4_Dashboard_App.tex`, `docs/report/Chuong/7_Tich_hop_Ket_luan.tex`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Chạy script Python kiểm tra tĩnh LaTeX trên Chương 6 và Chương 7 (không `\texttt`, không `#` chưa thoát, không Unicode toán học, cân bằng `\begin`/`\end`, khớp khóa `.bib`, khớp `\label`/`\ref`, `longtable` có `\caption` trước `\endfirsthead`, không còn `TODO [TV4]`/`[Điền`) và `git diff --check`; máy chưa cài `.tools/TinyTeX` nên chờ CI `build-report.yml` biên dịch PDF khi push.
+- **Lưu ý / Bàn giao tiếp:** Chưa commit/push. Khi commit & push `docs/report/**` lên `main`, GitHub Actions tự động biên dịch `DoAn.pdf` và cập nhật link tải `report-latest`; sau này TV4 có thể bổ sung ảnh chụp 10 marker desktop/mobile vào `docs/report/Hinhve/`, nút điều khiển bơm `AUTO`/`MANUAL` (`command`/`command_ack`), listener `node_status` và kích hoạt FCM trên môi trường HTTPS.

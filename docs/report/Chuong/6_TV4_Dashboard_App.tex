@@ -4,94 +4,351 @@
 % ==============================================================================
 % CHƯƠNG 6: PHÂN HỆ DASHBOARD GIÁM SÁT VÀ ỨNG DỤNG CẢNH BÁO
 % Phụ trách độc lập: Thành viên 4 (TV4)
-% Cập nhật đồng bộ theo WORKLOG.md & docs/data_contract.md (24/12/2026)
+% Đồng bộ theo mã nguồn frontend/, backend/app/__init__.py & docs/data_contract.md
 % File code liên quan trong repo iot-flood-warning-system:
 %   - frontend/README.md
 %   - frontend/templates/index.html
-%   - frontend/static/css/
+%   - frontend/static/css/style.css
 %   - frontend/static/js/app.js
 %   - frontend/notifications/
 % ==============================================================================
 
 \section{Phạm vi công việc và đóng góp cá nhân}
 \label{sec:tv4_contribution}
-% TODO [TV4][Cốt lõi]: Viết 1 đoạn ngắn tóm tắt phần việc cá nhân TV4 đã trực tiếp thực hiện:
-% - Thiết kế bộ nhận diện, wireframe và giao diện responsive (desktop & mobile) cho Web Dashboard.
-% - Tích hợp bản đồ số hiển thị >= 10 marker (node_01..node_10), biểu đồ Chart.js trục kép (water_level_cm 1 chữ số thập phân & level_rate_cm_s có dấu +dh/dt).
-% - Kết nối REST API + Socket.IO real-time, giao diện đăng nhập/theo dõi nút, điều khiển bơm AUTO/MANUAL và tích hợp Push Notification FCM.
+
+Trong đồ án này, Thành viên 4 (TV4) phụ trách thiết kế, xây dựng và kiểm thử phân hệ giao diện Web Dashboard giám sát ngập lụt theo thời gian thực (tầng Ứng dụng) cùng phương án tích hợp thông báo đẩy khẩn cấp:
+\begin{itemize}
+    \item Thiết kế bộ nhận diện trực quan, bố cục responsive (máy tính và thiết bị di động) dựa trên mẫu giao diện gốc Blue \& White (theme-01-blue-white.html), đồng bộ quy ước mã màu cảnh báo với 3 LED vật lý trên sa bàn của TV1.
+    \item Tích hợp phục vụ giao diện chung cổng với Backend Flask trên cổng 5000 bằng cách cấu hình template\_folder, static\_folder và tuyến GET / trong backend/app/\_\_init\_\_.py kèm điểm khởi chạy backend/run.py, đồng thời hỗ trợ cơ chế tự chuyển đổi API\_BASE khi chạy tách cổng.
+    \item Xây dựng bản đồ số tương tác bằng Leaflet.js và OpenStreetMap đáp ứng hiển thị đồng thời $\ge 10$ nút cảm biến (node\_01..node\_10) theo tọa độ địa lý thực tế tại Hà Nội, thay thế lớp nền CARTO bị đóng dấu bản quyền khóa API sau kiểm thử thực tế.
+    \item Cài đặt biểu đồ Chart.js trục kép cập nhật thời gian thực qua Socket.IO cho mực nước (water\_level\_cm, làm tròn 1 chữ số thập phân) và tốc độ thay đổi mực nước có dấu (level\_rate\_cm\_s, $+dh/dt$, làm tròn 2 chữ số thập phân).
+    \item Triển khai đầy đủ luồng đăng ký, đăng nhập tài khoản (Bearer Token), đăng ký/hủy theo dõi từng nút, lọc thông báo cảnh báo ngập và sự kiện máy bơm, đồng thời đặc tả kiến trúc tích hợp Firebase Cloud Messaging (FCM) và thực hiện kiểm thử cú pháp, kiểm thử trực tiếp trên trình duyệt.
+\end{itemize}
 
 \section{Công nghệ giao diện và thư viện sử dụng}
 \label{sec:tv4_tech}
-% TODO [TV4][Cốt lõi]:
-% - HTML5, CSS3, JavaScript (ES6+), thiết kế responsive cho điện thoại và máy tính.
-% - Thư viện bản đồ (Leaflet.js / OpenStreetMap) ghim marker theo tọa độ latitude/longitude.
-% - Chart.js vẽ đồ thị mực nước và tốc độ thay đổi mực nước theo thời gian thực.
-% - Socket.IO Client nhận cập nhật thời gian thực từ Flask-SocketIO.
-% - Firebase SDK (Cloud Messaging) phục vụ đăng ký token và nhận thông báo đẩy khẩn cấp.
+
+Phân hệ Frontend áp dụng kiến trúc thuần HTML5, CSS3 và Vanilla JavaScript (ES6+, đóng gói theo mẫu IIFE ở chế độ strict mode) không cần bước đóng gói trung gian (zero-build-step). Cách tiếp cận này giúp giao diện được nạp trực tiếp từ mẫu Flask \cite{flask_docs}, giảm độ phức tạp triển khai trên Docker Compose và rút ngắn thời gian bảo trì cho cả nhóm. Toàn bộ thư viện ngoài được ghim phiên bản cụ thể qua CDN trong frontend/templates/index.html và kết nối Socket.IO đồng bộ với Flask-SocketIO phía máy chủ \cite{flask_socketio_docs}.
+
+Khi chạy chung cổng qua Flask tại http://localhost:5000, biến cấu hình API\_BASE nhận chuỗi rỗng để gọi API và WebSocket cùng origin, loại bỏ hoàn toàn vấn đề CORS. Nếu lập trình viên mở giao diện qua máy chủ tĩnh ở cổng khác (khác 5000), frontend/static/js/app.js tự động chuyển đích kết nối sang cổng 5000 của cùng hostname. Bảng~\ref{tab:tv4_libraries} tổng hợp các công nghệ và phiên bản đang sử dụng.
+
+{\small
+\begin{longtable}{|P{3.6cm}|P{2.2cm}|P{\dimexpr\textwidth-3.6cm-2.2cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+\caption{Danh sách công nghệ và thư viện sử dụng trong phân hệ Frontend}\label{tab:tv4_libraries} \\
+\hline
+\textbf{Công nghệ / Thư viện} & \textbf{Phiên bản} & \textbf{Vai trò trong phân hệ Dashboard} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Công nghệ / Thư viện} & \textbf{Phiên bản} & \textbf{Vai trò trong phân hệ Dashboard} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+HTML5 / CSS3 / JavaScript ES6+ & Chuẩn trình duyệt & Xây dựng cấu trúc ngữ nghĩa (thẻ main, section, dialog), biến CSS hệ thống màu, bố cục CSS Grid/Flexbox responsive và xử lý trạng thái ứng dụng bằng Fetch API. \\ \hline
+Leaflet.js \& OpenStreetMap & 1.9.4 (CDN) & Hiển thị bản đồ đường phố Hà Nội (tile.openstreetmap.org), ghim marker tròn tùy biến theo tọa độ latitude/longitude của $\ge 10$ nút và hỗ trợ phóng to, thu nhỏ, tooltip. \\ \hline
+Chart.js (UMD) & 4.4.7 (CDN) & Vẽ biểu đồ đường trục kép theo thời gian thực cho 30 điểm gần nhất gồm mực nước (trục y, đơn vị cm) và tốc độ thay đổi mực nước có dấu $+dh/dt$ (trục y1, đơn vị cm/s). \\ \hline
+Socket.IO Client & 4.7.5 (CDN) & Kết nối song công (websocket, polling) tới Flask-SocketIO \cite{flask_socketio_docs}, quản lý room theo nút và nhận cập nhật tức thời bản đồ, telemetry, bơm, cảnh báo. \\ \hline
+Flask Templates \& Static & Flask 3.0.3 & Phục vụ trực tiếp index.html tại route GET / và tài nguyên tĩnh tại đường dẫn /static/ trên cùng cổng 5000 với Backend REST API \cite{flask_docs}. \\ \hline
+Firebase Cloud Messaging & Định hướng mở rộng & Kết hợp thư mục frontend/notifications/ và API POST /api/\allowbreak devices/\allowbreak fcm-token phía Backend để đăng ký device token và nhận thông báo đẩy khẩn cấp \cite{fcm_docs}. \\ \hline
+\end{longtable}
+}
 
 \section{Thiết kế giao diện người dùng (UI/UX)}
 \label{sec:tv4_design}
 
 \subsection{Bộ nhận diện, bảng màu, font chữ và bố cục responsive}
 \label{subsec:tv4_theme}
-% TODO [TV4][Cốt lõi]:
-% - Nêu bảng màu chủ đạo, font chữ và bố cục trên màn hình mobile/desktop.
-% - Quy ước mã màu trạng thái trên bản đồ & thẻ chi tiết (đồng bộ với 3 LED đơn của TV1 trên sa bàn): Xanh (NORMAL), Vàng/Cam (WARNING), Đỏ (DANGER), Xám (offline).
+
+Giao diện Dashboard kế thừa phong cách Blue \& White sạch sẽ, độ tương phản cao từ mẫu thiết kế theme-01-blue-white.html nhằm giúp người dùng đọc nhanh tình trạng ngập trên nền sáng trong cả môi trường trong nhà lẫn ngoài trời. Toàn bộ token giao diện được tập trung trong khối :root của frontend/static/css/style.css, sử dụng hệ font không chân mặc định của hệ điều hành (system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif), cỡ chữ gốc 15\,px với chiều cao dòng 1.5, bo góc thẻ card 16\,px và đổ bóng nhẹ (0 4px 18px \#24466b0a).
+
+Đặc biệt, bảng màu trạng thái trên marker bản đồ, chấm nhận diện danh sách nút, nhãn chi tiết và dòng cảnh báo được đồng bộ nhất quán với 3 LED đơn vật lý trên sa bàn của TV1 (Xanh lá = NORMAL, Vàng/Hổ phách = WARNING, Đỏ = DANGER, Xám = offline). Bảng~\ref{tab:tv4_palette} mô tả chi tiết hệ thống biến màu CSS.
+
+{\small
+\begin{longtable}{|P{3.0cm}|P{2.2cm}|P{\dimexpr\textwidth-3.0cm-2.2cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+\caption{Bảng màu thiết kế Blue \& White và quy ước trạng thái trong style.css}\label{tab:tv4_palette} \\
+\hline
+\textbf{Biến CSS} & \textbf{Mã màu} & \textbf{Mục đích sử dụng \& đồng bộ hệ thống} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Biến CSS} & \textbf{Mã màu} & \textbf{Mục đích sử dụng \& đồng bộ hệ thống} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+-{}-bg & \#edf4fb & Nền tổng thể Dashboard, nền thẻ chỉ số phụ và danh sách nút. \\ \hline
+-{}-panel & \#ffffff & Nền thanh tiêu đề header, các thẻ nội dung chính và hộp thoại tài khoản. \\ \hline
+-{}-text / -{}-muted & \#142943 / \#526780 & Chữ tiêu đề/số liệu chính có độ tương phản cao và chữ mô tả phụ. \\ \hline
+-{}-accent & \#2563eb & Màu nhấn chủ đạo cho logo, nút hành động, viền nút đang chọn, đường mực nước Chart.js và sự kiện PUMP\_ON. \\ \hline
+-{}-accent-soft & \#dbeafe & Nền nhãn tài khoản người dùng và thẻ ``Đang theo dõi''. \\ \hline
+-{}-line & \#dce6f2 & Đường viền thẻ, đường kẻ ngang phân tách thông báo và lưới trục y biểu đồ. \\ \hline
+-{}-safe & \#16834b & Trạng thái an toàn (NORMAL), đồng bộ LED xanh trên node\_01/node\_02 và trạng thái Socket.IO đã kết nối. \\ \hline
+-{}-warn & \#b77909 & Trạng thái cảnh báo (WARNING), đồng bộ LED vàng trên sa bàn. \\ \hline
+-{}-danger & \#dc4040 & Trạng thái nguy hiểm (DANGER), đồng bộ LED đỏ, báo mất kết nối Socket.IO và sự kiện LEVEL\_DANGER. \\ \hline
+-{}-offline & \#7c8ea6 & Nút ngoại tuyến (offline) hoặc sự kiện PUMP\_OFF. \\ \hline
+\end{longtable}
+}
+
+Về bố cục thích ứng (responsive), giao diện đặt trong khung .shell có bề rộng tối đa 1440\,px và sử dụng hai điểm ngắt (breakpoint) rõ ràng trong frontend/static/css/style.css:
+\begin{itemize}
+    \item \textbf{Màn hình máy tính (\textgreater{} 900\,px):} Chia lưới 2 cột bất đối xứng theo tỉ lệ 1.15fr : 1fr (.layout). Cột trái ưu tiên không gian cho bản đồ Leaflet cao 360\,px, chú giải và danh sách nút; cột phải gồm thẻ chi tiết nút (3 ô chỉ số nằm ngang + biểu đồ cao 210\,px) và khung thông báo có thanh cuộn tối đa 290\,px.
+    \item \textbf{Màn hình máy tính bảng / cửa sổ hẹp ($\le 900$\,px):} Lưới .layout thu về 1 cột xếp chồng dọc, bản đồ điều chỉnh chiều cao xuống 300\,px, giảm padding header/shell để tận dụng bề ngang.
+    \item \textbf{Màn hình điện thoại ($\le 520$\,px):} Thanh giới thiệu .intro chuyển sang xếp dọc, 3 thẻ chỉ số chi tiết (.metrics) xếp thành 1 cột dễ đọc, 3 thẻ tổng quan (.summary) thu gọn padding và ẩn mô tả phụ thương hiệu để thanh tiêu đề không tràn dòng.
+\end{itemize}
 
 \subsection{Wireframe các màn hình chức năng chính}
 \label{subsec:tv4_wireframe}
-% TODO [TV4][Cốt lõi]: Chèn wireframe/mockup cho các màn hình phục vụ 8 Use Case trong docs/data_contract.md:
-% 1) Màn hình Bản đồ các nút (hiển thị mượt >= 10 marker, trạng thái online/offline, bộ lọc và nút theo dõi).
-% 2) Màn hình Chi tiết một nút (mực nước water_level_cm, thẻ "Tốc độ thay đổi mực nước" level_rate_cm_s có dấu +/-, biểu đồ 30 điểm, nút điều khiển bơm AUTO/MANUAL, danh sách recent_alerts).
-% 3) Màn hình Đăng ký / Đăng nhập & Quản lý nút đang theo dõi.
-%\begin{figure}[H]
-%    \centering
-%    \includegraphics[width=0.85\textwidth]{Hinhve/tv4_wireframe.png}
-%    \caption{Thiết kế wireframe các màn hình chính của Dashboard}
-%    \label{fig:tv4_wireframe}
-%\end{figure}
+
+Để đáp ứng đầy đủ 8 Use Case trong hợp đồng dữ liệu (Chương~\ref{chap:architecture} và Phụ lục~\ref{app:usecase}) mà vẫn giữ thao tác trực quan trên một trang duy nhất (Single-Page Dashboard), giao diện được tổ chức thành 3 vùng chức năng chính:
+\begin{enumerate}
+    \item \textbf{Vùng Tổng quan \& Bản đồ các nút:} Gồm thanh tiêu đề chứa nhận diện FloodWatch IoT và cụm nút tài khoản; thanh trạng thái kết nối Socket.IO; 3 thẻ thống kê nhanh (Node trực tuyến, Điểm cần chú ý, Máy bơm hoạt động); bản đồ Leaflet hiển thị $\ge 10$ marker kèm chú giải màu và danh sách nút cuộn/chọn nhanh.
+    \item \textbf{Vùng Chi tiết nút \& Thông báo cảnh báo/máy bơm:} Khi chọn một marker hoặc dòng nút, thẻ chi tiết hiển thị tên, mô tả vị trí, badge mức cảnh báo, 3 ô chỉ số (Mực nước cm, Tốc độ thay đổi mực nước cm/s, Máy bơm \& chế độ AUTO/MANUAL), biểu đồ Chart.js 30 điểm gần nhất, nút ``+ Theo dõi nút'' và khung thông báo có bộ lọc tab (Tất cả / Cảnh báo / Máy bơm) kèm tùy chọn ``Chỉ nút đang theo dõi''.
+    \item \textbf{Hộp thoại Tài khoản (\textless dialog id=authDialog\textgreater):} Hai tab chuyển đổi ``Đăng nhập'' và ``Tạo tài khoản'' ngay trong trang, hiển thị lỗi xác thực trực tiếp trong form và tự động tiếp tục hành động theo dõi nút đang chờ (pendingSubscribeNodeId) ngay sau khi người dùng xác thực thành công.
+\end{enumerate}
+
+Hình~\ref{fig:tv4_wireframe} phác thảo wireframe vector bố cục màn hình máy tính cùng hộp thoại tài khoản phủ lớp (modal) của hệ thống.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize,
+    frame/.style={draw=blue!45!black, fill=blue!3, rounded corners=5pt, line width=0.9pt},
+    card/.style={draw=blue!28, fill=white, rounded corners=4pt, line width=0.7pt},
+    sub/.style={draw=blue!22, fill=blue!6, rounded corners=3pt, line width=0.5pt},
+    btn/.style={draw=blue!65!black, fill=blue!65!black, text=white, rounded corners=3pt, font=\scriptsize\bfseries},
+    pill/.style={draw=green!55!black, fill=green!10, text=green!45!black, rounded corners=6pt, font=\scriptsize\bfseries}
+]
+    % Outer viewport frame
+    \draw[frame] (0,0) rectangle (14.4,9.6);
+
+    % Header bar
+    \draw[card] (0.25,8.65) rectangle (14.15,9.35);
+    \node[fill=blue!65!black, text=white, rounded corners=3pt, minimum width=0.55cm, minimum height=0.5cm, font=\bfseries] at (0.7,9.0) {FW};
+    \node[anchor=west, font=\small\bfseries, text=blue!45!black] at (1.1,9.1) {FloodWatch IoT};
+    \node[anchor=west, font=\scriptsize, text=gray!70!black] at (1.1,8.82) {Giám sát và cảnh báo ngập lụt};
+    \node[card, minimum width=3.2cm, minimum height=0.42cm, font=\scriptsize] at (12.2,9.0) {Đăng nhập / Tạo tài khoản};
+
+    % Intro & connection pill
+    \node[anchor=west, font=\small\bfseries, text=blue!45!black] at (0.35,8.25) {Tổng quan hệ thống};
+    \node[anchor=west, font=\scriptsize, text=gray!70!black] at (0.35,7.92) {Theo dõi mực nước, tốc độ thay đổi mực nước và cảnh báo};
+    \node[pill, minimum width=2.8cm, minimum height=0.42cm] at (12.55,8.12) {Kết nối trực tiếp};
+
+    % 3 Summary cards
+    \draw[card] (0.25,6.85) rectangle (4.7,7.6);
+    \node[anchor=west, font=\scriptsize, text=gray!70!black] at (0.45,7.38) {Node trực tuyến};
+    \node[anchor=west, font=\normalsize\bfseries, text=blue!45!black] at (0.45,7.06) {10/10};
+
+    \draw[card] (4.95,6.85) rectangle (9.45,7.6);
+    \node[anchor=west, font=\scriptsize, text=gray!70!black] at (5.15,7.38) {Điểm cần chú ý};
+    \node[anchor=west, font=\normalsize\bfseries, text=orange!75!black] at (5.15,7.06) {02};
+
+    \draw[card] (9.7,6.85) rectangle (14.15,7.6);
+    \node[anchor=west, font=\scriptsize, text=gray!70!black] at (9.9,7.38) {Máy bơm hoạt động};
+    \node[anchor=west, font=\normalsize\bfseries, text=blue!45!black] at (9.9,7.06) {01};
+
+    % Left column: Map & Node list
+    \draw[card] (0.25,0.3) rectangle (7.45,6.6);
+    \node[anchor=west, font=\footnotesize\bfseries, text=blue!45!black] at (0.45,6.28) {Bản đồ các nút (Leaflet / OSM)};
+    \node[anchor=east, font=\scriptsize, text=gray!70!black] at (7.25,6.28) {Hà Nội};
+
+    % Map canvas
+    \draw[draw=blue!30, fill=cyan!7, rounded corners=3pt] (0.45,2.75) rectangle (7.25,5.98);
+    \draw[white, line width=2pt] (0.45,4.1) -- (7.25,4.55);
+    \draw[white, line width=2pt] (2.4,2.75) -- (3.1,5.98);
+    \draw[white, line width=2pt] (5.3,2.75) -- (4.85,5.98);
+    \node[circle, draw=white, line width=1.2pt, fill=green!55!black, text=white, inner sep=2.5pt, font=\tiny\bfseries] at (2.1,4.9) {01};
+    \node[circle, draw=blue!70!black, line width=1.5pt, fill=orange!80!black, text=white, inner sep=2.5pt, font=\tiny\bfseries] at (3.9,3.75) {02};
+    \node[circle, draw=white, line width=1.2pt, fill=red!70!black, text=white, inner sep=2.5pt, font=\tiny\bfseries] at (5.7,4.95) {03};
+    \node[circle, draw=white, line width=1.2pt, fill=gray!65, text=white, inner sep=2.5pt, font=\tiny\bfseries] at (6.5,3.45) {10};
+    \node[font=\tiny, text=gray!75!black] at (1.5,3.05) {(+ marker node\_04..node\_09)};
+
+    % Legend
+    \node[anchor=west, font=\tiny, text=gray!80!black] at (0.45,2.45) {Màu LED: An toàn (Xanh) \textbar{} Cảnh báo (Vàng) \textbar{} Nguy hiểm (Đỏ) \textbar{} Offline (Xám)};
+
+    % Node list items
+    \draw[sub] (0.45,1.65) rectangle (7.25,2.18);
+    \node[anchor=west, font=\scriptsize\bfseries] at (0.65,1.92) {NODE\_01 - Hầm chui Kim Liên};
+    \node[anchor=east, font=\scriptsize, text=gray!75!black] at (7.05,1.92) {3.2 cm};
+
+    \draw[draw=blue!70!black, fill=blue!9, rounded corners=3pt, line width=0.9pt] (0.45,1.02) rectangle (7.25,1.55);
+    \node[anchor=west, font=\scriptsize\bfseries, text=blue!55!black] at (0.65,1.29) {NODE\_02 - Cống Nguyễn Trãi (Đang chọn)};
+    \node[anchor=east, font=\scriptsize, text=blue!55!black] at (7.05,1.29) {1.1 cm};
+
+    \draw[sub] (0.45,0.45) rectangle (7.25,0.92);
+    \node[anchor=west, font=\scriptsize] at (0.65,0.68) {NODE\_03..NODE\_10 (Danh sách cuộn theo trạng thái)};
+
+    % Right top: Node detail & Dual-axis chart
+    \draw[card] (7.7,2.85) rectangle (14.15,6.6);
+    \node[anchor=west, font=\tiny, text=gray!70!black] at (7.9,6.32) {NODE\_02 - Trực tuyến};
+    \node[anchor=west, font=\footnotesize\bfseries, text=blue!45!black] at (7.9,6.04) {Cống thoát nước Nguyễn Trãi};
+    \node[draw=orange!75!black, fill=orange!10, text=orange!75!black, rounded corners=6pt, font=\tiny\bfseries, minimum width=1.4cm] at (13.25,6.15) {Cảnh báo};
+
+    % 3 metric boxes
+    \draw[sub] (7.9,5.08) rectangle (9.85,5.75);
+    \node[anchor=west, font=\tiny, text=gray!70!black] at (8.02,5.58) {Mực nước};
+    \node[anchor=west, font=\scriptsize\bfseries] at (8.02,5.28) {1.1 cm};
+
+    \draw[sub] (9.98,5.08) rectangle (11.95,5.75);
+    \node[anchor=west, font=\tiny, text=gray!70!black] at (10.1,5.58) {Tốc độ (+dh/dt)};
+    \node[anchor=west, font=\scriptsize\bfseries] at (10.1,5.28) {+0.08 cm/s};
+
+    \draw[sub] (12.08,5.08) rectangle (13.95,5.75);
+    \node[anchor=west, font=\tiny, text=gray!70!black] at (12.2,5.58) {Máy bơm};
+    \node[anchor=west, font=\scriptsize\bfseries] at (12.2,5.28) {Đang tắt (AUTO)};
+
+    % Dual-axis Chart area
+    \draw[draw=blue!20, fill=white, rounded corners=2pt] (7.9,3.58) rectangle (13.95,4.92);
+    \draw[gray!35, dashed] (8.2,4.25) -- (13.65,4.25);
+    \draw[blue!70!black, line width=1.2pt] (8.2,3.82) -- (9.1,3.95) -- (10.0,4.1) -- (10.9,4.35) -- (11.8,4.6) -- (12.7,4.45) -- (13.6,4.22);
+    \draw[teal!75!black, dashed, line width=1pt] (8.2,4.05) -- (9.1,4.35) -- (10.0,4.5) -- (10.9,4.65) -- (11.8,4.22) -- (12.7,3.9) -- (13.6,3.95);
+    \node[font=\tiny, text=blue!70!black, anchor=west] at (7.98,4.78) {cm (y)};
+    \node[font=\tiny, text=teal!75!black, anchor=east] at (13.87,4.78) {cm/s (y1)};
+    \node[font=\tiny, text=gray!70!black] at (10.9,3.72) {Biểu đồ Chart.js trục kép (30 điểm gần nhất)};
+
+    % Detail footer
+    \node[anchor=west, font=\tiny, text=gray!75!black] at (7.9,3.18) {Cập nhật lúc HH:MM:SS};
+    \node[btn, minimum width=2.3cm, minimum height=0.45cm] at (12.75,3.18) {+ Theo dõi nút};
+
+    % Right bottom: Alerts & Pump feed
+    \draw[card] (7.7,0.3) rectangle (14.15,2.62);
+    \node[anchor=west, font=\footnotesize\bfseries, text=blue!45!black] at (7.9,2.32) {Thông báo cảnh báo \& máy bơm};
+    \node[anchor=east, font=\tiny, text=gray!70!black] at (13.95,2.32) {25 sự kiện};
+    \draw[sub] (7.9,1.72) rectangle (11.6,2.1);
+    \node[font=\tiny\bfseries, text=blue!55!black] at (8.5,1.91) {Tất cả};
+    \node[font=\tiny, text=gray!75!black] at (9.75,1.91) {Cảnh báo};
+    \node[font=\tiny, text=gray!75!black] at (10.95,1.91) {Máy bơm};
+    \node[anchor=east, font=\tiny, text=gray!75!black] at (13.95,1.91) {[x] Chỉ nút theo dõi};
+
+    \draw[sub] (7.9,1.08) rectangle (13.95,1.56);
+    \node[anchor=west, font=\tiny\bfseries, text=red!70!black] at (8.08,1.38) {NODE\_03 - LEVEL\_DANGER};
+    \node[anchor=west, font=\tiny, text=gray!75!black] at (8.08,1.19) {Mực nước vượt ngưỡng nguy hiểm - HH:MM};
+
+    \draw[sub] (7.9,0.48) rectangle (13.95,0.96);
+    \node[anchor=west, font=\tiny\bfseries, text=blue!65!black] at (8.08,0.78) {NODE\_01 - PUMP\_ON};
+    \node[anchor=west, font=\tiny, text=gray!75!black] at (8.08,0.59) {Máy bơm thoát nước đã bật - HH:MM};
+
+    % Modal note callout
+    \node[draw=blue!45!black, dashed, fill=white, rounded corners=3pt, font=\tiny, align=center, minimum width=2.8cm] at (3.85,9.0) {Modal \textless dialog\textgreater: Đăng nhập /\\ Tạo tài khoản (Bearer Token)};
+\end{tikzpicture}%
+}
+\caption{Wireframe bố cục Dashboard FloodWatch IoT trên màn hình máy tính}
+\label{fig:tv4_wireframe}
+\end{figure}
 
 \section{Triển khai kết nối thời gian thực và thông báo khẩn cấp}
 \label{sec:tv4_impl}
 
 \subsection{Tích hợp REST API, bản đồ \texorpdfstring{$\ge 10$}{>= 10} nút và Chart.js qua Socket.IO}
 \label{subsec:tv4_realtime_charts}
-% TODO [TV4][Cốt lõi]:
-% - Trình bày luồng gọi GET /api/nodes để vẽ >= 10 marker (node_01..node_10) và GET /api/nodes/<node_id>?limit=30 khi mở chi tiết nút.
-% - Mô tả đồng bộ định dạng 24/12 trong frontend/static/js/app.js:
-%   + Hiển thị water_level_cm với .toFixed(1) (1 chữ số thập phân) trên tooltip bản đồ, danh sách nút, thẻ detailLevel và tooltip Chart.js.
-%   + Hiển thị level_rate_cm_s (cm/s, +dh/dt) kèm dấu +/- và 2 chữ số thập phân; trục y1 của Chart.js bỏ beginAtZero: true để vẽ mượt cả giá trị âm (nước rút) và dương (nước dâng).
-% - Mô tả lắng nghe sự kiện Socket.IO: map_node_update, join_node / leave_node, telemetry_update, pump_status_update, new_alert, node_status và command_ack khi gửi POST /api/nodes/<node_id>/command.
+
+Toàn bộ logic phía trình duyệt được cài đặt trong frontend/static/js/app.js xoay quanh đối tượng trạng thái tập trung state (lưu token, user, nodes, selectedId, telemetry, alerts, alertCategory, onlySubscribed, pendingSubscribeNodeId và mapFitted). Khi khởi động (sự kiện DOMContentLoaded), hàm bootstrap() tuần tự khởi tạo bản đồ Leaflet, khởi tạo biểu đồ Chart.js, gắn các bộ lắng nghe sự kiện DOM, khôi phục phiên đăng nhập từ localStorage (khóa fw\_token) qua GET /api/auth/me, mở kết nối Socket.IO và gọi song song loadNodes() cùng loadAlerts(). Mọi yêu cầu HTTP đi qua hàm bọc apiFetch() để tự động đính kèm header Authorization: Bearer \textless token\textgreater{} và bóc tách thông báo lỗi JSON.
+
+\textbf{Bản đồ Leaflet hiển thị $\ge 10$ nút và xử lý sự cố lớp nền:} Hàm initMap() khởi tạo bản đồ ở tâm Hà Nội ([21.003, 105.815], zoom 13) bằng nguồn tile miễn phí OpenStreetMap (tile.openstreetmap.org) kèm bộ lọc CSS nhẹ trên .leaflet-tile-pane (saturate(0.75) brightness(1.04) contrast(0.96)) để sắc độ bản đồ hòa hợp với tông Blue \& White. Quyết định dùng OpenStreetMap thay vì CARTO Positron xuất phát từ quá trình kiểm thử thực tế trên trình duyệt khi CARTO trả ảnh HTTP 200 có watermark yêu cầu API key (API KEY REQUIRED). Hàm syncMapMarkers() xử lý động toàn bộ danh sách nút trả về từ GET /api/nodes (đáp ứng $\ge 10$ marker node\_01..node\_10):
+\begin{itemize}
+    \item Tạo icon tròn tùy biến L.divIcon (.fw-pin, kích thước $38 \times 38$\,px) lấy nhãn số ngắn từ mã nút (01..10 qua shortPinLabel()), tô màu theo getNodeColor() và gắn viền nổi bật (.active) cho nút đang chọn.
+    \item Hiển thị tooltip khi di chuột gồm tên trạm và mực nước định dạng 1 chữ số thập phân (toFixed(1), đơn vị cm).
+    \item Tự động xóa các marker không còn tồn tại trong danh sách (seenIds) và căn khung map.fitBounds() một lần duy nhất lúc tải đầu (padding 36\,px, maxZoom 14) để bao quát trọn đội 10 nút mà không làm nhảy khung nhìn khi dữ liệu real-time đổ về.
+\end{itemize}
+
+\textbf{Biểu đồ trục kép Chart.js và đồng bộ dữ liệu $+dh/dt$:} Hàm initChart() cấu hình hai trục tung độc lập cho chuỗi tối đa MAX\_CHART\_POINTS = 30 điểm gần nhất:
+\begin{itemize}
+    \item \textbf{Trục y bên trái (water\_level\_cm):} Đường liền màu xanh (\#2563eb) kèm dải nền chuyển sắc mờ, thiết lập beginAtZero: true và hiển thị chính xác 1 chữ số thập phân (toFixed(1)) đồng bộ trên tooltip bản đồ, danh sách nút, ô chỉ số detailLevel và tooltip Chart.js.
+    \item \textbf{Trục y1 bên phải (level\_rate\_cm\_s, $+dh/dt$):} Đường nét đứt màu xanh ngọc (\#0d9488, borderDash [5, 4]), \textbf{chủ động bỏ tùy chọn beginAtZero: true} để Chart.js tự co giãn mượt theo cả vùng âm (mực nước đang rút, \textless{} 0) và vùng dương (mực nước đang dâng, \textgreater{} 0). Giá trị hiển thị trên thẻ detailFlow và tooltip luôn có 2 chữ số thập phân kèm dấu cộng tường minh khi dương (ví dụ +0.08\,cm/s, -0.05\,cm/s, 0.00\,cm/s).
+\end{itemize}
+
+Bảng~\ref{tab:tv4_api_socket} tổng hợp toàn bộ REST API và sự kiện Socket.IO đang được tích hợp trực tiếp trong frontend/static/js/app.js.
+
+{\small
+\begin{longtable}{|P{2.2cm}|P{4.2cm}|P{\dimexpr\textwidth-2.2cm-4.2cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+\caption{Ánh xạ REST API và sự kiện Socket.IO đã tích hợp trên Dashboard}\label{tab:tv4_api_socket} \\
+\hline
+\textbf{Giao thức} & \textbf{Endpoint / Sự kiện} & \textbf{Cách xử lý phía Frontend (app.js)} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Giao thức} & \textbf{Endpoint / Sự kiện} & \textbf{Cách xử lý phía Frontend (app.js)} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+REST & GET /api/nodes & Lấy danh sách toàn bộ nút (kèm trạng thái is\_subscribed nếu có Bearer Token), cập nhật 3 thẻ tổng quan, danh sách nút và marker Leaflet. \\ \hline
+REST & GET /api/nodes/\textless id\textgreater{}?limit=30 & Nạp thông tin chi tiết nút đang chọn và chuỗi 30 điểm lịch sử telemetry để vẽ lại Chart.js. \\ \hline
+REST & GET /api/alerts & Lấy tối đa 25 thông báo mới nhất; hỗ trợ tham số category (alert, pump) và only\_subscribed=true khi đã đăng nhập. \\ \hline
+REST & POST /api/auth/login \& register & Xác thực hoặc tạo tài khoản mới, lưu JWT/Bearer Token vào localStorage (fw\_token) và tự chạy tiếp thao tác theo dõi nút đang chờ. \\ \hline
+REST & GET /api/auth/me & Khôi phục phiên đăng nhập khi tải lại trang; nếu hết hạn hoặc lỗi sẽ xóa token và đưa giao diện về trạng thái khách. \\ \hline
+REST & POST / DELETE .../subscribe & Đăng ký (notify\_alert=true, notify\_pump=true) hoặc hủy theo dõi nút đang chọn, đồng bộ nhãn ``Đang theo dõi'' và bộ lọc thông báo. \\ \hline
+Socket.IO (Gửi) & join\_node / leave\_node & Rời room của nút cũ và tham gia room node:\textless node\_id\textgreater{} khi đổi nút đang xem hoặc khi kết nối lại thành công. \\ \hline
+Socket.IO (Nhận) & connect / disconnect / connect\_error & Cập nhật trực tiếp đèn trạng thái và nhãn pill ``Kết nối trực tiếp'' (xanh) hoặc ``Mất kết nối'' (đỏ). \\ \hline
+Socket.IO (Nhận) & map\_node\_update & Cập nhật tức thời thông số, thẻ tổng quan và màu marker của nút tương ứng; nếu gặp node\_id mới sẽ tự gọi lại loadNodes(). \\ \hline
+Socket.IO (Nhận) & telemetry\_update & Chỉ xử lý khi trùng selectedId: đẩy điểm mới vào cuối mảng telemetry (giữ tối đa 30 điểm), cập nhật thẻ chỉ số và gọi chart.update(none). \\ \hline
+Socket.IO (Nhận) & pump\_status\_update & Cập nhật nhanh trạng thái pump\_active, chế độ mode và level\_rate\_cm\_s trên thẻ chi tiết nút đang chọn. \\ \hline
+Socket.IO (Nhận) & new\_alert & Kiểm tra điều kiện lọc hiện tại qua matchesAlertFilter(), chống trùng theo alert.id, chèn lên đầu danh sách (giới hạn 25 mục) và hiện thông báo toast. \\ \hline
+\end{longtable}
+}
+
+Về độ an toàn hiển thị, mọi chuỗi động xuất phát từ API hoặc bản tin MQTT (tên trạm, mô tả, nội dung cảnh báo) đều được lọc qua hàm escapeHtml() trước khi ghép vào innerHTML nhằm phòng chống tấn công XSS cơ bản. Các lỗi kết nối mạng đều được bắt ngoại lệ và thông báo gọn qua thanh toast ở góc phải dưới màn hình.
+
+\textbf{Chức năng Backend đã sẵn sàng nhưng chưa gắn vào giao diện:} So sánh với hợp đồng dữ liệu ở Chương~\ref{chap:architecture}, hiện hai chức năng mở rộng gồm nút điều khiển bơm từ xa AUTO/MANUAL (gọi POST /api/nodes/\textless node\_id\textgreater{}/command và lắng nghe command\_ack) cùng bộ lắng nghe riêng cho sự kiện node\_status chưa được đưa lên UI trong app.js (hiện trạng thái máy bơm và chế độ được hiển thị ở chế độ chỉ đọc, còn trạng thái online/offline được đồng bộ qua map\_node\_update). Đây là hạng mục gọn nhẹ có thể bổ sung ở phiên nâng cấp tiếp theo.
 
 \subsection{Tích hợp thông báo đẩy khẩn cấp (Firebase Cloud Messaging)}
 \label{subsec:tv4_fcm}
-% TODO [TV4][Mở rộng / Sau khi cấu hình Firebase]:
-% - Mô tả luồng xin quyền thông báo, lấy FCM token gửi qua POST /api/devices/fcm-token (kèm Bearer Token nếu đã đăng nhập).
-% - Xử lý Service Worker (frontend/notifications/) hiển thị thông báo phân biệt category="alert" (cảnh báo ngập) và category="pump" (bật/tắt máy bơm).
+
+Kiến trúc thông báo đẩy Web Push được thiết kế khớp với dịch vụ fcm\_service.py và API phía Backend \cite{fcm_docs}:
+\begin{enumerate}
+    \item Người dùng đăng nhập và bấm cấp quyền thông báo trình duyệt (Notification.requestPermission()).
+    \item Client khởi tạo Firebase Messaging SDK cùng khóa VAPID công khai để lấy FCM registration token của thiết bị.
+    \item Token được gửi về endpoint POST /api/devices/fcm-token kèm Bearer Token để Backend gắn khóa thiết bị với đúng user\_id và lọc bản tin theo bảng node\_subscriptions.
+    \item Tệp Service Worker đặt trong frontend/notifications/ (firebase-messaging-sw.js) chạy nền nhận payload từ FCM, phân biệt rõ loại sự kiện category=alert (cảnh báo mực nước WARNING/DANGER) và category=pump (máy bơm bật/tắt) để hiển thị thông báo nổi và điều hướng người dùng về đúng nút khi nhấn vào.
+\end{enumerate}
+
+\textbf{Trạng thái triển khai thực tế:} Phía Backend đã hoàn thiện bảng fcm\_tokens, API POST /api/devices/fcm-token và logic gửi phân loại theo notify\_alert, notify\_pump; phía Frontend đã chuẩn bị sẵn thư mục frontend/notifications/ và tài liệu quy ước. Tuy nhiên, cấu hình dự án Firebase thực tế (firebaseConfig, khóa VAPID) và Service Worker chưa được kích hoạt trong bản demo chạy HTTP nội bộ (do trình duyệt yêu cầu ngữ cảnh bảo mật HTTPS hoặc cấu hình tên miền tin cậy cho Web Push khi triển khai thật).
 
 \section{Kiểm thử phân hệ và hình ảnh sản phẩm}
 \label{sec:tv4_testing}
-% TODO [TV4][Cốt lõi]:
-% - Chụp ảnh màn hình Dashboard thực tế trên Desktop và Mobile khi kết nối tới Docker Backend (http://localhost:5000/) chạy kèm mock_nodes_fleet.py (>= 10 marker) và/hoặc 2 node thật.
-% - Kiểm chứng cú pháp JS (node --check frontend/static/js/app.js) và độ mượt biểu đồ âm/dương Chart.js.
-% - Copy ảnh vào Hinhve/ rồi bỏ comment dưới đây:
+
+Quá trình kiểm chứng phân hệ Frontend được thực hiện qua cả kiểm tra tự động trong pipeline CI lẫn kiểm thử trực tiếp trên trình duyệt khi chạy chung cổng với Flask Backend. Bảng~\ref{tab:tv4_tests} tổng hợp các kết quả đã thực sự xác nhận, phân định rõ các hạng mục còn chờ chụp minh chứng hoặc hoàn thiện thêm.
+
+{\small
+\begin{longtable}{|P{3.4cm}|P{3.8cm}|P{\dimexpr\textwidth-3.4cm-3.8cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+\caption{Kết quả kiểm thử phân hệ Frontend Dashboard}\label{tab:tv4_tests} \\
+\hline
+\textbf{Hạng mục kiểm thử} & \textbf{Cách thức thực hiện} & \textbf{Kết quả ghi nhận} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{\footnotesize\textit{(Tiếp theo Bảng~\thetable)}} \\[4pt]
+\hline
+\textbf{Hạng mục kiểm thử} & \textbf{Cách thức thực hiện} & \textbf{Kết quả ghi nhận} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+Kiểm tra cú pháp JavaScript & Chạy node -{}-check frontend/static/js/app.js (cục bộ \& job frontend trong .github/workflows/ci.yml) & Đạt (exit code 0, không phát sinh lỗi cú pháp). \\ \hline
+Chạy chung cổng Flask \& tải trang & Chạy backend/run.py, mở http://localhost:5000 trên trình duyệt và kiểm tra Console/Network & HTTP 200 OK; 0 lỗi console, 0 request lỗi 4xx/5xx; pill trạng thái hiển thị ``Kết nối trực tiếp''. \\ \hline
+Hiển thị bản đồ Leaflet \& sửa lỗi tile & Kiểm tra hình ảnh tile thực tế và thuộc tính attribution trên trình duyệt & Phát hiện CARTO chèn watermark ``API KEY REQUIRED''; sau khi đổi sang OpenStreetMap, 4 tile nền Hà Nội trả HTTP 200 sạch watermark, đủ marker 01--03. \\ \hline
+Tương tác chọn nút trên bản đồ/danh sách & Nhấn chọn NODE\_02 trong danh sách nút trên trình duyệt & Thẻ chi tiết chuyển đúng sang ``Cống thoát nước Nguyễn Trãi'', dòng danh sách và vòng viền marker 02 sáng xanh nổi bật. \\ \hline
+Hiển thị liên thông phần cứng thực tế & Mở Dashboard tại localhost:5000 song song với sa bàn và Gateway Node 3 & Đã xác nhận trong Hình~\ref{fig:prod_he_thong_lien_thong} (Chương~\ref{chap:integration}): hiển thị mực nước khô 0.0\,cm / 0.1\,cm và tốc độ 0.00\,cm/s. \\ \hline
+\end{longtable}
+}
+
+\textbf{Hạn chế và hướng hoàn thiện tiếp theo:} (1) Cần bổ sung ảnh chụp màn hình riêng trên desktop và điện thoại khi chạy kèm script mock\_nodes\_fleet.py để lưu minh chứng trọn vẹn 10 marker hoạt động độc lập cùng đường cong $+dh/dt$ đi qua cả vùng âm và dương trên Chart.js; (2) bổ sung bộ lắng nghe sự kiện node\_status và giao diện điều khiển bơm AUTO/MANUAL qua POST /api/nodes/\textless node\_id\textgreater{}/command (kèm phản hồi command\_ack); (3) hoàn thiện kích hoạt Firebase Web SDK cùng Service Worker trong frontend/notifications/ khi triển khai trên môi trường HTTPS.
+
+% Sau khi chụp ảnh màn hình Dashboard thực tế (10 node + mobile), lưu vào Hinhve/ rồi bỏ comment dưới đây:
 %\begin{figure}[H]
 %    \centering
 %    \includegraphics[width=0.92\textwidth]{Hinhve/tv4_dashboard_desktop.png}
-%    \caption{Giao diện Dashboard giám sát $\ge 10$ điểm ngập và biểu đồ +dh/dt trên máy tính}
+%    \caption{Giao diện Dashboard giám sát $\ge 10$ điểm ngập và biểu đồ $+dh/dt$ trên máy tính}
 %    \label{fig:tv4_dashboard_desktop}
 %\end{figure}
 %
 %\begin{figure}[H]
 %    \centering
 %    \includegraphics[width=0.45\textwidth]{Hinhve/tv4_dashboard_mobile.png}
-%    \caption{Giao diện Dashboard responsive và thông báo đẩy FCM trên thiết bị di động}
+%    \caption{Giao diện Dashboard responsive trên thiết bị di động}
 %    \label{fig:tv4_dashboard_mobile}
 %\end{figure}
 
 \section{Ứng dụng công cụ AI trong phân hệ}
 \label{sec:tv4_ai}
-% TODO [TV4][Cốt lõi]: Điền tên công cụ AI thực tế TV4 đã dùng (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
+
+Bảng~\ref{tab:tv4_ai_usage} trình bày phạm vi hỗ trợ của công cụ AI trong quá trình thực hiện phân hệ Dashboard và viết báo cáo Chương~\ref{chap:tv4} (đối chiếu đồng bộ với Bảng~\ref{tab:ai_usage_summary} ở Chương~\ref{chap:integration}).
+
 \begin{table}[htbp]
 \centering
 \caption{Tổng hợp sử dụng công cụ AI trong phân hệ của TV4}
@@ -100,8 +357,8 @@
 \begin{tabularx}{\textwidth}{|P{3.0cm}|P{2.2cm}|L|L|}
 \hline
 \textbf{Hạng mục công việc} & \textbf{Công cụ AI} & \textbf{Vai trò hỗ trợ của AI} & \textbf{TV4 tự thực hiện \& kiểm chứng} \\ \hline
-Thiết kế UI Dashboard, bản đồ Leaflet \& Chart.js +dh/dt & [Điền công cụ AI] & [Hỗ trợ layout responsive, cấu hình Chart.js trục âm/dương và Socket.IO client] & [Kiểm thử hiển thị 10 marker, đối chiếu giá trị với API và kiểm tra trên mobile] \\ \hline
-Tích hợp Push Notification FCM & [Điền công cụ AI] & [Hỗ trợ cấu trúc Service Worker và gọi API đăng ký token] & [Đăng ký dự án Firebase và kiểm thử nhận thông báo trên thiết bị thật] \\ \hline
+Thiết kế UI Dashboard, bản đồ Leaflet \& Chart.js $+dh/dt$ & Antigravity / Gemini & Hỗ trợ dựng giao diện Blue \& White responsive từ mẫu HTML, cấu hình bản đồ Leaflet/OpenStreetMap, biểu đồ Chart.js trục kép âm/dương và luồng Socket.IO client & Lựa chọn giao diện, tích hợp chung cổng Flask, kiểm thử trực tiếp trên trình duyệt (phát hiện và xử lý lỗi watermark CARTO), đối chiếu dữ liệu với API và rà soát mã nguồn \\ \hline
+Tài liệu đặc tả giao diện \& báo cáo Chương~\ref{chap:tv4} & Antigravity / Gemini & Hỗ trợ tổng hợp cấu trúc báo cáo LaTeX, vẽ sơ đồ wireframe TikZ và chuẩn hóa bảng biểu theo quy chuẩn nhóm & Đối chiếu trung thực nội dung với mã nguồn thực tế, phân định rõ hạng mục đã cài đặt và phần mở rộng FCM/điều khiển bơm \\ \hline
 \end{tabularx}
 \end{table}
 
