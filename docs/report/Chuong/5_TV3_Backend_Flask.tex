@@ -25,7 +25,7 @@ Trong đồ án này, thành viên phụ trách phân hệ máy chủ đảm nhi
 \subsection{Kiến trúc phân tầng}
 \label{subsec:tv3_layers}
 
-Mã nguồn đặt trong thư mục backend/app/ theo kiến trúc monolith phân tầng gọn nhẹ, tách rõ trách nhiệm để dễ kiểm thử và bảo trì:
+Mã nguồn đặt trong thư mục backend/app/ theo kiến trúc monolith phân tầng gọn nhẹ, tách rõ trách nhiệm để dễ kiểm thử và bảo trì (Hình~\ref{fig:tv3_kien_truc}):
 \begin{itemize}
     \item \textbf{Tầng khởi tạo và cấu hình (run.py, app/\_\_init\_\_.py, app/config.py):} Thiết lập định dạng logging chuẩn (mức INFO), đọc biến môi trường từ file .env, khởi tạo CORS, SQLAlchemy, Socket.IO, đăng ký 3 Blueprint, chạy migration và seed dữ liệu nút mặc định trước khi mở luồng kết nối MQTT.
     \item \textbf{Tầng giao tiếp IoT (app/mqtt\_client.py):} Bao đóng lớp MqttManager chạy paho-mqtt ở luồng nền (connect\_async() và loop\_start()), tự động subscribe wildcard flood\_system/nodes/+/+ (QoS 1) khi kết nối thành công và cung cấp hàm publish\_command() đẩy lệnh điều khiển xuống nút thiết bị.
@@ -33,6 +33,13 @@ Mã nguồn đặt trong thư mục backend/app/ theo kiến trúc monolith phâ
     \item \textbf{Tầng dịch vụ nghiệp vụ (app/services/):} Chứa toàn bộ logic cốt lõi gồm telemetry\_service.py (xử lý telemetry, trạng thái online/offline, cảnh báo và dọn log), auth\_service.py (ký và xác minh token) và fcm\_service.py (gửi thông báo đẩy theo subscription).
     \item \textbf{Tầng dữ liệu ORM (app/models.py, schema.sql):} Ánh xạ 6 bảng SQLite sang lớp SQLAlchemy, cung cấp hàm chuyển đổi thời gian UTC sang chuẩn ISO 8601 hậu tố Z và serialize JSON nhất quán.
 \end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Hinhve/tv3_kien_truc_phan_tang.png}
+    \caption{Sơ đồ kiến trúc phân tầng Backend Flask và hạ tầng Docker Compose}
+    \label{fig:tv3_kien_truc}
+\end{figure}
 
 \subsection{Lựa chọn công nghệ và thư viện}
 \label{subsec:tv3_stack}
@@ -79,7 +86,7 @@ Hệ thống backend được đóng gói gồm hai dịch vụ chạy chung m�
 \subsection{Cấu trúc 6 bảng SQLite và cơ chế tự động nâng cấp lược đồ}
 \label{subsec:tv3_database}
 
-Cơ sở dữ liệu SQLite (mặc định tại backend/instance/flood\_system.db) tách biệt rõ bảng \textbf{nodes} (lưu ảnh chụp trạng thái mới nhất của từng trạm) với bảng \textbf{telemetry\_logs} (lưu chuỗi lịch sử theo thời gian). Cách tách này giúp API vẽ bản đồ (GET /api/nodes) đọc trực tiếp trên số lượng bản ghi nhỏ mà không cần quét hay gom nhóm toàn bộ bảng lịch sử. Bảng~\ref{tab:tv3_db_tables} tóm tắt 6 bảng trong backend/schema.sql.
+Cơ sở dữ liệu SQLite (mặc định tại backend/instance/flood\_system.db) tách biệt rõ bảng \textbf{nodes} (lưu ảnh chụp trạng thái mới nhất của từng trạm) với bảng \textbf{telemetry\_logs} (lưu chuỗi lịch sử theo thời gian). Cách tách này giúp API vẽ bản đồ (GET /api/nodes) đọc trực tiếp trên số lượng bản ghi nhỏ mà không cần quét hay gom nhóm toàn bộ bảng lịch sử. Bảng~\ref{tab:tv3_db_tables} tóm tắt 6 bảng trong backend/schema.sql, còn quan hệ giữa các bảng được thể hiện ở Hình~\ref{fig:tv3_erd}.
 
 {\small
 \begin{longtable}{|P{3.0cm}|P{\dimexpr\textwidth-3.0cm-4.2cm-6\tabcolsep-4\arrayrulewidth\relax}|P{4.2cm}|}
@@ -103,6 +110,13 @@ fcm\_tokens & id (PK), user\_id (FK, nullable), token (UK), device\_name, create
 \end{longtable}
 }
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.96\textwidth]{Hinhve/tv3_erd_csdl.png}
+    \caption{Sơ đồ thực thể -- liên kết (ERD) 6 bảng cơ sở dữ liệu SQLite}
+    \label{fig:tv3_erd}
+\end{figure}
+
 Tất cả khóa ngoại đều thiết lập ràng buộc ON DELETE CASCADE để đảm bảo toàn vẹn dữ liệu khi xóa người dùng hoặc trạm đo. Hai bảng lịch sử telemetry\_logs và alert\_logs được đánh chỉ mục tổng hợp (node\_id, created\_at) nhằm tăng tốc truy vấn lấy $N$ bản ghi mới nhất của một trạm.
 
 Khi dự án chuyển đổi chỉ số từ flow\_rate\_lpm (L/min) sang level\_rate\_cm\_s (cm/s), hàm \_migrate\_schema() trong app/\_\_init\_\_.py được bổ sung để chạy tự động ngay trước db.create\_all(). Hàm dùng SQLAlchemy inspect() kiểm tra danh sách cột của hai bảng nodes và telemetry\_logs; nếu phát hiện cột cũ flow\_rate\_lpm tồn tại và chưa có level\_rate\_cm\_s, hệ thống tự thực thi lệnh ALTER TABLE ... RENAME COLUMN flow\_rate\_lpm TO level\_rate\_cm\_s trong một transaction duy nhất, bảo toàn nguyên vẹn dữ liệu lịch sử mà không yêu cầu xóa file SQLite cũ.
@@ -112,7 +126,7 @@ Khi dự án chuyển đổi chỉ số từ flow\_rate\_lpm (L/min) sang level\
 
 Khi backend kết nối tới Mosquitto (reason\_code == 0), MqttManager đăng ký wildcard flood\_system/nodes/+/+ với QoS 1. Mỗi bản tin đến callback \_on\_message() (chạy trên luồng nền của paho-mqtt) được tách lấy node\_id và kênh (telemetry hoặc status), giải mã JSON và mở ngữ cảnh app.app\_context() để thao tác an toàn với SQLAlchemy.
 
-Trong hàm process\_telemetry() (app/services/telemetry\_service.py), luồng xử lý diễn ra theo 5 bước:
+Trong hàm process\_telemetry() (app/services/telemetry\_service.py), luồng xử lý diễn ra theo 5 bước (lưu đồ tổng quát ở Hình~\ref{fig:tv3_telemetry_flow}):
 \begin{enumerate}
     \item \textbf{Chuẩn hóa dữ liệu đầu vào:} Làm tròn water\_level\_cm tới 1 chữ số thập phân (round(..., 1)) để khớp độ phân giải thực tế của cảm biến siêu âm HC-SR04, làm tròn level\_rate\_cm\_s tới 2 chữ số thập phân (mặc định 0.0 nếu gói tin thiếu trường), ép kiểu boolean cho pump\_active và chuẩn hóa alert\_level thuộc tập \{NORMAL, WARNING, DANGER\} (mọi giá trị khác đều quy về NORMAL).
     \item \textbf{Cập nhật trạng thái hiện tại và ghi lịch sử:} Hàm \_ensure\_node() lấy hoặc tự tạo bản ghi Node nếu nhận được node\_id mới chưa seed. Hệ thống lưu trạng thái online, last\_seen và các số đo mới vào bảng nodes, đồng thời thêm một dòng lịch sử vào telemetry\_logs.
@@ -122,6 +136,13 @@ Trong hàm process\_telemetry() (app/services/telemetry\_service.py), luồng x�
 \end{enumerate}
 
 Đối với kênh status (bao gồm bản tin Last Will and Testament -- LWT khi thiết bị mất điện hoặc rớt mạng đột ngột), hàm process\_node\_status() cập nhật online/offline trong bảng nodes, ghi sự kiện NODE\_ONLINE hoặc NODE\_OFFLINE vào alert\_logs nếu trạng thái đổi và phát sự kiện node\_status tới cả room nút lẫn toàn hệ thống.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Hinhve/tv3_luong_xu_ly_telemetry.png}
+    \caption{Lưu đồ xử lý bản tin MQTT Telemetry và Status tại Backend}
+    \label{fig:tv3_telemetry_flow}
+\end{figure}
 
 \subsection{Đồng bộ node\_02 thật và đội node giả lập (mock\_nodes\_fleet.py)}
 \label{subsec:tv3_fleet}
