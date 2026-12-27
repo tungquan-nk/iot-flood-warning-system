@@ -126,7 +126,7 @@ Firmware 3 node LoRa, lọc Median-5/Kalman, $+dh/dt$ \& bảo vệ bơm & Antig
 Thiết kế cơ khí sa bàn 100\% Fomex 5\,mm & Antigravity / Gemini & Kiểm tra phép tính thể tích nước và gợi ý bố cục bản vẽ cắt tấm & Đề xuất kích thước, đo linh kiện thật, cắt dán Fomex, chống thấm silicon và thử nước trên sa bàn \\ \hline
 Gateway WiFi/MQTT (256dpi/MQTT) \& chẩn đoán mạng & Codex / Antigravity & Tra cứu API thư viện, giải thích mã lỗi TCP -3 và cú pháp truy vấn WFP 5157 & Thiết kế reconnect/LWT, cấu hình mạng, nạp ESP32 qua COM8, thu pktmon/WFP và xác minh node3\_mock $\leftrightarrow$ Backend \\ \hline
 Backend Flask, migration DB \& fleet 10 node & Codex / Antigravity & Tra cứu cú pháp SQLAlchemy 2.x, giải thích lỗi và gợi ý khung kết nối mẫu paho-mqtt & Thiết kế CSDL 6 bảng, lập trình API/Socket.IO/FCM, cấu hình Docker Compose, seed 10 nút và kiểm thử \\ \hline
-Dashboard bản đồ Leaflet, Chart.js $+dh/dt$ \& báo cáo & Antigravity / Gemini & Tra cứu CSS responsive, API Leaflet/Chart.js và soát cú pháp LaTeX & Hoàn thiện UI Blue \& White, tích hợp chung cổng Flask, xử lý watermark CARTO, kiểm thử trình duyệt và biên soạn báo cáo \\ \hline
+Dashboard bản đồ Leaflet, Chart.js $+dh/dt$, điều khiển bơm \& FCM & Antigravity / Gemini & Tra cứu CSS responsive, API Leaflet/Chart.js/FCM và soát cú pháp LaTeX & Hoàn thiện UI Blue \& White, tích hợp chung cổng Flask, điều khiển bơm, Service Worker FCM, kiểm thử trình duyệt và biên soạn báo cáo \\ \hline
 Tổ chức repo GitHub, CI \& định dạng LaTeX & Antigravity / Gemini & Gợi ý cú pháp YAML GitHub Actions và kiểm tra lỗi định dạng/căn lề LaTeX & Tổ chức mã nguồn, tách secrets.h, chụp ảnh sản phẩm thật, biên soạn nội dung và quản lý commit/release \\ \hline
 \end{longtable}
 }
