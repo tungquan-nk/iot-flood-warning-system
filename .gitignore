@@ -2,6 +2,7 @@
 .env
 backend/.env
 firmware/include/secrets.h
+frontend/notifications/firebase-config.js
 
 # Python & virtual environments
 __pycache__/

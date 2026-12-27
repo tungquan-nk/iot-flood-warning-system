@@ -2,6 +2,8 @@
   "use strict";
 
   const TOKEN_KEY = "fw_token";
+  const FCM_TOKEN_KEY = "fw_fcm_token";
+  const NOTIFY_ENABLED_KEY = "fw_notify_enabled";
   const MAX_CHART_POINTS = 30;
   const API_BASE =
     window.location.port && window.location.port !== "5000"
@@ -10,6 +12,10 @@
 
   const state = {
     token: localStorage.getItem(TOKEN_KEY) || "",
+    fcmToken: localStorage.getItem(FCM_TOKEN_KEY) || "",
+    notifyEnabled: localStorage.getItem(NOTIFY_ENABLED_KEY) === "true",
+    fcmActive: false,
+    commandBusy: false,
     user: null,
     nodes: [],
     selectedId: null,
@@ -20,6 +26,8 @@
     pendingSubscribeNodeId: null,
     mapFitted: false,
   };
+
+  let fcmMessageBound = false;
 
   const $ = (id) => document.getElementById(id);
 
@@ -192,7 +200,162 @@
       state.pendingSubscribeNodeId = null;
       await subscribeNode(targetId, true);
     }
+    if (state.fcmToken) {
+      syncFcmTokenToBackend(state.fcmToken).catch(() => {});
+    }
     await Promise.all([loadNodes(), loadAlerts()]);
+  }
+
+  /* ---------------- Notifications & FCM ---------------- */
+
+  function isFirebaseConfigured() {
+    const cfg = window.FLOODWATCH_FIREBASE_CONFIG;
+    return Boolean(
+      cfg &&
+        cfg.apiKey &&
+        cfg.projectId &&
+        cfg.messagingSenderId &&
+        cfg.appId &&
+        cfg.vapidKey
+    );
+  }
+
+  function renderNotifyButton() {
+    const btn = $("notifyBtn");
+    if (!btn) return;
+    if (!("Notification" in window)) {
+      btn.textContent = "Không hỗ trợ TB";
+      btn.disabled = true;
+      btn.classList.remove("notify-active");
+      return;
+    }
+    if (Notification.permission === "denied") {
+      btn.textContent = "Thông báo bị chặn";
+      btn.disabled = true;
+      btn.classList.remove("notify-active");
+      return;
+    }
+    btn.disabled = false;
+    if (state.fcmActive) {
+      btn.textContent = "✓ Thông báo FCM";
+      btn.classList.add("notify-active");
+    } else if (state.notifyEnabled && Notification.permission === "granted") {
+      btn.textContent = "✓ Thông báo trình duyệt";
+      btn.classList.add("notify-active");
+    } else {
+      btn.textContent = "Bật thông báo";
+      btn.classList.remove("notify-active");
+    }
+  }
+
+  async function syncFcmTokenToBackend(token) {
+    if (!token) return;
+    await apiFetch("/api/devices/fcm-token", {
+      method: "POST",
+      body: JSON.stringify({
+        token,
+        device_name: (navigator.userAgent || "Web Browser").slice(0, 120),
+      }),
+    });
+  }
+
+  function showLocalOsNotification(title, body, tag) {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+      return;
+    }
+    try {
+      new Notification(title, { body, tag });
+    } catch {
+      // Mot so trinh duyet yeu cau ServiceWorkerRegistration.showNotification
+    }
+  }
+
+  async function enableNotifications(silent = false) {
+    if (!("Notification" in window)) {
+      if (!silent) showToast("Trình duyệt không hỗ trợ thông báo đẩy.");
+      renderNotifyButton();
+      return;
+    }
+
+    if (!silent) {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        state.notifyEnabled = false;
+        localStorage.setItem(NOTIFY_ENABLED_KEY, "false");
+        renderNotifyButton();
+        showToast("Bạn đã từ chối quyền thông báo trên trình duyệt.");
+        return;
+      }
+    } else if (Notification.permission !== "granted") {
+      renderNotifyButton();
+      return;
+    }
+
+    state.notifyEnabled = true;
+    localStorage.setItem(NOTIFY_ENABLED_KEY, "true");
+
+    let swReg = null;
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      try {
+        swReg = await navigator.serviceWorker.register("/firebase-messaging-sw.js", {
+          scope: "/",
+        });
+      } catch {
+        swReg = null;
+      }
+    }
+
+    if (isFirebaseConfigured() && typeof firebase !== "undefined") {
+      try {
+        const cfg = window.FLOODWATCH_FIREBASE_CONFIG;
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp({
+            apiKey: cfg.apiKey,
+            authDomain: cfg.authDomain,
+            projectId: cfg.projectId,
+            storageBucket: cfg.storageBucket,
+            messagingSenderId: cfg.messagingSenderId,
+            appId: cfg.appId,
+          });
+        }
+        const messaging = firebase.messaging();
+        const token = await messaging.getToken({
+          vapidKey: cfg.vapidKey,
+          serviceWorkerRegistration: swReg || undefined,
+        });
+        if (token) {
+          state.fcmToken = token;
+          state.fcmActive = true;
+          localStorage.setItem(FCM_TOKEN_KEY, token);
+          await syncFcmTokenToBackend(token);
+        }
+        if (!fcmMessageBound) {
+          fcmMessageBound = true;
+          messaging.onMessage((payload) => {
+            const notif = (payload && payload.notification) || {};
+            const data = (payload && payload.data) || {};
+            const title = notif.title || "FloodWatch IoT";
+            const body = notif.body || data.message || "Có thông báo mới.";
+            showToast(body);
+            showLocalOsNotification(title, body, `fw-fg-${data.node_id || "node"}`);
+          });
+        }
+        renderNotifyButton();
+        if (!silent) {
+          showToast("Đã bật thông báo đẩy FCM thành công.");
+        }
+        return;
+      } catch (err) {
+        state.fcmActive = false;
+        if (!silent) {
+          showToast(`FCM chưa sẵn sàng (${err.message}); đang dùng thông báo trình duyệt.`);
+        }
+      }
+    } else if (!silent) {
+      showToast("Đã bật thông báo trình duyệt (điền firebase-config.js để kích hoạt FCM).");
+    }
+
+    renderNotifyButton();
   }
 
   /* ---------------- Map & Nodes ---------------- */
@@ -421,6 +584,77 @@
     const followBtn = $("followBtn");
     followBtn.classList.toggle("following", Boolean(node.is_subscribed));
     followBtn.textContent = node.is_subscribed ? "✓ Đang theo dõi" : "+ Theo dõi nút";
+
+    renderPumpControls(node);
+  }
+
+  function renderPumpControls(node) {
+    const btnAuto = $("btnPumpAuto");
+    const btnOn = $("btnPumpOn");
+    const btnOff = $("btnPumpOff");
+    const hint = $("pumpControlHint");
+    if (!btnAuto || !btnOn || !btnOff || !hint) return;
+
+    const disabled = !node || state.commandBusy;
+    btnAuto.disabled = disabled;
+    btnOn.disabled = disabled;
+    btnOff.disabled = disabled;
+
+    btnAuto.classList.remove("active");
+    btnOn.classList.remove("active-safe");
+    btnOff.classList.remove("active-danger");
+
+    if (!node) {
+      hint.textContent = "Chọn một nút để điều khiển";
+      return;
+    }
+
+    const mode = String(node.mode || "AUTO").toUpperCase();
+    if (mode === "AUTO") {
+      btnAuto.classList.add("active");
+      hint.textContent = "Chế độ tự động theo cảm biến";
+    } else if (node.pump_active) {
+      btnOn.classList.add("active-safe");
+      hint.textContent = "Đang giữ chế độ thủ công: BẬT bơm";
+    } else {
+      btnOff.classList.add("active-danger");
+      hint.textContent = "Đang giữ chế độ thủ công: TẮT bơm";
+    }
+  }
+
+  async function sendPumpCommand(mode, pumpCommand) {
+    if (!state.selectedId || state.commandBusy) return;
+    const nodeId = state.selectedId;
+    state.commandBusy = true;
+    renderPumpControls(state.nodes.find((n) => n.node_id === nodeId));
+
+    try {
+      const ack = await apiFetch(`/api/nodes/${encodeURIComponent(nodeId)}/command`, {
+        method: "POST",
+        body: JSON.stringify({ mode, pump_command: Boolean(pumpCommand) }),
+      });
+      const idx = state.nodes.findIndex((n) => n.node_id === nodeId);
+      if (idx >= 0) {
+        state.nodes[idx].mode = ack.mode || mode;
+        if (state.nodes[idx].mode === "MANUAL") {
+          state.nodes[idx].pump_active = Boolean(ack.pump_command);
+        }
+      }
+      renderSummary();
+      renderSelectedNodeDetail();
+      const label =
+        mode === "AUTO" ? "AUTO" : pumpCommand ? "MANUAL - BẬT bơm" : "MANUAL - TẮT bơm";
+      showToast(
+        ack.mqtt_delivered
+          ? `Đã gửi lệnh ${label} tới ${nodeId.toUpperCase()}`
+          : `Đã lưu lệnh ${label} (MQTT chưa kết nối)`
+      );
+    } catch (err) {
+      showToast(`Không gửi được lệnh bơm: ${err.message}`);
+    } finally {
+      state.commandBusy = false;
+      renderPumpControls(state.nodes.find((n) => n.node_id === state.selectedId));
+    }
   }
 
   async function selectNode(nodeId) {
@@ -643,7 +877,56 @@
           renderAlerts();
         }
       }
-      showToast(alert.message || "Có thông báo mới từ hệ thống");
+      const msg = alert.message || "Có thông báo mới từ hệ thống";
+      showToast(msg);
+
+      if (state.notifyEnabled && !state.fcmActive) {
+        const node = state.nodes.find((n) => n.node_id === alert.node_id);
+        const hasAnySub = Boolean(
+          state.user && state.nodes.some((n) => n.is_subscribed)
+        );
+        if (!hasAnySub || (node && node.is_subscribed)) {
+          const isPump = String(alert.event_type || "").startsWith("PUMP_");
+          const title = isPump
+            ? `Thông tin máy bơm - ${(alert.node_id || "").toUpperCase()}`
+            : `Cảnh báo ngập lụt - ${(alert.node_id || "").toUpperCase()}`;
+          showLocalOsNotification(title, msg, `fw-local-${alert.node_id || "node"}-${isPump ? "pump" : "alert"}`);
+        }
+      }
+    });
+
+    socket.on("node_status", (payload) => {
+      if (!payload || !payload.node_id) return;
+      const idx = state.nodes.findIndex((n) => n.node_id === payload.node_id);
+      if (idx >= 0) {
+        state.nodes[idx].status = payload.status || state.nodes[idx].status;
+        if (payload.last_seen) {
+          state.nodes[idx].last_seen = payload.last_seen;
+        }
+        renderSummary();
+        renderNodesList();
+        syncMapMarkers();
+        if (payload.node_id === state.selectedId) {
+          renderSelectedNodeDetail();
+        }
+      } else {
+        loadNodes();
+      }
+    });
+
+    socket.on("command_ack", (payload) => {
+      if (!payload || !payload.node_id) return;
+      const idx = state.nodes.findIndex((n) => n.node_id === payload.node_id);
+      if (idx >= 0) {
+        state.nodes[idx].mode = payload.mode || state.nodes[idx].mode;
+        if (payload.mode === "MANUAL") {
+          state.nodes[idx].pump_active = Boolean(payload.pump_command);
+        }
+        renderSummary();
+        if (payload.node_id === state.selectedId) {
+          renderSelectedNodeDetail();
+        }
+      }
     });
   }
 
@@ -729,15 +1012,32 @@
       state.onlySubscribed = Boolean(e.target.checked);
       loadAlerts();
     });
+
+    $("notifyBtn").addEventListener("click", () => {
+      enableNotifications(false);
+    });
+
+    $("btnPumpAuto").addEventListener("click", () => sendPumpCommand("AUTO", false));
+    $("btnPumpOn").addEventListener("click", () => sendPumpCommand("MANUAL", true));
+    $("btnPumpOff").addEventListener("click", () => sendPumpCommand("MANUAL", false));
   }
 
   async function bootstrap() {
     initMap();
     initChart();
     bindEvents();
+    renderNotifyButton();
+    renderPumpControls(null);
     await restoreSession();
     initSocket();
     await Promise.all([loadNodes(), loadAlerts()]);
+    if (
+      "Notification" in window &&
+      Notification.permission === "granted" &&
+      state.notifyEnabled
+    ) {
+      enableNotifications(true);
+    }
   }
 
   document.addEventListener("DOMContentLoaded", bootstrap);

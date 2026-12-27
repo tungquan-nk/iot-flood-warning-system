@@ -4,12 +4,21 @@ Dashboard chạy trong template Flask `frontend/templates/index.html` và JavaSc
 
 ## Chức năng
 
-- Hiển thị bản đồ Leaflet với marker cho tất cả các node (`node_01..node_10`).
+- Hiển thị bản đồ Leaflet (OpenStreetMap) với marker cho tất cả các node (`node_01..node_10`).
 - Hiển thị thống kê nhanh: node trực tuyến, điểm cần chú ý và máy bơm đang hoạt động.
-- Gọi REST để lấy danh sách node, chi tiết, lịch sử telemetry, cảnh báo và tài khoản.
-- Kết nối Socket.IO để nhận cập nhật realtime.
+- Gọi REST để lấy danh sách node, chi tiết, lịch sử telemetry, cảnh báo, tài khoản và điều khiển máy bơm.
+- Điều khiển máy bơm từ xa (`AUTO`, `MANUAL` bật/tắt) qua `POST /api/nodes/<node_id>/command` và đồng bộ phản hồi `command_ack`.
+- Kết nối Socket.IO để nhận cập nhật realtime (kèm trạng thái `node_status` online/offline).
 - Cho phép đăng ký/bỏ theo dõi từng node để lọc thông báo.
 - Vẽ biểu đồ 2 trục (Chart.js): mực nước (`cm`, 1 chữ số thập phân) và tốc độ thay đổi mực nước (`cm/s`, 2 chữ số có dấu).
+- Thông báo đẩy Web Push qua Firebase Cloud Messaging (Service Worker `frontend/notifications/firebase-messaging-sw.js`, được Flask phục vụ tại `/firebase-messaging-sw.js`), tự động fallback sang Browser Notification cục bộ khi chưa cấu hình khóa Firebase.
+
+## Cấu hình Firebase Cloud Messaging (tùy chọn)
+
+1. Sao chép `frontend/notifications/firebase-config.example.js` thành `frontend/notifications/firebase-config.js` (file này đã nằm trong `.gitignore`).
+2. Điền thông số Web App từ Firebase Console và khóa Web Push `vapidKey`.
+3. Backend phục vụ file này tại `/notifications/firebase-config.js` (nếu chưa tạo, trả `self.FLOODWATCH_FIREBASE_CONFIG = null;` để không phát sinh lỗi 404).
+4. Trên trình duyệt, nhấn nút **Bật thông báo** trên thanh header. Khi đã cấu hình `firebase-config.js`, client lấy FCM token và gửi lên `POST /api/devices/fcm-token` (tự gắn với `user_id` nếu đã đăng nhập).
 
 ## Giao tiếp backend
 
@@ -24,6 +33,8 @@ REST chính:
 - `GET /api/auth/me`
 - `POST /api/nodes/<node_id>/subscribe`
 - `DELETE /api/nodes/<node_id>/subscribe`
+- `POST /api/nodes/<node_id>/command`
+- `POST /api/devices/fcm-token`
 
 Socket.IO client gửi: `join_node`, `leave_node` (room `node:<node_id>`).
 

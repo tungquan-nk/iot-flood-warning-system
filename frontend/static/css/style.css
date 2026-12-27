@@ -314,6 +314,70 @@ small,
   background: var(--bg);
 }
 
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondary.notify-active {
+  border-color: var(--safe);
+  color: var(--safe);
+  background: #eaf7f0;
+}
+
+.pump-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 12px 0 14px;
+}
+
+.pump-control-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.pump-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.btn-sm.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on);
+}
+
+.btn-sm.active-safe {
+  background: var(--safe);
+  border-color: var(--safe);
+  color: var(--on);
+}
+
+.btn-sm.active-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on);
+}
+
 .metrics .card {
   padding: 12px;
   background: var(--bg);

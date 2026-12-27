@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, Response, render_template, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO, join_room, leave_room
 from flask_cors import CORS
@@ -90,6 +90,7 @@ def create_app(config_class=Config, start_mqtt=True):
     frontend_dir = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "frontend")
     )
+    notifications_dir = os.path.join(frontend_dir, "notifications")
     app = Flask(
         __name__,
         template_folder=os.path.join(frontend_dir, "templates"),
@@ -101,6 +102,30 @@ def create_app(config_class=Config, start_mqtt=True):
     @app.get("/")
     def index():
         return render_template("index.html")
+
+    @app.get("/firebase-messaging-sw.js")
+    def firebase_messaging_sw():
+        resp = send_from_directory(
+            notifications_dir,
+            "firebase-messaging-sw.js",
+            mimetype="application/javascript",
+        )
+        resp.headers["Service-Worker-Allowed"] = "/"
+        return resp
+
+    @app.get("/notifications/firebase-config.js")
+    def firebase_config_js():
+        config_path = os.path.join(notifications_dir, "firebase-config.js")
+        if os.path.exists(config_path):
+            return send_from_directory(
+                notifications_dir,
+                "firebase-config.js",
+                mimetype="application/javascript",
+            )
+        return Response(
+            "self.FLOODWATCH_FIREBASE_CONFIG = null;\n",
+            mimetype="application/javascript",
+        )
 
     CORS(app)
     db.init_app(app)
