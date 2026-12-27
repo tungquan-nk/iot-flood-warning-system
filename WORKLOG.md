@@ -646,3 +646,10 @@
   - Audit `DoAn.log`: **0 lỗi, 0 `Overfull \hbox`, 0 `Overfull \vbox`, 0 `LaTeX Warning`, 0 `fancyhdr`, 0 `hyperref`, 0 cảnh báo gói khác**.
   - Kiểm tra trực quan bằng ảnh trang PDF: đã rà toàn bộ 45 trang và soi kỹ các trang chỉnh cuối (14–15, 22–24, 32–33, 39–41, 43–45) — cả 7 header chương đúng 1 dòng, bullet khít dễ đọc, các `longtable` ngắt qua 2 trang (`Bảng 5.2`, `7.2`, `A.2`) lặp header mượt không kẻ đôi, caption bảng thoáng đều, trang cuối `7.5` vừa khít trang 29.
 - **Lưu ý / Bàn giao tiếp:** Chưa commit/push. Sẵn sàng để cả nhóm commit/push đồng bộ và cập nhật tiếp các ô `[...]` / Chương 4–6.
+
+### [2026-12-26 05:30] - [TV2 - Báo cáo Gateway WiFi/MQTT]
+- **Mục tiêu:** Hoàn thiện Chương 4 theo bố cục và văn phong Chương 3, đối chiếu firmware và nhật ký tích hợp.
+- **Đã thực hiện:** Viết thuyết minh phần cứng, MQTT, cầu nối LoRa, kết nối lại, trạng thái gateway/node, chế độ mock và bảng kiểm thử; phân biệt kết quả giả lập với phần cứng thật, nêu hạn chế LWT và công việc còn mở. 
+- **File thay đổi:** `docs/report/Chuong/4_TV2_Mang_MQTT.tex`, `WORKLOG.md`.
+- **Kiểm chứng đã chạy:** Kiểm tra tĩnh Chương 4: không có `\texttt`, không có Unicode toán học trong nội dung, các cặp môi trường `\begin`/`\end` khớp và ảnh sơ đồ gateway tồn tại. `git diff --check` không báo lỗi trước khi ghi mục nhật ký.
+- **Lưu ý / Bàn giao tiếp:** TV2 xác nhận nội dung đóng góp và công cụ đã dùng, bổ sung ảnh gateway/log nếu có; kiểm thử LoRa, lệnh xuống bơm thật, mất broker/LWT/reconnect và phối hợp TV3 về trạng thái gateway.
